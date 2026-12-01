@@ -38,10 +38,9 @@
   .tagline{color:var(--muted);font-size:14px;margin-top:2px}
 
   /* ---------- cover / gate ---------- */
-  #gate{min-height:82vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:14px;position:relative}
-  /* the little man from the board — a quiet hint in the corner of the cover */
-  .stickman-hint{position:absolute;right:14px;bottom:12px;opacity:.38;pointer-events:none}
-  #gate .cover-note{color:var(--muted);font-size:15px;max-width:420px;line-height:1.55}
+  #gate{min-height:100vh;display:flex;align-items:center;justify-content:center;position:relative}
+  /* the little man from the board — he is the whole cover, nothing else */
+  .stickman-cover{display:block}
   .btn{
     background:var(--teal-dark);color:#fff;border:0;border-radius:10px;
     padding:11px 16px;font-size:15px;font-weight:600;cursor:pointer;
@@ -90,30 +89,12 @@
 <body>
 
 <!-- ================= COVER =================
-     A plain, innocent-looking placeholder page.
-     There is deliberately no sign of the console here.
+     The cover shows one thing only: the little stick man from
+     the board's underside. No text, no branding, no words at all.
      Typing the secret word (see the script at the bottom) opens it. -->
 <section id="gate">
-  <div class="brand" aria-hidden="true">
-    <svg width="46" height="46" viewBox="0 0 48 48" fill="none">
-      <circle cx="10" cy="38" r="4" fill="#2dd4bf"/>
-      <circle cx="24" cy="10" r="4" fill="#2dd4bf"/>
-      <circle cx="38" cy="38" r="4" fill="#2dd4bf"/>
-      <circle cx="24" cy="28" r="3" fill="#94a3b8"/>
-      <path d="M12 35 L21 29 M27 27 L35 35 M23 14 L24 25 M13 36 L35 36" stroke="#0d9488" stroke-width="2"/>
-    </svg>
-    <div>
-      <div class="name">Meshtura <span>Systems</span></div>
-      <div class="tagline">Carrier boards for Meshtastic &amp; MeshCore</div>
-    </div>
-  </div>
-  <p class="cover-note">This corner of the site is just a quiet placeholder.<br>Nothing to see here&hellip; yet.</p>
-
-  <!-- near-invisible field so a tap on the cover can raise a phone keyboard -->
-  <input id="kb" type="text" autocomplete="off" aria-hidden="true" tabindex="-1">
-
-  <!-- the little man from the board's underside — the secret's icon, kept low-key -->
-  <svg class="stickman-hint" width="30" height="30" viewBox="0 0 48 48" fill="none" stroke="#2dd4bf" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  <!-- the little man from the board's underside — the secret's icon, and the whole cover -->
+  <svg class="stickman-cover" width="132" height="132" viewBox="0 0 48 48" fill="none" stroke="#2dd4bf" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
     <circle cx="22" cy="11" r="5.5"/>
     <path d="M22 16.5 V30"/>
     <path d="M22 30 L15 44 M22 30 L29 44"/>
@@ -123,6 +104,9 @@
     <path d="M29.5 4.5 V1"/>
     <path d="M36 4 q3.2 3.2 0 7 M38.8 1.8 q5.4 5.7 0 12.4"/>
   </svg>
+
+  <!-- near-invisible field so a tap on the cover can raise a phone keyboard -->
+  <input id="kb" type="text" autocomplete="off" aria-hidden="true" tabindex="-1">
 </section>
 
 <!-- ================= CONSOLE ================= -->
