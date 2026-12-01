@@ -51,6 +51,17 @@
   .btn.ghost:hover{border-color:var(--teal-dark)}
   #kb{position:absolute;left:8px;bottom:8px;width:8px;height:8px;opacity:.01;border:0;padding:0}
 
+  /* ---------- startup splash (only after the unlock) ---------- */
+  #splash{
+    position:fixed;inset:0;z-index:10;display:none;
+    flex-direction:column;align-items:center;justify-content:center;gap:20px;
+    background:radial-gradient(1200px 600px at 50% -10%,var(--bg2),var(--bg));
+    opacity:1;transition:opacity .45s ease;
+  }
+  #splash.fading{opacity:0}
+  #splash .marks{display:flex;align-items:center;gap:30px}
+  #splash .splash-name{font-size:25px;font-weight:700;letter-spacing:.12em;color:var(--ink)}
+
   /* ---------- console ---------- */
   #console{display:none}
   header.console-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap}
@@ -108,6 +119,47 @@
   <!-- near-invisible field so a tap on the cover can raise a phone keyboard -->
   <input id="kb" type="text" autocomplete="off" aria-hidden="true" tabindex="-1">
 </section>
+
+<!-- ================= SPLASH =================
+     The startup screen, shown only AFTER the secret word has
+     been typed — never on the cover. The company logo and the
+     little man side by side, the company name underneath, and
+     a short tune; then it fades and the console appears. -->
+<div id="splash" aria-hidden="true">
+  <div class="marks">
+    <!-- the Meshtura logo mark (mesh "M"), lightened for the dark background -->
+    <svg width="150" height="76" viewBox="58 48 284 144" fill="none" aria-hidden="true">
+      <g stroke="#0d9488" stroke-width="7" stroke-linecap="round">
+        <line x1="80" y1="170" x2="140" y2="70"/>
+        <line x1="140" y1="70" x2="200" y2="140"/>
+        <line x1="200" y1="140" x2="260" y2="70"/>
+        <line x1="260" y1="70" x2="320" y2="170"/>
+        <line x1="80" y1="170" x2="200" y2="140" opacity="0.45"/>
+        <line x1="200" y1="140" x2="320" y2="170" opacity="0.45"/>
+        <line x1="140" y1="70" x2="260" y2="70" opacity="0.45"/>
+      </g>
+      <g fill="#e2e8f0">
+        <circle cx="80" cy="170" r="15"/>
+        <circle cx="140" cy="70" r="15"/>
+        <circle cx="260" cy="70" r="15"/>
+        <circle cx="320" cy="170" r="15"/>
+        <circle cx="200" cy="140" r="11" fill="#2dd4bf"/>
+      </g>
+    </svg>
+    <!-- the little man, beside the logo -->
+    <svg width="92" height="92" viewBox="0 0 48 48" fill="none" stroke="#2dd4bf" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <circle cx="22" cy="11" r="5.5"/>
+      <path d="M22 16.5 V30"/>
+      <path d="M22 30 L15 44 M22 30 L29 44"/>
+      <path d="M22 19 L14 26"/>
+      <path d="M22 19 L30 19 L29 10"/>
+      <rect x="27" y="4.5" width="5.5" height="10" rx="1.2"/>
+      <path d="M29.5 4.5 V1"/>
+      <path d="M36 4 q3.2 3.2 0 7 M38.8 1.8 q5.4 5.7 0 12.4"/>
+    </svg>
+  </div>
+  <div class="splash-name">Meshtura Systems</div>
+</div>
 
 <!-- ================= CONSOLE ================= -->
 <div id="console" class="wrap">
@@ -187,8 +239,11 @@
 
   /* ================= The gate =================
      The whole gate is one thing: type the secret word anywhere
-     on the cover screen and the console opens. There is no
-     password and no form — the word itself is the key. Once
+     on the cover screen and the page opens. There is no
+     password and no form — the word itself is the key. Opening
+     runs the little startup first (logo + the little man + the
+     company name, with a short tune — the same startup as the
+     T-Deck menu and the Android app), then the console. Once
      opened, the page remembers it for this browser session
      (sessionStorage), so it doesn't ask again on every view. */
   var SECRET_WORD = "SHAZBOT";
@@ -197,13 +252,57 @@
 
   var gateEl   = document.getElementById('gate');
   var kb       = document.getElementById('kb');
+  var splashEl = document.getElementById('splash');
   var consoleEl= document.getElementById('console');
+  var unlocking = false;
+
+  /* The startup tune: four ascending notes (C5 E5 G5 C6) played
+     on a WebAudio oscillator — no audio file. The keypresses that
+     typed the secret word count as the user gesture browsers ask
+     for before allowing sound. If audio is blocked or missing,
+     this fails silently and the splash carries on without it. */
+  function playTune(){
+    try{
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      var ctx = new AC();
+      if (ctx.state === 'suspended' && ctx.resume) ctx.resume().catch(function(){});
+      var notes = [523.25, 659.25, 783.99, 1046.50];
+      var t0 = ctx.currentTime + 0.02;
+      notes.forEach(function(freq, i){
+        var osc  = ctx.createOscillator();
+        var gain = ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.value = freq;
+        var start = t0 + i * 0.14;
+        gain.gain.setValueAtTime(0.0001, start);
+        gain.gain.exponentialRampToValueAtTime(0.18, start + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.30);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(start);
+        osc.stop(start + 0.32);
+      });
+      setTimeout(function(){ try{ ctx.close(); }catch(_){} }, 1600);
+    }catch(_){ /* no tune — the splash still shows and still moves on */ }
+  }
 
   function openConsole(){
+    if (unlocking) return;
+    unlocking = true;
     try{ sessionStorage.setItem(SESSION_KEY, "yes"); }catch(_){}
     gateEl.style.display = 'none';
-    consoleEl.style.display = 'block';
-    initConsole();
+    // Startup splash for about two seconds, then fade to the console.
+    splashEl.style.display = 'flex';
+    playTune();
+    setTimeout(function(){
+      splashEl.classList.add('fading');
+      setTimeout(function(){
+        splashEl.style.display = 'none';
+        consoleEl.style.display = 'block';
+        initConsole();
+      }, 480);
+    }, 2000);
   }
 
   document.addEventListener('keydown', function(e){
@@ -224,7 +323,8 @@
     location.reload();
   });
 
-  // Already unlocked earlier in this browser session? Skip the cover.
+  // Already unlocked earlier in this browser session? Skip the
+  // cover — the startup splash still shows, then the console.
   var already = false;
   try{ already = sessionStorage.getItem(SESSION_KEY) === "yes"; }catch(_){}
   if (already){ openConsole(); }
