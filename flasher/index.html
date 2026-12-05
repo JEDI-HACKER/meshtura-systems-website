@@ -1,0 +1,450 @@
+<!doctype html>
+<html lang="en-GB">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="description" content="Meshtura Flasher — flash Meshtura firmware to your board from your browser, and send a flash report back to Meshtura Systems." />
+    <link rel="icon" href="data:," />
+    <title>Meshtura Flasher — Meshtura Systems</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+    <style>
+      :root{
+        color-scheme: light dark;
+        --bg:#f2f4f1; --bg-raise:#ffffff; --ink:#131711; --ink-soft:#3d443c; --ink-faint:#6a7268;
+        --line:#d5dad2; --accent:#0d7a55; --accent-ink:#ffffff; --chip:#e7ebe4;
+        --warn-bg:#fdf3e3; --warn-ink:#7a4a00; --err:#b3261e; --ok:#0d7a55;
+        --log-bg:#0b0e0c; --log-ink:#c8e6c9;
+      }
+      @media (prefers-color-scheme: dark){
+        :root{
+          --bg:#0d100e; --bg-raise:#161a17; --ink:#e9ede8; --ink-soft:#c2c9c0; --ink-faint:#8b948a;
+          --line:#2a302b; --accent:#3ecf8e; --accent-ink:#08130d; --chip:#1e241f;
+          --warn-bg:#2b2110; --warn-ink:#f2b04c; --err:#f08a80; --ok:#3ecf8e;
+          --log-bg:#05070a; --log-ink:#b9e4c0;
+        }
+      }
+      *{box-sizing:border-box}
+      body{margin:0; background:var(--bg); color:var(--ink);
+        font-family:"Archivo", system-ui, -apple-system, "Segoe UI", sans-serif;
+        font-size:17px; line-height:1.55; -webkit-font-smoothing:antialiased}
+      .wrap{max-width:880px; margin:0 auto; padding:0 20px 64px}
+      .mono{font-family:"JetBrains Mono", ui-monospace, monospace}
+      header.site{display:flex; align-items:center; gap:14px; padding:22px 0 6px}
+      header.site svg{flex:none}
+      header.site h1{font-size:1.5rem; margin:0; letter-spacing:.01em}
+      header.site .sub{color:var(--ink-faint); font-size:.95rem}
+      .card{background:var(--bg-raise); border:1px solid var(--line); border-radius:14px;
+        padding:20px 22px; margin:18px 0}
+      .card h2{margin:0 0 8px; font-size:1.15rem}
+      .card p{margin:6px 0; color:var(--ink-soft)}
+      .warn{background:var(--warn-bg); color:var(--warn-ink); border-radius:10px; padding:12px 16px; margin:12px 0}
+      button, select{min-height:2.75rem; font:inherit}
+      select{width:100%; padding:8px 10px; border-radius:10px; border:1px solid var(--line);
+        background:var(--bg); color:var(--ink)}
+      button{border-radius:10px; border:1px solid var(--line); background:var(--chip);
+        color:var(--ink); padding:10px 18px; font-weight:600; cursor:pointer}
+      button.primary{background:var(--accent); color:var(--accent-ink); border-color:transparent; font-size:1.1rem; padding:14px 26px}
+      button:disabled{opacity:.45; cursor:not-allowed}
+      .row{display:flex; flex-wrap:wrap; gap:12px; align-items:center; margin-top:12px}
+      .status{font-weight:700; font-size:1.05rem; margin:10px 0 4px}
+      .status.ok{color:var(--ok)} .status.err{color:var(--err)}
+      progress{width:100%; height:22px; accent-color:var(--accent)}
+      #log{background:var(--log-bg); color:var(--log-ink); border-radius:10px; padding:14px 16px;
+        font-family:"JetBrains Mono", ui-monospace, monospace; font-size:.82rem; line-height:1.5;
+        height:300px; overflow:auto; white-space:pre-wrap; word-break:break-all; margin:0}
+      table{width:100%; border-collapse:collapse; font-size:.88rem}
+      th,td{text-align:left; padding:7px 8px; border-bottom:1px solid var(--line); vertical-align:top}
+      td.sha{font-family:"JetBrains Mono", ui-monospace, monospace; font-size:.72rem; word-break:break-all}
+      .hidden{display:none}
+      footer{color:var(--ink-faint); font-size:.92rem; margin-top:28px}
+      a{color:var(--accent)}
+      .kv{font-family:"JetBrains Mono", ui-monospace, monospace; font-size:.85rem; word-break:break-all}
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <header class="site">
+        <svg width="52" height="52" viewBox="0 0 64 64" aria-hidden="true">
+          <g stroke="#15B6A6" stroke-width="2.4" fill="#15B6A6">
+            <line x1="8" y1="50" x2="8" y2="14"/><line x1="8" y1="14" x2="24" y2="34"/>
+            <line x1="24" y1="34" x2="40" y2="14"/><line x1="40" y1="14" x2="56" y2="50"/>
+            <line x1="8" y1="50" x2="24" y2="34"/><line x1="24" y1="34" x2="56" y2="50"/>
+            <line x1="8" y1="14" x2="40" y2="14"/><line x1="8" y1="50" x2="56" y2="50"/>
+            <circle cx="8" cy="14" r="4"/><circle cx="8" cy="50" r="4"/><circle cx="24" cy="34" r="4"/>
+            <circle cx="40" cy="14" r="4"/><circle cx="56" cy="50" r="4"/>
+          </g>
+        </svg>
+        <div>
+          <h1>Meshtura Flasher</h1>
+          <div class="sub">Flash Meshtura firmware to your board, straight from your browser.</div>
+        </div>
+      </header>
+
+      <div class="card">
+        <h2>Before you start</h2>
+        <p>This page only works in <strong>Chrome on a laptop or desktop computer</strong>, with the board plugged in by a USB data lead. It does not work on a phone.</p>
+        <p><strong>Flashing wipes the board completely</strong> and writes the new firmware from scratch. Any settings on the board will be lost. Make sure the aerial is connected before the board starts up afterwards.</p>
+        <div id="browser-warning" class="warn hidden">This browser cannot talk to USB boards (Web Serial is not available). Please open this page in <strong>Chrome on a laptop or desktop</strong> and try again.</div>
+      </div>
+
+      <div class="card">
+        <h2>Step 1 — Pick your board and build</h2>
+        <select id="build-picker" aria-label="Choose a firmware build"></select>
+        <div id="build-details" style="margin-top:12px"></div>
+      </div>
+
+      <div class="card">
+        <h2>Step 2 — Connect to the board</h2>
+        <p>Plug the board in, then tap Connect and choose it from the list Chrome shows you.</p>
+        <div class="row">
+          <button id="connect-btn" type="button">Connect</button>
+          <button id="disconnect-btn" type="button" disabled>Disconnect</button>
+        </div>
+        <div id="chip-info" style="margin-top:10px"></div>
+      </div>
+
+      <div class="card">
+        <h2>Step 3 — Flash it</h2>
+        <p>This erases the whole board, writes the firmware, checks every block as it goes, then restarts the board.</p>
+        <div class="row">
+          <button id="flash-btn" type="button" class="primary" disabled>Erase and flash</button>
+        </div>
+        <div id="status" class="status">Waiting — pick a build and connect first.</div>
+        <progress id="progress" value="0" max="100"></progress>
+      </div>
+
+      <div class="card">
+        <h2>What the board is saying</h2>
+        <p>Every step and any error appears here. This log goes into your flash report.</p>
+        <pre id="log" aria-live="polite"></pre>
+      </div>
+
+      <div class="card hidden" id="report-card">
+        <h2>Your flash report</h2>
+        <p id="report-summary"></p>
+        <div class="row">
+          <button id="download-report-btn" type="button">Download report</button>
+          <button id="email-report-btn" type="button">Email report to Meshtura</button>
+        </div>
+        <p><strong>Please know:</strong> nothing is sent on its own. The email button opens your own email app with the report filled in — the report only reaches us when <em>you</em> tap send in your email app. If the log is too long for an email, the button includes a summary instead — in that case please attach the downloaded report file to the email before sending.</p>
+      </div>
+
+      <div class="card">
+        <h2>Builds on this page</h2>
+        <p>Every build below is the exact file our flasher writes. The long code (SHA-256) is the file's fingerprint — it is checked again on this page before anything is flashed.</p>
+        <table id="manifest-table">
+          <thead><tr><th>Board</th><th>Build</th><th>File</th><th>Size</th><th>SHA-256</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+
+      <footer>
+        Meshtura Systems — questions or a report to send: <a href="mailto:meshturasystems@gmail.com">meshturasystems@gmail.com</a><br />
+        Flasher page version <span class="mono" id="page-version"></span>.
+        Flashing is done with the open-source esptool-js library (Apache-2.0), the same tool family as the official ESP flashers.
+      </footer>
+    </div>
+
+    <script type="module">
+      import { ESPLoader, Transport } from "./vendor/esptool-js.bundle.js";
+
+      const PAGE_VERSION = "flasher-1";
+      document.getElementById("page-version").textContent = PAGE_VERSION;
+
+      const BUILDS = [
+        { id:"star-heltec-v3", device:"Heltec V3", name:"Meshtura Star v0.1.3", chip:"ESP32-S3",
+          file:"meshtura-star-heltec-v3-v0.1.3-merged.bin", size:6450752,
+          sha256:"1697ed8f935d3d192b9cab41dc9459a2ffc08567c7eb4baac9cd3ae97a85e897",
+          note:"Dual-boot selector: Meshtastic or MeshCore, chosen from the boot menu." },
+        { id:"star-xiao", device:"Seeed XIAO ESP32-S3 kit", name:"Meshtura Star v0.1.1", chip:"ESP32-S3",
+          file:"meshtura-star-xiao-esp32s3-v0.1.1-merged.bin", size:5374416,
+          sha256:"00b54028fa4f07f400403e245a4da034955331c59286ed322b59abccc7640974",
+          note:"Dual-boot selector for the XIAO kit: Meshtastic or MeshCore (menu is over USB serial — this board has no screen)." },
+        { id:"duo-mc", device:"Heltec V3", name:"Meshtura Duo MC v0.3", chip:"ESP32-S3",
+          file:"meshtura-duo-mc-v0.3-merged.bin", size:1749584,
+          sha256:"ff716be539339d9485300529d11c7330522e87933e86072c73aee8aac47d8dc6",
+          note:"MeshCore companion and repeater running at the same time, with the big pairing screen." },
+        { id:"duo-mt", device:"Heltec V3", name:"Meshtura Duo MT v0.1", chip:"ESP32-S3",
+          file:"meshtura-duo-mt-v0.1-merged.bin", size:2377424,
+          sha256:"526f0af6c47ef7e5c58ebabae382a73610223baabfb564e23d0cbfa798d86b38",
+          note:"Meshtastic twin of the Duo, with the permanent Duo Gateway channel for the wired link to a Duo MC." },
+        { id:"bot-duo", device:"Heltec V3", name:"Meshtura Bot Duo v0.3", chip:"ESP32-S3",
+          file:"meshtura-bot-duo-v0.3-merged.bin", size:1920816,
+          sha256:"30095c67608bba8b7b24526c6f44e4c500de58dd912d2f03328ad0e8a8d016a9",
+          note:"The standalone mesh bot: companion node with the bot built in (no repeater in this build, to leave the bot room to work)." },
+        { id:"cyd-messenger-ili", device:"Cheap Yellow Display (CYD)", name:"Meshtura CYD Messenger v0.1 — ILI9341 screen", chip:"ESP32",
+          file:"meshtura-cyd-messenger-v0.1-ili9341-merged.bin", size:1169968,
+          sha256:"b6b51c1f2320f1fc1e4e964579a076f8f3a510a4dc061cc9b23565ece68f67a0",
+          note:"MeshCore messaging terminal. Flash this one first; use the ST7789 build only if the screen stays blank." },
+        { id:"cyd-messenger-st", device:"Cheap Yellow Display (CYD)", name:"Meshtura CYD Messenger v0.1 — ST7789 screen", chip:"ESP32",
+          file:"meshtura-cyd-messenger-v0.1-st7789-merged.bin", size:1169904,
+          sha256:"3584fab7d4376b9a5cb21bbf7d93eb7c2744a17a79f5aec30cdf7902ea275d93",
+          note:"Same terminal, for CYD boards with the ST7789 screen chip. Only use if the ILI9341 build gives a blank screen." },
+        { id:"cyd-bot-ili", device:"Cheap Yellow Display (CYD)", name:"Meshtura CYD Bot v0.1 — ILI9341 screen", chip:"ESP32",
+          file:"meshtura-cyd-bot-v0.1-ili9341-combined.bin", size:1318928,
+          sha256:"896e885e77ac2fb96786b481366edc6a3282a73f6c6c38ba8030ca7e7f2f4345",
+          note:"CYD touchscreen terminal with the Bot built in; talks over Bluetooth to a separate MeshCore node. Flash this one first." },
+        { id:"cyd-bot-st", device:"Cheap Yellow Display (CYD)", name:"Meshtura CYD Bot v0.1 — ST7789 screen", chip:"ESP32",
+          file:"meshtura-cyd-bot-v0.1-st7789-combined.bin", size:1318864,
+          sha256:"16875b7bae03302708ca0e5d3b5308c8c24204f0c138ffb0ea37c34c49bd94bc",
+          note:"Same CYD Bot, for boards with the ST7789 screen chip. Only use if the ILI9341 build gives a blank screen." },
+        { id:"tab5-full", device:"M5Stack Tab5", name:"Meshtura Tab5 full app v0.4", chip:"ESP32-P4",
+          file:"meshtura-dual-tab5-v0.4.bin", size:1751664,
+          sha256:"8948582166587753aa3b0d8d52a13922628f6f3b06570cce23ce45ec881bc5f5",
+          note:"The full Tab5 app (MeshCore side), with the boot-time touch check and calibration." },
+        { id:"tab5-core", device:"M5Stack Tab5", name:"Meshtura Core v1.0", chip:"ESP32-P4",
+          file:"meshtura-core-tab5-v1.0.bin", size:989312,
+          sha256:"2372e977b3ea4777356f8eab0880c50f254e635ef8a54d683e68d52b22194df3",
+          note:"The simple talk-only MeshCore app for the Tab5." },
+        { id:"tab5-tastic", device:"M5Stack Tab5", name:"Meshtura-tastic v1.0", chip:"ESP32-P4",
+          file:"meshtura-tastic-tab5-v1.0.bin", size:1243168,
+          sha256:"fffbaab22ce1bca2b719f3be6949caa6146893366d1444942aed53501c0b1e29",
+          note:"The simple talk-only Meshtastic app for the Tab5." },
+        { id:"c6l-dual", device:"M5Stack Unit C6L", name:"Meshtura C6L Dual v0.2", chip:"ESP32-C6",
+          file:"meshtura-c6l-dual-v0.2.bin", size:16777216,
+          sha256:"ff5b11f8e5e9d5bf7d75e46df2a578a9f71eacc71de50f861feba7c49e822aae",
+          note:"Boot selector for the C6L: Meshtastic or MeshCore, one network at a time. This is a full-chip image, so the erase takes a little longer." }
+      ];
+
+      // === REPORT BUILDER START ===
+      function buildReport(r) {
+        const lines = [];
+        lines.push("MESHTURA FLASH REPORT");
+        lines.push("=====================");
+        lines.push("Date/time: " + r.when);
+        lines.push("Flasher page version: " + r.pageVersion);
+        lines.push("Browser: " + r.browser);
+        lines.push("Chip: " + (r.chip || "not read"));
+        lines.push("Board MAC: " + (r.mac || "not read"));
+        lines.push("Build: " + r.buildName);
+        lines.push("File: " + r.fileName);
+        lines.push("File size: " + r.fileSize + " bytes");
+        lines.push("File SHA-256: " + r.fileSha256);
+        lines.push("Result: " + r.result);
+        lines.push("");
+        lines.push("LOG");
+        lines.push("---");
+        lines.push(r.log || "(empty)");
+        return lines.join("\n");
+      }
+      // === REPORT BUILDER END ===
+
+      const $ = (id) => document.getElementById(id);
+      const picker = $("build-picker"), details = $("build-details"),
+            connectBtn = $("connect-btn"), disconnectBtn = $("disconnect-btn"),
+            flashBtn = $("flash-btn"), statusEl = $("status"), progressEl = $("progress"),
+            logEl = $("log"), chipInfo = $("chip-info");
+
+      let logText = "";
+      function log(line) {
+        const t = new Date().toLocaleTimeString("en-GB");
+        logText += "[" + t + "] " + line + "\n";
+        logEl.textContent = logText;
+        logEl.scrollTop = logEl.scrollHeight;
+      }
+      function setStatus(text, cls) {
+        statusEl.textContent = text;
+        statusEl.className = "status" + (cls ? " " + cls : "");
+      }
+
+      // Build picker, grouped by device
+      const groups = {};
+      for (const b of BUILDS) { (groups[b.device] = groups[b.device] || []).push(b); }
+      for (const dev of Object.keys(groups)) {
+        const og = document.createElement("optgroup"); og.label = dev;
+        for (const b of groups[dev]) {
+          const o = document.createElement("option");
+          o.value = b.id; o.textContent = b.name;
+          og.appendChild(o);
+        }
+        picker.appendChild(og);
+      }
+      function selectedBuild() { return BUILDS.find(b => b.id === picker.value); }
+      function showDetails() {
+        const b = selectedBuild();
+        details.innerHTML = "<p>" + b.note + "</p>" +
+          "<p class='kv'>File: " + b.file + "<br />Size: " + b.size.toLocaleString("en-GB") +
+          " bytes<br />SHA-256: " + b.sha256 + "<br />For chips: " + b.chip + "</p>";
+      }
+      picker.addEventListener("change", () => { showDetails(); updateFlashBtn(); });
+      showDetails();
+
+      // Manifest table
+      const tbody = document.querySelector("#manifest-table tbody");
+      for (const b of BUILDS) {
+        const tr = document.createElement("tr");
+        tr.innerHTML = "<td>" + b.device + "</td><td>" + b.name + "</td><td class='mono'>" +
+          b.file + "</td><td>" + b.size.toLocaleString("en-GB") + "</td><td class='sha'>" + b.sha256 + "</td>";
+        tbody.appendChild(tr);
+      }
+
+      // Browser check
+      const serialOK = "serial" in navigator;
+      if (!serialOK) {
+        $("browser-warning").classList.remove("hidden");
+        connectBtn.disabled = true;
+        log("This browser has no Web Serial — flashing is disabled. Please use Chrome on a laptop or desktop.");
+      }
+
+      let port = null, transport = null, esploader = null;
+      let chipName = "", macAddr = "";
+      let lastAttempt = null;
+
+      const espTerminal = {
+        clean: () => {},
+        writeLine: (d) => log(d),
+        write: (d) => { if (d && d.trim()) log(d.trim()); }
+      };
+
+      function updateFlashBtn() {
+        flashBtn.disabled = !(esploader && selectedBuild());
+      }
+
+      connectBtn.addEventListener("click", async () => {
+        try {
+          port = await navigator.serial.requestPort();
+          transport = new Transport(port, false);
+          esploader = new ESPLoader({ transport, baudrate: 921600, terminal: espTerminal, enableTracing: false });
+          setStatus("Talking to the board…");
+          log("Connecting…");
+          chipName = await esploader.main("default_reset");
+          try { macAddr = await esploader.chip.readMac(esploader); } catch (e) { macAddr = ""; }
+          chipInfo.innerHTML = "<p class='kv'>Chip: " + chipName + (macAddr ? "<br />MAC: " + macAddr : "") + "</p>";
+          log("Connected. Chip: " + chipName + (macAddr ? ", MAC: " + macAddr : ""));
+          setStatus("Connected — ready to flash.");
+          connectBtn.disabled = true; disconnectBtn.disabled = false;
+          updateFlashBtn();
+        } catch (e) {
+          log("Connect failed: " + (e && e.message ? e.message : e));
+          setStatus("Could not connect. Check the lead is a data lead and the board is plugged in, then try again.", "err");
+          esploader = null; transport = null; port = null;
+          updateFlashBtn();
+        }
+      });
+
+      disconnectBtn.addEventListener("click", async () => {
+        try { if (transport) await transport.disconnect(); } catch (e) {}
+        port = null; transport = null; esploader = null; chipName = ""; macAddr = "";
+        chipInfo.innerHTML = "";
+        connectBtn.disabled = !serialOK; disconnectBtn.disabled = true;
+        setStatus("Disconnected.");
+        log("Disconnected.");
+        updateFlashBtn();
+      });
+
+      async function fetchFirmware(build) {
+        const resp = await fetch("firmware/" + build.file);
+        if (!resp.ok) throw new Error("Could not load " + build.file + " (HTTP " + resp.status + ")");
+        const buf = await resp.arrayBuffer();
+        const digest = await crypto.subtle.digest("SHA-256", buf);
+        const hex = [...new Uint8Array(digest)].map(x => x.toString(16).padStart(2, "0")).join("");
+        if (hex !== build.sha256) throw new Error("The downloaded file does not match its fingerprint (SHA-256). Not flashing — please tell us.");
+        log("File checked: " + build.file + " — fingerprint matches.");
+        const bytes = new Uint8Array(buf);
+        let bin = "";
+        const CHUNK = 0x8000;
+        for (let i = 0; i < bytes.length; i += CHUNK) {
+          bin += String.fromCharCode.apply(null, bytes.subarray(i, i + CHUNK));
+        }
+        return bin;
+      }
+
+      flashBtn.addEventListener("click", async () => {
+        const build = selectedBuild();
+        if (!esploader || !build) return;
+        if (chipName && build.chip && chipName.toUpperCase() !== build.chip.toUpperCase()) {
+          const ok = window.confirm("Careful: the connected board reports a " + chipName +
+            " chip, but \"" + build.name + "\" is made for " + build.chip +
+            " boards. Flashing the wrong build can leave the board blank until the right one is flashed.\n\nFlash it anyway?");
+          if (!ok) { log("Flash stopped by user — chip did not match the chosen build."); return; }
+        }
+        flashBtn.disabled = true; disconnectBtn.disabled = true;
+        progressEl.value = 0;
+        const started = new Date();
+        let result = "SUCCESS";
+        try {
+          setStatus("Loading the firmware file…");
+          log("Loading " + build.file + " …");
+          const data = await fetchFirmware(build);
+          setStatus("Erasing… this can take a little while.");
+          log("Erasing the whole chip, then writing at 0x0…");
+          await esploader.writeFlash({
+            fileArray: [{ data, address: 0x0 }],
+            flashSize: "keep", flashMode: "keep", flashFreq: "keep",
+            eraseAll: true, compress: true,
+            reportProgress: (i, written, total) => {
+              progressEl.value = Math.round((written / total) * 100);
+              setStatus("Writing… " + Math.round((written / total) * 100) + "%");
+            }
+          });
+          progressEl.value = 100;
+          log("Write finished — every block checked as it was written.");
+          setStatus("Restarting the board…");
+          try { await esploader.hardReset(); } catch (e) { log("Note: automatic restart did not answer — unplug and replug the board if it does not start."); }
+          setStatus("Done — the board should now start up.", "ok");
+          log("Done. The board should now start up with " + build.name + ".");
+        } catch (e) {
+          result = "FAILED";
+          const msg = (e && e.message) ? e.message : String(e);
+          log("Flash FAILED: " + msg);
+          setStatus("Something went wrong — see the log below. The board may need flashing again.", "err");
+        }
+        lastAttempt = {
+          when: started.toLocaleString("en-GB"),
+          pageVersion: PAGE_VERSION,
+          browser: navigator.userAgent,
+          chip: chipName, mac: macAddr,
+          buildName: build.name, fileName: build.file, fileSize: build.size,
+          fileSha256: build.sha256, result, log: logText
+        };
+        showReport(lastAttempt);
+        flashBtn.disabled = false; disconnectBtn.disabled = false;
+      });
+
+      function showReport(attempt) {
+        const card = $("report-card");
+        card.classList.remove("hidden");
+        $("report-summary").textContent =
+          (attempt.result === "SUCCESS" ? "Flashed OK: " : "Flash did not finish: ") +
+          attempt.buildName + " on " + (attempt.chip || "an unread chip") +
+          (attempt.mac ? " (MAC " + attempt.mac + ")" : "") + ", " + attempt.when + ".";
+        card.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }
+
+      $("download-report-btn").addEventListener("click", () => {
+        if (!lastAttempt) return;
+        const text = buildReport(lastAttempt);
+        const blob = new Blob([text], { type: "text/plain" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "meshtura-flash-report-" + lastAttempt.fileName.replace(/\.bin$/, "") +
+          "-" + (lastAttempt.result === "SUCCESS" ? "success" : "failed") + ".txt";
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+      });
+
+      $("email-report-btn").addEventListener("click", () => {
+        if (!lastAttempt) return;
+        const full = buildReport(lastAttempt);
+        const subject = "Flasher report — " + lastAttempt.buildName + " — " +
+          (lastAttempt.result === "SUCCESS" ? "success" : "failed");
+        let body = full, note = "";
+        if (full.length > 1500) {
+          const summary = buildReport({ ...lastAttempt, log: "" }).replace(/\nLOG\n---\n$/, "");
+          body = summary + "\n\n(The full log was too long for an email link. " +
+            "Please attach the downloaded report file to this email before sending.)\n";
+          note = " The log was long, so the email carries a summary — please attach the downloaded report file in your mail app before you send it.";
+        }
+        window.location.href = "mailto:meshturasystems@gmail.com?subject=" +
+          encodeURIComponent(subject) + "&body=" + encodeURIComponent(body);
+        if (note) setStatus("Your email app should now be open." + note);
+        else setStatus("Your email app should now be open with the report filled in — just tap send there.");
+      });
+
+      log("Meshtura Flasher loaded. Pick a build, then connect your board.");
+    </script>
+  </body>
+</html>
