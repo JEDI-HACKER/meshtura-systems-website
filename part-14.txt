@@ -280,6 +280,24 @@ chaEIIsT8i7VPtZGLeUZ9+9Gn2o1z1y4fN05n9iyf2LuAP7LTEoRHe5KRuHAYpXtJjjmDApuQ9es0eu2
         </div>
       </section>
 
+      <!-- ================= FLASHER ================= -->
+      <section id="flasher">
+        <div class="wrap">
+          <div class="sec-head">
+            <h2>Flash your Meshtura</h2>
+            <p>Put Meshtura firmware on your board yourself, straight from your browser —
+               no programs to install and no command line. Pick your build, plug the board
+               in, and the flasher does the rest.</p>
+          </div>
+          <p>The flasher works in <strong>Chrome on a laptop or desktop computer</strong>, with
+             the board plugged in by a USB data lead — it does not work on a phone. It wipes
+             the board completely, writes the firmware, and checks it as it goes. When it
+             finishes — or if anything goes wrong — it writes a short report you can send
+             back to us, so we can see exactly what happened.</p>
+          <p><a class="btn primary" href="flasher/">Open the Meshtura Flasher</a></p>
+        </div>
+      </section>
+
       <!-- ================= CUSTOM WORK ================= -->
       <section id="custom">
         <div class="wrap">
