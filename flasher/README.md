@@ -1,8 +1,10 @@
-# Meshtura Flasher — PREVIEW (not published)
+# Meshtura Flasher — published page
 
-Built 2026-12-05 for Jay's approval. **Nothing here has been pushed to GitHub
-and the live site's `index.html` / `quiet.html` were not touched.** This folder
-is staging only: Jay sees it in chat first, and it goes live only on his word.
+Built 2026-12-05 as a preview for Jay's approval, then published to the live
+site the same day on his word, at
+https://jedi-hacker.github.io/meshtura-systems-website/flasher/
+(page version `flasher-1`). The untouched preview remains in
+`../flasher-preview/`. `quiet.html` was not changed.
 
 ## What it is
 
@@ -21,7 +23,7 @@ chosen. A plain-words status line, progress bar and a visible log console
 cover every step.
 
 After any attempt (success or fail) the page builds a **flash report**:
-date/time, page version (`flasher-preview-1`), browser, chip + MAC, build,
+date/time, page version (`flasher-1`), browser, chip + MAC, build,
 file name, size, SHA-256, result, and the full log. "Download report" saves a
 .txt; "Email report to Meshtura" opens the visitor's own mail app via
 `mailto:meshturasystems@gmail.com` with subject
@@ -31,6 +33,17 @@ tells the user to attach the downloaded report file. **Nothing is sent
 silently** — the page says so in plain words.
 
 ## Firmware included (copies in `firmware/`, originals unmoved)
+
+**How the firmware reaches the site:** the GitHub publishing route used for
+this website only carries UTF-8 text — it refuses binary files outright (the
+same reason the homepage itself is shipped as text parts). So in the repo,
+each firmware file travels as base64 text parts named
+`<file>.b64-<i>.txt` (2,100,000-character chunks) alongside nothing else;
+the `.bin` files in this local folder are the masters the parts were made
+from. The published page fetches the parts, joins and decodes them, and
+checks the result against the build's size and SHA-256 fingerprint before
+anything is flashed — so what reaches the board is byte-for-byte the master
+file, verified in the browser.
 
 | Build | Source project |
 |---|---|
