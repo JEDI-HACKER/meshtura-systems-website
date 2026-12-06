@@ -1,37 +1,26 @@
-            enquiry — email <a href="mailto:meshturasystems@gmail.com">meshturasystems@gmail.com</a>.</p>
-          </div>
-          <div class="apps">
-            <article class="app">
-              <span class="tag">Phone app</span>
-              <h3>Meshtura Dual</h3>
-              <p>One app connected to both mesh networks at once. Meshtura Dual talks to
-                 Meshtastic and MeshCore together, so you can follow and use both networks
-                 from a single phone app instead of swapping between two.</p>
-            </article>
-            <article class="app">
-              <span class="tag">Field testing</span>
-              <h3>Meshtura Bot</h3>
-              <p>The AI field-test bot. Take it out and about to find coverage dead spots,
-                 run flood tests, reprogramme a radio by message, and keep maps and a
-                 wardriving log of where the mesh reaches — and where it doesn't.</p>
-            </article>
-            <article class="app featured">
-              <span class="tag">Highlighted — the control app</span>
-              <h3>Meshtura Willow</h3>
-              <p><strong>One app, many applications.</strong> Willow is the multipurpose control
-                 app for Meshtura units: a single app whose features are switched per unit, so
-                 the same app fits every Meshtura unit — and whatever a unit grows into.</p>
-              <p>Working today: the unit dashboard, node restart, fan control, the update
-                 manager, and configuration — including email-alert settings and schedules.</p>
-              <p>Willow is built to grow into a much broader range of applications — mesh
-                 mailbox and bulletin board, weather and sensor reporting, event presets and
-                 games among them. Those are honestly labelled in the app: they need the
-                 node message link, extra firmware, or hardware add-ons, and are not
-                 described as shipping today.</p>
-            </article>
-          </div>
+                <g stroke="currentColor" fill="none" stroke-width="2">
+                  <line x1="200" y1="30" x2="200" y2="130" stroke-width="4"/>
+                  <line x1="200" y1="140" x2="139" y2="201"/>
+                  <line x1="200" y1="140" x2="261" y2="201"/>
+                  <line x1="200" y1="140" x2="168" y2="196" stroke-dasharray="4 4"/>
+                  <line x1="200" y1="140" x2="232" y2="196" stroke-dasharray="4 4"/>
+                </g>
+                <rect x="186" y="130" width="28" height="20" fill="currentColor" opacity=".55"/>
+                <g font-family="JetBrains Mono, monospace" font-size="12" fill="currentColor">
+                  <text x="212" y="80">radiator 82 mm</text>
+                  <text x="252" y="196">radial 86 mm</text>
+                  <text x="206" y="166">SMA feed</text>
+                  <text x="70" y="290" font-size="11">radials at 45° · copper rod · IPEX-to-SMA lead</text>
+                </g>
+                <path d="M 200 108 A 34 34 0 0 1 224 132" stroke="currentColor" fill="none" stroke-width="1.5"/>
+                <text x="228" y="112" font-family="JetBrains Mono, monospace" font-size="12" fill="currentColor">45°</text>
+              </svg>
+              <p class="cap">The kit antenna, as drawn in the Meshtura antenna design (ground-plane-868): copper radiator and radials, SMA feed point.</p>
+            </figure>
+          </article>
         </div>
       </section>
+
 
       <!-- ================= FLASHER ================= -->
       <section id="flasher">
@@ -43,4 +32,8 @@
                in, and the flasher does the rest.</p>
           </div>
           <p>The flasher works in <strong>Chrome on a laptop or desktop computer</strong>, with
-             the board plu
+             the board plugged in by a USB data lead — it does not work on a phone. It wipes
+             the board completely, writes the firmware, and checks it as it goes. When it
+             finishes — or if anything goes wrong — it writes a short report you can send
+             back to us, so we can see exactly what happened.</p>
+          <p><a class="btn primary" href="flasher/">Open the Meshtura Flasher</a></p>

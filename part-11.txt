@@ -1,4 +1,28 @@
-0868%20MHz%20Ground-Plane%20Antenna%20Kit%20%E2%80%94%20Connection%20set">Order by email</a>
+              </ul>
+              <ul class="buy-list">
+                <li class="buy-row">
+                  <div class="info">
+                    <h4>Flat-pack kit</h4>
+                    <p>All the parts to assemble at home, with trimming instructions included.</p>
+                  </div>
+                  <span class="price">Enquire for prices</span>
+                  <a class="btn primary small" href="mailto:meshturasystems@gmail.com?subject=Order%3A%20Meshtura%20868%20MHz%20Ground-Plane%20Antenna%20Kit%20%E2%80%94%20Flat-pack%20kit">Order by email</a>
+                </li>
+                <li class="buy-row">
+                  <div class="info">
+                    <h4>Ready-made</h4>
+                    <p>Assembled and trimmed for you — ready to connect and use.</p>
+                  </div>
+                  <span class="price">Enquire for prices</span>
+                  <a class="btn primary small" href="mailto:meshturasystems@gmail.com?subject=Order%3A%20Meshtura%20868%20MHz%20Ground-Plane%20Antenna%20Kit%20%E2%80%94%20Ready-made">Order by email</a>
+                </li>
+                <li class="buy-row">
+                  <div class="info">
+                    <h4>Connection set <span style="font-weight:500; color:var(--ink-faint)">(optional add-on)</span></h4>
+                    <p>IPEX-to-SMA pigtail plus RG58 lead — fits Heltec V4 and Seeed nodes.</p>
+                  </div>
+                  <span class="price">Enquire for prices</span>
+                  <a class="btn small" href="mailto:meshturasystems@gmail.com?subject=Order%3A%20Meshtura%20868%20MHz%20Ground-Plane%20Antenna%20Kit%20%E2%80%94%20Connection%20set">Order by email</a>
                 </li>
               </ul>
               <p class="shop-note"><b>How ordering works:</b> the kit is currently in production
@@ -9,34 +33,3 @@
             </div>
             <figure class="drawing">
               <svg viewBox="0 0 400 300" role="img" aria-label="Dimension drawing of the ground-plane antenna kit: 82 millimetre vertical radiator, four 86 millimetre radials at 45 degrees, fed through an SMA connector">
-                <g stroke="currentColor" fill="none" stroke-width="2">
-                  <line x1="200" y1="30" x2="200" y2="130" stroke-width="4"/>
-                  <line x1="200" y1="140" x2="139" y2="201"/>
-                  <line x1="200" y1="140" x2="261" y2="201"/>
-                  <line x1="200" y1="140" x2="168" y2="196" stroke-dasharray="4 4"/>
-                  <line x1="200" y1="140" x2="232" y2="196" stroke-dasharray="4 4"/>
-                </g>
-                <rect x="186" y="130" width="28" height="20" fill="currentColor" opacity=".55"/>
-                <g font-family="JetBrains Mono, monospace" font-size="12" fill="currentColor">
-                  <text x="212" y="80">radiator 82 mm</text>
-                  <text x="252" y="196">radial 86 mm</text>
-                  <text x="206" y="166">SMA feed</text>
-                  <text x="70" y="290" font-size="11">radials at 45° · copper rod · IPEX-to-SMA lead</text>
-                </g>
-                <path d="M 200 108 A 34 34 0 0 1 224 132" stroke="currentColor" fill="none" stroke-width="1.5"/>
-                <text x="228" y="112" font-family="JetBrains Mono, monospace" font-size="12" fill="currentColor">45°</text>
-              </svg>
-              <p class="cap">The kit antenna, as drawn in the Meshtura antenna design (ground-plane-868): copper radiator and radials, SMA feed point.</p>
-            </figure>
-          </article>
-        </div>
-      </section>
-
-
-      <!-- ================= APPS ================= -->
-      <section id="apps">
-        <div class="wrap">
-          <div class="sec-head">
-            <h2>The apps</h2>
-            <p>Software written for the Meshtura units, in plain words. App purchases are by
-   

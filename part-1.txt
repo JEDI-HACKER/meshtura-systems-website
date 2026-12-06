@@ -56,8 +56,3 @@
         -webkit-font-smoothing:antialiased;
       }
       button,[role="button"],select,summary,input:not([type="checkbox"],[type="radio"]),a.btn{min-height:2.75rem}
-      a{color:var(--accent)}
-      .wrap{max-width:1120px; margin:0 auto; padding:0 20px}
-      .mono{font-family:"JetBrains Mono", ui-monospace, monospace}
-
-     

@@ -1,4 +1,10 @@
-ground:var(--bg-raise)}
+      .video-card video{width:100%; display:block; aspect-ratio:16/9; background:#000}
+      .video-card .vbody{padding:16px 20px 20px; color:var(--ink)}
+      .video-card h3{margin:0 0 4px; font-size:1.1rem; color:#fff}
+      .video-card p{margin:0; font-size:.94rem; color:var(--ink-faint)}
+
+      /* ---------- compare table ---------- */
+      .table-scroll{overflow-x:auto; border:1px solid var(--line); border-radius:14px; background:var(--bg-raise)}
       table{border-collapse:collapse; width:100%; min-width:560px; font-size:.98rem}
       th,td{padding:13px 16px; text-align:left; vertical-align:top; border-bottom:1px solid var(--line)}
       thead th{font-family:"Archivo Expanded","Archivo",sans-serif; font-size:1rem; background:var(--chip)}
@@ -31,11 +37,3 @@ ground:var(--bg-raise)}
         display:grid; grid-template-columns:1.05fr 1fr; gap:28px; align-items:start;
         background:var(--bg-raise); border:1px solid var(--line); border-radius:16px; padding:28px; margin-bottom:22px;
       }
-      @media (max-width:820px){ .extra{grid-template-columns:1fr} }
-      .extra h3{font-family:"Archivo Expanded","Archivo",sans-serif; font-size:1.35rem; margin:0 0 8px}
-      .extra p{color:var(--ink-soft); margin:0 0 12px}
-      .extra .tag{display:inline-block; font-family:"JetBrains Mono",monospace; font-size:.78rem; font-weight:600; padding:5px 10px; border-radius:6px; background:var(--chip); color:var(--ink-soft); margin-bottom:12px}
-      .facts{list-style:none; margin:0; padding:0}
-      .facts li{padding:10px 0; border-bottom:1px solid var(--line); font-size:.97rem}
-      .facts li:last-child{border-bottom:none}
-      .facts b{font-famil

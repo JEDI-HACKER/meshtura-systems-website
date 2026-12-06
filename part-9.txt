@@ -1,3 +1,19 @@
+                 Wiring and layout drawings are finished for both boards.</p>
+              <ul class="facts">
+                <li>Battery <b>12.8 V · 30 Ah LiFePO4 (384 Wh)</b> with built-in BMS</li>
+                <li>Output <b>12 V → 5 V, 10 A</b> converter · 14.6 V LiFePO4 charger</li>
+                <li>Complete pack <b>Enquire for prices</b></li>
+                <li>Runtime <b>≈ 38 h</b> (high-power unit) · <b>≈ 101 h</b> (low-power unit)</li>
+              </ul>
+            </div>
+            <div>
+              <div class="drawing">
+                <svg viewBox="0 0 400 220" role="img" aria-label="Block diagram of the battery backup pack: LiFePO4 battery feeding a 12 volt to 5 volt converter, then the carrier board, with a charger input and fuse">
+                  <g font-family="JetBrains Mono, monospace" font-size="12" fill="currentColor">
+                    <rect x="10" y="70" width="105" height="70" rx="8" fill="none" stroke="currentColor" stroke-width="2"/>
+                    <text x="24" y="100">LiFePO4</text>
+                    <text x="24" y="120">12.8 V 30 Ah</text>
+                    <rect x="150" y="70" width="105" height="70" rx="8" fill="none" stroke="currentColor" stroke-width="2"/>
                     <text x="164" y="100">12 V → 5 V</text>
                     <text x="164" y="120">10 A converter</text>
                     <rect x="290" y="70" width="100" height="70" rx="8" fill="none" stroke="currentColor" stroke-width="2"/>
@@ -13,30 +29,3 @@
                   </g>
                   <circle cx="132" cy="105" r="5" fill="currentColor"/>
                 </svg>
-                <p class="cap">How the pack connects. Full wiring and layout drawings are in the project files.</p>
-              </div>
-            </div>
-          </article>
-        </div>
-      </section>
-
-      <!-- ================= SHOP ================= -->
-      <section id="shop">
-        <div class="wrap">
-          <div class="sec-head">
-            <h2>Shop</h2>
-            <p>One product, made properly: the Meshtura ground-plane antenna, packaged as a kit and prepared for production with a cost-effective
-               manufacturer in mainland UK.</p>
-          </div>
-
-          <article class="extra">
-            <div>
-              <span class="tag">In production preparation · mainland-UK manufacturer</span>
-              <h3>Meshtura 868 MHz Ground-Plane Antenna Kit</h3>
-              <p>The home-built antenna that started it all, turned into a repeatable kit: an
-                 82&nbsp;mm copper radiator with four 86&nbsp;mm radials sloped at 45°, fed through
-                 an SMA connector. Computer modelling of the design (NEC) gives an SWR of 1.48–1.58 across 863–870&nbsp;MHz, peak gain 2.27&nbsp;dBi at the horizon, omnidirectional —
-                 so it hears and transmits equally in all directions, with most of its power sent
-                 towards the horizon where the rest of your mesh is.</p>
-              <p>Choose the flat-pack kit and build it yourself — full trimming instructions are
-  

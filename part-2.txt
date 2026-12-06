@@ -1,4 +1,8 @@
- /* ---------- top strip nav ---------- */
+      a{color:var(--accent)}
+      .wrap{max-width:1120px; margin:0 auto; padding:0 20px}
+      .mono{font-family:"JetBrains Mono", ui-monospace, monospace}
+
+      /* ---------- top strip nav ---------- */
       .topnav{
         position:sticky; top:0; z-index:20;
         background:color-mix(in srgb, var(--bg) 88%, transparent);
@@ -36,7 +40,3 @@
       .cta-row{display:flex; gap:12px; flex-wrap:wrap; margin:26px 0 8px}
       .btn{
         display:inline-flex; align-items:center; gap:8px; text-decoration:none; font-weight:700;
-        padding:12px 20px; border-radius:10px; border:1px solid var(--line); color:var(--ink); background:var(--bg-raise);
-      }
-      .btn.primary{background:var(--accent); border-color:var(--accent); color:var(--accent-ink)}
-      .btn:hover{filter:brightness(1.05)}

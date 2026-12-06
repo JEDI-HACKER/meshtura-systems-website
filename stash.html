@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Meshtura Systems</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48' fill='none' stroke='%23ffd21a' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='22' cy='11' r='5.5'/%3E%3Cpath d='M22 16.5 V30'/%3E%3Cpath d='M22 30 L15 44 M22 30 L29 44'/%3E%3Cpath d='M22 19 L14 26'/%3E%3Cpath d='M22 19 L30 19 L29 10'/%3E%3Crect x='27' y='4.5' width='5.5' height='10' rx='1.2'/%3E%3Cpath d='M29.5 4.5 V1'/%3E%3Cpath d='M36 4 q3.2 3.2 0 7 M38.8 1.8 q5.4 5.7 0 12.4'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800&family=Archivo+Expanded:wght@700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#000000;
+    --bg-raise:#22252a;
+    --ink:#ffffff;
+    --ink-soft:#d8dade;
+    --ink-faint:#9ba1a8;
+    --line:#3a3e45;
+    --accent:#ffd21a;
+    --accent-ink:#141414;
+    --chip:#26292f;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;background:var(--bg);color:var(--ink);
+    font-family:"Archivo",system-ui,-apple-system,"Segoe UI",sans-serif;
+    font-size:17px;line-height:1.55;-webkit-font-smoothing:antialiased;
+    min-height:100vh;
+  }
+  .wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+
+  /* ---------- cover / gate ---------- */
+  #gate{min-height:100vh;display:flex;align-items:center;justify-content:center;position:relative}
+  .stickman-cover{display:block}
+  #kb{position:absolute;left:8px;bottom:8px;width:8px;height:8px;opacity:.01;border:0;padding:0}
+
+  /* ---------- content (only after the unlock) ---------- */
+  #stash{display:none;padding:34px 0 56px}
+  header.stash-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap}
+  h1{font-family:"Archivo Expanded","Archivo",sans-serif;font-size:1.7rem;margin:0}
+  .sub{color:var(--ink-soft);margin-top:6px;max-width:640px}
+  .btn{
+    display:inline-block;background:var(--accent);color:var(--accent-ink);border:0;border-radius:10px;
+    padding:11px 16px;font-size:15px;font-weight:700;cursor:pointer;text-decoration:none;
+    font-family:"Archivo",system-ui,sans-serif;min-height:2.75rem;
+  }
+  .btn.ghost{background:transparent;border:1px solid var(--line);color:var(--ink)}
+  .apps{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-top:26px}
+  @media (max-width:820px){.apps{grid-template-columns:1fr}}
+  .app{background:var(--bg-raise);border:1px solid var(--line);border-radius:16px;padding:24px;display:flex;flex-direction:column;gap:12px}
+  .app h2{font-family:"Archivo Expanded","Archivo",sans-serif;font-size:1.3rem;margin:0}
+  .app p{margin:0;color:var(--ink-soft)}
+  .app .tag{display:inline-block;align-self:flex-start;font-family:"JetBrains Mono",monospace;font-size:.78rem;font-weight:600;padding:5px 10px;border-radius:6px;background:var(--chip);color:var(--ink-soft)}
+  .app .dl{margin-top:auto}
+  .app .ver{font-size:.85rem;color:var(--ink-faint)}
+  footer{margin-top:34px;color:var(--ink-faint);font-size:.85rem;text-align:center}
+  footer a{color:var(--accent)}
+</style>
+</head>
+<body>
+
+<!-- ================= COVER =================
+     The cover shows one thing only: the little stick man.
+     No text, no branding, no words at all. Typing the secret
+     word (see the script at the bottom) opens it. -->
+<section id="gate">
+  <svg class="stickman-cover" width="132" height="132" viewBox="0 0 48 48" fill="none" stroke="#ffd21a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <circle cx="22" cy="11" r="5.5"/>
+    <path d="M22 16.5 V30"/>
+    <path d="M22 30 L15 44 M22 30 L29 44"/>
+    <path d="M22 19 L14 26"/>
+    <path d="M22 19 L30 19 L29 10"/>
+    <rect x="27" y="4.5" width="5.5" height="10" rx="1.2"/>
+    <path d="M29.5 4.5 V1"/>
+    <path d="M36 4 q3.2 3.2 0 7 M38.8 1.8 q5.4 5.7 0 12.4"/>
+  </svg>
+
+  <!-- near-invisible field so a tap on the cover can raise a phone keyboard -->
+  <input id="kb" type="text" autocomplete="off" aria-hidden="true" tabindex="-1">
+</section>
+
+<!-- ================= THE STASH ================= -->
+<div id="stash" class="wrap">
+  <header class="stash-head">
+    <div>
+      <h1>You found the stash</h1>
+      <p class="sub">The Meshtura Android apps live here — nowhere else on the site.
+      Each one installs as an app file (APK) on an Android phone.</p>
+    </div>
+    <button id="lock-btn" class="btn ghost" type="button">Lock</button>
+  </header>
+
+  <div class="apps">
+    <article class="app">
+      <span class="tag">Phone app</span>
+      <h2>Meshtura Dual</h2>
+      <p>One phone app for both mesh networks at once — Meshtastic and MeshCore
+         together, instead of swapping between two apps.</p>
+      <div class="dl">
+        <a class="btn" href="https://drive.google.com/file/d/1bOjgUXfhl7L0n5api3V8At_WbrwXJhFK/view?usp=drivesdk">Download Meshtura Dual</a>
+        <p class="ver">Version 0.15 · Android</p>
+      </div>
+    </article>
+
+    <article class="app">
+      <span class="tag">Field testing</span>
+      <h2>Meshtura Bot</h2>
+      <p>The AI field-test bot — find coverage dead spots, run flood tests, and keep
+         maps and a wardriving log of where the mesh reaches, and where it doesn&rsquo;t.</p>
+      <div class="dl">
+        <a class="btn" href="https://drive.google.com/file/d/1o2M-qr-hiUQgo76nBlWi3J74vgzyhfgX/view?usp=drivesdk">Download Meshtura Bot</a>
+        <p class="ver">Version 0.11 · Android</p>
+      </div>
+    </article>
+
+    <article class="app">
+      <span class="tag">Highlighted — the control app</span>
+      <h2>Meshtura Willow</h2>
+      <p>The multipurpose control app for Meshtura units — the unit dashboard, node
+         restarts, fan control and the update manager, all in one place.</p>
+      <div class="dl">
+        <a class="btn" href="https://drive.google.com/file/d/1SkV0k6hfUB4_Z76S_GWVXDn_rIcuhyLt/view?usp=drivesdk">Download Meshtura Willow</a>
+        <p class="ver">Version 0.2 · Android</p>
+      </div>
+    </article>
+
+    <article class="app">
+      <span class="tag">Network</span>
+      <h2>Meshtura Network</h2>
+      <p>Rankings, a live map and a message feed for the mesh, gathered from the
+         public network sources.</p>
+      <div class="dl">
+        <a class="btn" href="https://drive.google.com/file/d/1oyFp0cgNP5EuzGFRyZEz5khxHKVbaUbp/view?usp=drivesdk">Download Meshtura Network</a>
+        <p class="ver">Version 2.0 · Android</p>
+      </div>
+    </article>
+  </div>
+
+  <footer>Meshtura Systems · Questions — <a href="mailto:meshturasystems@gmail.com">meshturasystems@gmail.com</a></footer>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ================= The gate =================
+     Same pattern as the site's other secret page: type the
+     secret word anywhere on the cover screen and the page
+     opens. There is no form — the word itself is the key.
+     Once opened, the page remembers it for this browser
+     session (sessionStorage). */
+  var SECRET_WORD = "HACK";
+  var SESSION_KEY = "meshturaStashUnlocked";
+  var typed = "";
+
+  var gateEl  = document.getElementById('gate');
+  var kb      = document.getElementById('kb');
+  var stashEl = document.getElementById('stash');
+  var unlocking = false;
+
+  /* The little startup tune: four ascending notes (C5 E5 G5 C6)
+     on a WebAudio oscillator — no audio file. Fails silently if
+     audio is blocked or missing. */
+  function playTune(){
+    try{
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      var ctx = new AC();
+      if (ctx.state === 'suspended' && ctx.resume) ctx.resume().catch(function(){});
+      var notes = [523.25, 659.25, 783.99, 1046.50];
+      var t0 = ctx.currentTime + 0.02;
+      notes.forEach(function(freq, i){
+        var osc  = ctx.createOscillator();
+        var gain = ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.value = freq;
+        var start = t0 + i * 0.14;
+        gain.gain.setValueAtTime(0.0001, start);
+        gain.gain.exponentialRampToValueAtTime(0.18, start + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.30);
+        osc.connect(gain);
+        osc.connect(ctx.destination);
+        osc.start(start);
+        osc.stop(start + 0.32);
+      });
+      setTimeout(function(){ try{ ctx.close(); }catch(_){} }, 1600);
+    }catch(_){ /* no tune — the page still opens */ }
+  }
+
+  function openStash(){
+    if (unlocking) return;
+    unlocking = true;
+    try{ sessionStorage.setItem(SESSION_KEY, "yes"); }catch(_){}
+    gateEl.style.display = 'none';
+    stashEl.style.display = 'block';
+    playTune();
+  }
+
+  document.addEventListener('keydown', function(e){
+    if (stashEl.style.display === 'block') return;      // stash open: stop listening
+    if (e.key && e.key.length === 1 && /[a-zA-Z]/.test(e.key)){
+      typed = (typed + e.key.toUpperCase()).slice(-SECRET_WORD.length);
+      if (typed === SECRET_WORD) openStash();
+    }
+  });
+
+  // Tap/click on the cover raises a phone keyboard so the word can be typed there too.
+  gateEl.addEventListener('click', function(){
+    if (stashEl.style.display !== 'block') { try{ kb.focus({preventScroll:true}); }catch(_){ kb.focus(); } }
+  });
+
+  document.getElementById('lock-btn').addEventListener('click', function(){
+    try{ sessionStorage.removeItem(SESSION_KEY); }catch(_){}
+    location.reload();
+  });
+
+  // Already unlocked earlier in this browser session? Skip the cover.
+  var already = false;
+  try{ already = sessionStorage.getItem(SESSION_KEY) === "yes"; }catch(_){}
+  if (already){ openStash(); }
+})();
+</script>
+</body>
+</html>

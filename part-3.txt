@@ -1,3 +1,7 @@
+        padding:12px 20px; border-radius:10px; border:1px solid var(--line); color:var(--ink); background:var(--bg-raise);
+      }
+      .btn.primary{background:var(--accent); border-color:var(--accent); color:var(--accent-ink)}
+      .btn:hover{filter:brightness(1.05)}
 
       /* ---------- sections ---------- */
       section{padding:56px 0 8px}
@@ -32,10 +36,3 @@
       .video-grid{display:grid; grid-template-columns:1fr 1fr; gap:22px}
       @media (max-width:820px){ .video-grid{grid-template-columns:1fr} }
       .video-card{background:var(--video-bg); border-radius:16px; overflow:hidden; border:1px solid var(--line)}
-      .video-card video{width:100%; display:block; aspect-ratio:16/9; background:#000}
-      .video-card .vbody{padding:16px 20px 20px; color:var(--ink)}
-      .video-card h3{margin:0 0 4px; font-size:1.1rem; color:#fff}
-      .video-card p{margin:0; font-size:.94rem; color:var(--ink-faint)}
-
-      /* ---------- compare table ---------- */
-      .table-scroll{overflow-x:auto; border:1px solid var(--line); border-radius:14px; back

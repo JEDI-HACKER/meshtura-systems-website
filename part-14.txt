@@ -1,5 +1,3 @@
-g</h3><p>Power, heat and radio-range modelling passed for both four-node designs, with headroom.</p></div></li>
-            <li><span class="badge doing">IN PROGRESS</span><div><h3>Board manufacture</h3><p>Specification locked: two-layer, black, 160 × 120 mm, white silkscreen. The first boards are in production; the newer designs have not been manufactured yet.</p></div></li>
             <li><span class="badge doing">NEXT</span><div><h3>Real hardware</h3><p>No firmware has been flashed to real modules yet. Co-located radio behaviour and first power-up need the physical boards — that's the honest next step.</p></div></li>
             <li><span class="badge done">DONE</span><div><h3>Open project files</h3><p>Designs, schematics, firmware and documents are published in the GitHub repositories.</p></div></li>
           </ul>
@@ -37,7 +35,8 @@ g</h3><p>Power, heat and radio-range modelling passed for both four-node designs
         </div>
         <div>
           <a href="mailto:meshturasystems@gmail.com">meshturasystems@gmail.com</a><br />
-          <a href="quiet.html">NA-NU, NA-NU</a>
+          <a href="quiet.html">NA-NU, NA-NU</a><br />
+          <a href="stash.html">H&#8710;CK TH3 WORLD</a>
         </div>
       </div>
     </footer>

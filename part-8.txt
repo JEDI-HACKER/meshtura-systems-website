@@ -1,4 +1,15 @@
-Fi</h3><p>The controllers join Wi-Fi for automatic updates and email alerts. Firmware updates are staged and verified with SHA-256 checksums before anything is applied — no plugging nodes in one at a time.</p></div>
+      <section id="how">
+        <div class="wrap">
+          <div class="sec-head">
+            <h2>How one board runs four nodes</h2>
+            <p>Instead of four separate devices, four chargers and four lots of cables, everything
+               hangs off one carrier and one controller.</p>
+          </div>
+          <div class="arch">
+            <div class="cell"><span class="n">01</span><h3>Four radio nodes</h3><p>Two networks × two roles each: a companion you talk to, and a repeater that passes messages on for everyone else.</p></div>
+            <div class="cell"><span class="n">02</span><h3>One controller</h3><p>A Seeed XIAO ESP32-S3 runs the board: fan control, per-node power switching and resets, and a web status page on your local network.</p></div>
+            <div class="cell"><span class="n">03</span><h3>One power unit, one fan</h3><p>A single supply feeds all four nodes. One fan keeps the whole board cool — the controller turns it up only when it's needed.</p></div>
+            <div class="cell"><span class="n">04</span><h3>Updates over Wi-Fi</h3><p>The controllers join Wi-Fi for automatic updates and email alerts. Firmware updates are staged and verified with SHA-256 checksums before anything is applied — no plugging nodes in one at a time.</p></div>
           </div>
         </div>
       </section>
@@ -22,19 +33,3 @@ Fi</h3><p>The controllers join Wi-Fi for automatic updates and email alerts. Fir
                  for at least 24 hours with the mains off, after allowing for conversion losses,
                  a sensible depth of discharge, and a 20% safety margin.</p>
               <p>On a high-power unit it delivers around 38 hours at realistic draw. Plug the same pack into a low-power unit and it stretches to roughly four days — and even at a unit's full worst-case allowance it still makes the 24-hour mark.
-                 Wiring and layout drawings are finished for both boards.</p>
-              <ul class="facts">
-                <li>Battery <b>12.8 V · 30 Ah LiFePO4 (384 Wh)</b> with built-in BMS</li>
-                <li>Output <b>12 V → 5 V, 10 A</b> converter · 14.6 V LiFePO4 charger</li>
-                <li>Complete pack <b>Enquire for prices</b></li>
-                <li>Runtime <b>≈ 38 h</b> (high-power unit) · <b>≈ 101 h</b> (low-power unit)</li>
-              </ul>
-            </div>
-            <div>
-              <div class="drawing">
-                <svg viewBox="0 0 400 220" role="img" aria-label="Block diagram of the battery backup pack: LiFePO4 battery feeding a 12 volt to 5 volt converter, then the carrier board, with a charger input and fuse">
-                  <g font-family="JetBrains Mono, monospace" font-size="12" fill="currentColor">
-                    <rect x="10" y="70" width="105" height="70" rx="8" fill="none" stroke="currentColor" stroke-width="2"/>
-                    <text x="24" y="100">LiFePO4</text>
-                    <text x="24" y="120">12.8 V 30 Ah</text>
-                    <rect x="150" y="70" width="105" height="70" rx="8" fill="none" stroke="currentColor" stroke-width="2"/>
