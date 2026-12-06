@@ -44,6 +44,9 @@
       button, select{min-height:2.75rem; font:inherit}
       select{width:100%; padding:8px 10px; border-radius:10px; border:1px solid var(--line);
         background:var(--bg); color:var(--ink)}
+      input[type="file"]{width:100%; padding:10px; border-radius:10px; border:1px dashed var(--line);
+        background:var(--bg); color:var(--ink); font:inherit}
+      .card h3{margin:16px 0 6px; font-size:1.02rem}
       button{border-radius:10px; border:1px solid var(--line); background:var(--chip);
         color:var(--ink); padding:10px 18px; font-weight:600; cursor:pointer}
       button.primary{background:var(--accent); color:var(--accent-ink); border-color:transparent; font-size:1.1rem; padding:14px 26px}
@@ -97,6 +100,7 @@
         <h2>Step 1 — Pick your board and build</h2>
         <select id="build-picker" aria-label="Choose a firmware build"></select>
         <div id="build-details" style="margin-top:12px"></div>
+        <p style="margin-top:12px">Flashing a file of your own instead? Pick it in the <strong>Custom firmware</strong> box further down this page, then connect and flash here as normal.</p>
       </div>
 
       <div class="card">
@@ -135,8 +139,33 @@
         <p><strong>Please know:</strong> nothing is sent on its own. The email button opens your own email app with the report filled in — the report only reaches us when <em>you</em> tap send in your email app. If the log is too long for an email, the button includes a summary instead — in that case please attach the downloaded report file to the email before sending.</p>
       </div>
 
+      <div class="card" id="custom-card">
+        <h2>Custom firmware &mdash; flash your own file</h2>
+        <p>Got a firmware file of your own? You do not have to use one of the builds on this page. This box covers both kinds of flashing on this page &mdash; the boards and the Quansheng radio &mdash; and the two stay separate, just like the flashers themselves.</p>
+        <p><strong>Your file stays on your computer.</strong> Picking a file only reads it inside your browser, on this page &mdash; <strong>it is never uploaded to any server</strong>. It goes nowhere unless you choose to share it afterwards (there is an optional share step at the bottom of this box).</p>
+        <h3>For a board (Heltec and the other nodes)</h3>
+        <p>Pick your .bin file here, then go back up to <strong>Step 2 &mdash; Connect</strong> and <strong>Step 3 &mdash; Flash it</strong>. Your file is flashed exactly like a listed build: the whole board is erased, the file is written at the start of the flash (0x0), and every block is checked as it goes.</p>
+        <input type="file" id="custom-file" accept=".bin" aria-label="Choose your own firmware file for a board" />
+        <div id="custom-file-details" style="margin-top:12px"></div>
+        <p><strong>Only flash a file that was made for your board.</strong> This page cannot check a file of your own the way it checks the builds above, and a file made for a different board can leave yours blank until the right firmware is flashed.</p>
+        <h3>For a Quansheng UV-K5 (V1) radio</h3>
+        <p>Pick your .bin file here, then use the <strong>Quansheng section below</strong> and its flash button &mdash; the radio must be in programming mode first (the steps are in that section). Before anything is written, this page runs the same checks on your file as it runs on the Meshtura build &mdash; the file's own built-in check, its version string, and that the unpacked file really looks like a UV-K5 firmware image &mdash; and it refuses a file that fails them. <strong>The file must be a firmware file made for the original UV-K5 (V1)</strong> &mdash; not for any other model.</p>
+        <input type="file" id="k5-custom-file" accept=".bin" aria-label="Choose your own firmware file for a Quansheng UV-K5 (V1)" />
+        <div id="k5-custom-file-details" style="margin-top:12px"></div>
+        <div class="row">
+          <button id="k5-custom-clear" type="button" class="hidden">Use the Meshtura build instead</button>
+        </div>
+        <div id="share-custom" class="hidden">
+          <h3>Share this firmware with Meshtura (optional)</h3>
+          <p>You flashed your own file. If you would like Meshtura to have a copy &mdash; to keep, test, or offer to others &mdash; you can send it to us. <strong>Your file stays on your computer unless you choose to share it:</strong> the button below opens your own email app, addressed to us, and <strong>nothing is attached automatically</strong> &mdash; attach your firmware file to the email yourself, then tap send in your email app. Only then does your file leave your computer, by your own email.</p>
+          <div class="row">
+            <button id="share-custom-btn" type="button">Share this firmware with Meshtura (optional)</button>
+          </div>
+        </div>
+      </div>
+
       <div class="card">
-        <h2>Quansheng UV-K5 radio — Meshtura firmware</h2>
+        <h2>Quansheng UV-K5 radio &mdash; Meshtura firmware</h2>
         <p>This section flashes the Meshtura firmware to the <strong>original Quansheng UV-K5 (V1)</strong> walkie-talkie. The radio does not flash like the boards above: it uses its two-pin programming cable (the cable that plugs into the radio's side sockets, with a USB plug on the other end), and this section speaks the radio's own programming language.</p>
         <div class="warn">
           <p style="margin:0 0 6px"><strong>Only for the original UV-K5 (V1).</strong> Do NOT use this on a UV-K5(8), UV-K6, a V2 or V3 radio, or any other model — the insides are different and this firmware is not made for them.</p>
@@ -148,6 +177,7 @@
         2. Make sure the radio is switched <strong>off</strong>.<br />
         3. Hold down the <strong>PTT</strong> button (the big talk button on the side) and, still holding it, switch the radio <strong>on</strong>. Keep holding until the little torch light on top lights up and the screen stays blank. The radio is now in programming mode — you can let go of PTT.<br />
         4. Click the button below and pick the cable from Chrome's list.</p>
+        <p>Flashing a file of your own instead of the Meshtura build below? Pick it in the <strong>Custom firmware</strong> box above, then use this button as normal.</p>
         <div class="row">
           <button id="k5-flash-btn" type="button" class="primary">Connect and flash the radio</button>
         </div>
@@ -187,7 +217,7 @@
     <script type="module">
       import { ESPLoader, Transport } from "./vendor/esptool-js.bundle.js";
 
-      const PAGE_VERSION = "flasher-4";
+      const PAGE_VERSION = "flasher-5";
       document.getElementById("page-version").textContent = PAGE_VERSION;
 
       const BUILDS = [
@@ -228,7 +258,8 @@
       const picker = $("build-picker"), details = $("build-details"),
             connectBtn = $("connect-btn"), disconnectBtn = $("disconnect-btn"),
             flashBtn = $("flash-btn"), statusEl = $("status"), progressEl = $("progress"),
-            logEl = $("log"), chipInfo = $("chip-info");
+            logEl = $("log"), chipInfo = $("chip-info"),
+            customFileInput = $("custom-file"), customDetails = $("custom-file-details");
 
       let logText = "";
       function log(line) {
@@ -261,7 +292,15 @@
           "<p class='kv'>File: " + b.file + "<br />Size: " + b.size.toLocaleString("en-GB") +
           " bytes<br />SHA-256: " + b.sha256 + "<br />For chips: " + b.chip + "</p>";
       }
-      picker.addEventListener("change", () => { showDetails(); updateFlashBtn(); });
+      picker.addEventListener("change", () => {
+        if (customFirmware) {
+          customFirmware = null;
+          customFileInput.value = "";
+          customDetails.innerHTML = "";
+          log("Custom file cleared \u2014 the picked build will be flashed.");
+        }
+        showDetails(); updateFlashBtn();
+      });
       showDetails();
 
       // Manifest table
@@ -272,6 +311,63 @@
           b.file + "</td><td>" + b.size.toLocaleString("en-GB") + "</td><td class='sha'>" + b.sha256 + "</td>";
         tbody.appendChild(tr);
       }
+
+      // Your own firmware file (board path of the Custom firmware box):
+      // read in the browser only, never uploaded anywhere. While one is
+      // picked it replaces the listed build for the next flash; picking
+      // a listed build again (the picker handler above) clears it.
+      let customFirmware = null;
+      const escHtml = (str) => String(str).replace(/[&<>"']/g,
+        (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+      async function sha256Hex(bytes) {
+        const digest = await crypto.subtle.digest("SHA-256", bytes);
+        return [...new Uint8Array(digest)].map(x => x.toString(16).padStart(2, "0")).join("");
+      }
+      function bytesToBinString(bytes) {
+        let bin = "";
+        const CHUNK = 0x8000;
+        for (let i = 0; i < bytes.length; i += CHUNK) {
+          bin += String.fromCharCode.apply(null, bytes.subarray(i, i + CHUNK));
+        }
+        return bin;
+      }
+      customFileInput.addEventListener("change", async () => {
+        const f = customFileInput.files && customFileInput.files[0];
+        if (!f) {
+          customFirmware = null; customDetails.innerHTML = ""; updateFlashBtn(); return;
+        }
+        try {
+          log("Reading your file " + f.name + " in the browser (it is not uploaded anywhere)\u2026");
+          const bytes = new Uint8Array(await f.arrayBuffer());
+          const hex = await sha256Hex(bytes);
+          customFirmware = { name: f.name, size: bytes.length, sha256: hex, data: bytesToBinString(bytes) };
+          customDetails.innerHTML = "<p><strong>Your own file will be flashed</strong> (not the build picked in Step 1):</p>" +
+            "<p class='kv'>File: " + escHtml(f.name) + "<br />Size: " + bytes.length.toLocaleString("en-GB") +
+            " bytes<br />SHA-256: " + hex + "</p>" +
+            "<p>Now use <strong>Step 2 \u2014 Connect</strong> and <strong>Step 3 \u2014 Flash it</strong> above. To go back to a listed build instead, pick the build again in Step 1.</p>";
+          log("Your file is ready: " + f.name + " (" + bytes.length + " bytes). SHA-256: " + hex);
+          setStatus("Your file is ready \u2014 connect the board, then flash.");
+        } catch (e) {
+          customFirmware = null;
+          customDetails.innerHTML = "";
+          log("Could not read your file: " + (e && e.message ? e.message : e));
+          setStatus("Could not read that file \u2014 please pick it again.", "err");
+        }
+        updateFlashBtn();
+      });
+
+      // Share step (Custom firmware box): shown after a custom file has
+      // been flashed. It only opens the visitor's own email app with
+      // instructions \u2014 the file itself is attached by the visitor,
+      // never by this page.
+      $("share-custom-btn").addEventListener("click", () => {
+        const subject = "Custom firmware shared with Meshtura";
+        const body = "I flashed my own firmware file with the Meshtura Flasher, and I am sharing it.\n\n" +
+          "PLEASE ATTACH MY FIRMWARE FILE (.bin) TO THIS EMAIL BEFORE SENDING \u2014 it is not attached automatically.\n\n" +
+          "File name: \nFlashed to (board or radio): \nAnything Meshtura should know: \n";
+        window.location.href = "mailto:meshturasystems@gmail.com?subject=" +
+          encodeURIComponent(subject) + "&body=" + encodeURIComponent(body);
+      });
 
       // Browser check
       const serialOK = "serial" in navigator;
@@ -358,8 +454,15 @@
 
       flashBtn.addEventListener("click", async () => {
         const build = selectedBuild();
-        if (!esploader || !build) return;
-        if (chipName && build.chip && chipName.toUpperCase() !== build.chip.toUpperCase()) {
+        const custom = customFirmware;
+        if (!esploader || (!build && !custom)) return;
+        if (custom) {
+          const okCustom = window.confirm("You are about to flash your own file:\n\n" + custom.name +
+            "\n\nThis page cannot check a file of your own against your board" +
+            (chipName ? " (the connected board reports a " + chipName + " chip)" : "") +
+            ". Only go ahead if this file was made for this board \u2014 a file made for a different board can leave it blank until the right firmware is flashed.\n\nFlash it anyway?");
+          if (!okCustom) { log("Flash stopped by user \u2014 custom file not flashed."); return; }
+        } else if (chipName && build.chip && chipName.toUpperCase() !== build.chip.toUpperCase()) {
           const ok = window.confirm("Careful: the connected board reports a " + chipName +
             " chip, but \"" + build.name + "\" is made for " + build.chip +
             " boards. Flashing the wrong build can leave the board blank until the right one is flashed.\n\nFlash it anyway?");
@@ -370,9 +473,15 @@
         const started = new Date();
         let result = "SUCCESS";
         try {
-          setStatus("Loading the firmware file…");
-          log("Loading " + build.file + " …");
-          const data = await fetchFirmware(build);
+          let data;
+          if (custom) {
+            log("Using your own file " + custom.name + " (" + custom.size + " bytes) — read in the browser, never uploaded.");
+            data = custom.data;
+          } else {
+            setStatus("Loading the firmware file…");
+            log("Loading " + build.file + " …");
+            data = await fetchFirmware(build);
+          }
           setStatus("Erasing… this can take a little while.");
           log("Erasing the whole chip, then writing at 0x0…");
           await esploader.writeFlash({
@@ -389,7 +498,7 @@
           setStatus("Restarting the board…");
           try { await esploader.hardReset(); } catch (e) { log("Note: automatic restart did not answer — unplug and replug the board if it does not start."); }
           setStatus("Done — the board should now start up.", "ok");
-          log("Done. The board should now start up with " + build.name + ".");
+          log("Done. The board should now start up with " + (custom ? "your file " + custom.name : build.name) + ".");
         } catch (e) {
           result = "FAILED";
           const msg = (e && e.message) ? e.message : String(e);
@@ -401,10 +510,13 @@
           pageVersion: PAGE_VERSION,
           browser: navigator.userAgent,
           chip: chipName, mac: macAddr,
-          buildName: build.name, fileName: build.file, fileSize: build.size,
-          fileSha256: build.sha256, result, log: logText
+          buildName: custom ? "Your own firmware file (custom)" : build.name,
+          fileName: custom ? custom.name : build.file,
+          fileSize: custom ? custom.size : build.size,
+          fileSha256: custom ? custom.sha256 : build.sha256, result, log: logText
         };
         showReport(lastAttempt);
+        if (custom) $("share-custom").classList.remove("hidden");
         flashBtn.disabled = false; disconnectBtn.disabled = false;
       });
 
@@ -772,6 +884,61 @@
       var k5LogText = "";
       var k5Attempt = null;
       var k5Busy = false;
+      var k5Custom = null;
+      var k5CustomInput = document.getElementById("k5-custom-file");
+      var k5CustomDetails = document.getElementById("k5-custom-file-details");
+      var k5CustomClear = document.getElementById("k5-custom-clear");
+
+      function k5Esc(str) {
+        return String(str).replace(/[&<>"']/g, function (c) {
+          return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+        });
+      }
+
+      // Your own firmware file (radio path of the Custom firmware box):
+      // read in the browser only, never uploaded anywhere. While one is
+      // picked it replaces the listed Meshtura build for the next flash,
+      // and it goes through exactly the same unpack checks
+      // (K5.unpackFirmware) before anything is written.
+      k5CustomInput.addEventListener("change", async function () {
+        var f = k5CustomInput.files && k5CustomInput.files[0];
+        if (!f) {
+          k5Custom = null; k5CustomDetails.innerHTML = "";
+          k5CustomClear.classList.add("hidden");
+          return;
+        }
+        try {
+          k5Log("Reading your file " + f.name + " in the browser (it is not uploaded anywhere)\u2026");
+          var bytes = new Uint8Array(await f.arrayBuffer());
+          var digest = await crypto.subtle.digest("SHA-256", bytes);
+          var hex = Array.prototype.map.call(new Uint8Array(digest), function (x) {
+            return x.toString(16).padStart(2, "0");
+          }).join("");
+          k5Custom = { name: f.name, size: bytes.length, sha256: hex, bytes: bytes };
+          k5CustomDetails.innerHTML = "<p><strong>Your own file will be flashed</strong> (not the Meshtura build):</p>" +
+            "<p class='kv'>File: " + k5Esc(f.name) + "<br />Size: " + bytes.length.toLocaleString("en-GB") +
+            " bytes<br />SHA-256: " + hex + "</p>" +
+            "<p>Now use the <strong>Quansheng section below</strong> and its flash button.</p>";
+          k5CustomClear.classList.remove("hidden");
+          k5Log("Your file is ready: " + f.name + " (" + bytes.length + " bytes). SHA-256: " + hex);
+          k5SetStatus("Your file is ready \u2014 put the radio in programming mode, then click the flash button.");
+        } catch (e) {
+          k5Custom = null;
+          k5CustomDetails.innerHTML = "";
+          k5CustomClear.classList.add("hidden");
+          k5Log("Could not read your file: " + ((e && e.message) ? e.message : e));
+          k5SetStatus("Could not read that file \u2014 please pick it again.", "err");
+        }
+      });
+
+      k5CustomClear.addEventListener("click", function () {
+        k5Custom = null;
+        k5CustomInput.value = "";
+        k5CustomDetails.innerHTML = "";
+        k5CustomClear.classList.add("hidden");
+        k5Log("Custom file cleared \u2014 the Meshtura build will be flashed.");
+        k5SetStatus("Waiting \u2014 put the radio in programming mode first.");
+      });
 
       function k5Log(line) {
         var t = new Date().toLocaleTimeString("en-GB");
@@ -864,7 +1031,8 @@
         var blob = new Blob([k5BuildReport(k5Attempt)], { type: "text/plain" });
         var a = document.createElement("a");
         a.href = URL.createObjectURL(blob);
-        a.download = "meshtura-flash-report-meshtura-uvk5-v1-custom-v2-" +
+        a.download = "meshtura-flash-report-" +
+          k5Attempt.fileName.replace(/\.bin$/i, "").replace(/[^A-Za-z0-9]+/g, "-") + "-" +
           (k5Attempt.result === "SUCCESS" ? "success" : "failed") + ".txt";
         a.click();
         setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
@@ -901,8 +1069,14 @@
           port = await navigator.serial.requestPort();
           await port.open({ baudRate: 38400 });
           k5Log("Cable opened at 38400 baud.");
-          k5SetStatus("Loading the firmware file…");
-          var packed = await k5FetchFirmware();
+          var packed;
+          if (k5Custom) {
+            k5Log("Using your own file " + k5Custom.name + " (" + k5Custom.size + " bytes) — read in the browser, never uploaded.");
+            packed = k5Custom.bytes;
+          } else {
+            k5SetStatus("Loading the firmware file…");
+            packed = await k5FetchFirmware();
+          }
           var unpacked = K5.unpackFirmware(packed);
           k5Log("Firmware unpacked: " + unpacked.raw.length + " bytes to write; version \"" + unpacked.version + "\".");
           k5SetStatus("Waiting for the radio…");
@@ -920,7 +1094,7 @@
           });
           k5Progress.value = 100;
           k5SetStatus("Done — switch the radio off and back on again to use it.", "ok");
-          k5Log("Done. Switch the radio off and back on again — it should start up with the Meshtura firmware.");
+          k5Log("Done. Switch the radio off and back on again \u2014 it should start up with " + (k5Custom ? "your file (" + k5Custom.name + ")" : "the Meshtura firmware") + ".");
         } catch (e) {
           result = "FAILED";
           var msg = (e && e.message) ? e.message : String(e);
@@ -936,11 +1110,14 @@
             pageVersion: (document.getElementById("page-version").textContent || ""),
             browser: navigator.userAgent,
             bootloader: bootloaderVer,
-            buildName: K5_BUILD.name, fileName: K5_BUILD.file,
-            fileSize: K5_BUILD.size, fileSha256: K5_BUILD.sha256,
+            buildName: k5Custom ? "Your own firmware file (custom) \u2014 UV-K5 (V1)" : K5_BUILD.name,
+            fileName: k5Custom ? k5Custom.name : K5_BUILD.file,
+            fileSize: k5Custom ? k5Custom.size : K5_BUILD.size,
+            fileSha256: k5Custom ? k5Custom.sha256 : K5_BUILD.sha256,
             result: result, log: k5LogText
           };
           k5ShowReport();
+          if (k5Custom) document.getElementById("share-custom").classList.remove("hidden");
           k5Busy = false;
           k5Btn.disabled = false;
         }
