@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Meshtura Systems</title></head>
+<body style="font-family:system-ui,sans-serif;text-align:center;padding:3em 1em;color:#334">
+<p>Loading the Meshtura Systems website&hellip;</p>
+<script>
+(async () => {
+  const N = 14;
+  let html = '';
+  for (let i = 1; i <= N; i++) {
+    const r = await fetch('backup-part-' + i + '.txt');
+    html += await r.text();
+  }
+  document.open(); document.write(html); document.close();
+})();
+</script>
+</body></html>
