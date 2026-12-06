@@ -151,7 +151,7 @@
     <script type="module">
       import { ESPLoader, Transport } from "./vendor/esptool-js.bundle.js";
 
-      const PAGE_VERSION = "flasher-1";
+      const PAGE_VERSION = "flasher-2";
       document.getElementById("page-version").textContent = PAGE_VERSION;
 
       const BUILDS = [
@@ -167,9 +167,9 @@
           file:"meshtura-duo-mc-v0.3-merged.bin", size:1749584, parts:2,
           sha256:"ff716be539339d9485300529d11c7330522e87933e86072c73aee8aac47d8dc6",
           note:"MeshCore companion and repeater running at the same time, with the big pairing screen." },
-        { id:"duo-mt", device:"Heltec V3", name:"Meshtura Duo MT v0.2", chip:"ESP32-S3",
-          file:"meshtura-duo-mt-v0.2.factory.bin", size:2377424, parts:2,
-          sha256:"2a42ee2a5f304d5925fee2fcf790b190ba330879d17d9ac75b36913a5840a9cf",
+        { id:"duo-mt", device:"Heltec V3", name:"Meshtura Duo MT v0.3", chip:"ESP32-S3",
+          file:"meshtura-duo-mt-v0.3.factory.bin", size:2376704, parts:2,
+          sha256:"fe66684ffe3124d515318dd4fedea1456c97320c96287ca10396b7a934de1a59",
           note:"Meshtastic twin of the Duo: companion plus priority repeater for your own favourite nodes (Client Base), with the permanent Duo Gateway channel for the wired link to a Duo MC. Mark your other nodes as favourites on this one so it repeats for them first." },
         { id:"bot-duo", device:"Heltec V3", name:"Meshtura Bot Duo v0.3", chip:"ESP32-S3",
           file:"meshtura-bot-duo-v0.3-merged.bin", size:1920816, parts:2,
