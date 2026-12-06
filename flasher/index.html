@@ -187,18 +187,10 @@
     <script type="module">
       import { ESPLoader, Transport } from "./vendor/esptool-js.bundle.js";
 
-      const PAGE_VERSION = "flasher-3";
+      const PAGE_VERSION = "flasher-4";
       document.getElementById("page-version").textContent = PAGE_VERSION;
 
       const BUILDS = [
-        { id:"star-heltec-v3", device:"Heltec V3", name:"Meshtura Star v0.1.3", chip:"ESP32-S3",
-          file:"meshtura-star-heltec-v3-v0.1.3-merged.bin", size:6450752, parts:5,
-          sha256:"1697ed8f935d3d192b9cab41dc9459a2ffc08567c7eb4baac9cd3ae97a85e897",
-          note:"Dual-boot selector: Meshtastic or MeshCore, chosen from the boot menu." },
-        { id:"star-xiao", device:"Seeed XIAO ESP32-S3 kit", name:"Meshtura Star v0.1.1", chip:"ESP32-S3",
-          file:"meshtura-star-xiao-esp32s3-v0.1.1-merged.bin", size:5374416, parts:4,
-          sha256:"00b54028fa4f07f400403e245a4da034955331c59286ed322b59abccc7640974",
-          note:"Dual-boot selector for the XIAO kit: Meshtastic or MeshCore (menu is over USB serial — this board has no screen)." },
         { id:"duo-mc", device:"Heltec V3", name:"Meshtura Duo MC v0.3", chip:"ESP32-S3",
           file:"meshtura-duo-mc-v0.3-merged.bin", size:1749584, parts:2,
           sha256:"ff716be539339d9485300529d11c7330522e87933e86072c73aee8aac47d8dc6",
@@ -206,43 +198,7 @@
         { id:"duo-mt", device:"Heltec V3", name:"Meshtura Duo MT v0.3", chip:"ESP32-S3",
           file:"meshtura-duo-mt-v0.3.factory.bin", size:2376704, parts:2,
           sha256:"fe66684ffe3124d515318dd4fedea1456c97320c96287ca10396b7a934de1a59",
-          note:"Meshtastic twin of the Duo: companion plus priority repeater for your own favourite nodes (Client Base), with the permanent Duo Gateway channel for the wired link to a Duo MC. Mark your other nodes as favourites on this one so it repeats for them first." },
-        { id:"bot-duo", device:"Heltec V3", name:"Meshtura Bot Duo v0.3", chip:"ESP32-S3",
-          file:"meshtura-bot-duo-v0.3-merged.bin", size:1920816, parts:2,
-          sha256:"30095c67608bba8b7b24526c6f44e4c500de58dd912d2f03328ad0e8a8d016a9",
-          note:"The standalone mesh bot: companion node with the bot built in (no repeater in this build, to leave the bot room to work)." },
-        { id:"cyd-messenger-ili", device:"Cheap Yellow Display (CYD)", name:"Meshtura CYD Messenger v0.1 — ILI9341 screen", chip:"ESP32",
-          file:"meshtura-cyd-messenger-v0.1-ili9341-merged.bin", size:1169968, parts:1,
-          sha256:"b6b51c1f2320f1fc1e4e964579a076f8f3a510a4dc061cc9b23565ece68f67a0",
-          note:"MeshCore messaging terminal. Flash this one first; use the ST7789 build only if the screen stays blank." },
-        { id:"cyd-messenger-st", device:"Cheap Yellow Display (CYD)", name:"Meshtura CYD Messenger v0.1 — ST7789 screen", chip:"ESP32",
-          file:"meshtura-cyd-messenger-v0.1-st7789-merged.bin", size:1169904, parts:1,
-          sha256:"3584fab7d4376b9a5cb21bbf7d93eb7c2744a17a79f5aec30cdf7902ea275d93",
-          note:"Same terminal, for CYD boards with the ST7789 screen chip. Only use if the ILI9341 build gives a blank screen." },
-        { id:"cyd-bot-ili", device:"Cheap Yellow Display (CYD)", name:"Meshtura CYD Bot v0.1 — ILI9341 screen", chip:"ESP32",
-          file:"meshtura-cyd-bot-v0.1-ili9341-combined.bin", size:1318928, parts:1,
-          sha256:"896e885e77ac2fb96786b481366edc6a3282a73f6c6c38ba8030ca7e7f2f4345",
-          note:"CYD touchscreen terminal with the Bot built in; talks over Bluetooth to a separate MeshCore node. Flash this one first." },
-        { id:"cyd-bot-st", device:"Cheap Yellow Display (CYD)", name:"Meshtura CYD Bot v0.1 — ST7789 screen", chip:"ESP32",
-          file:"meshtura-cyd-bot-v0.1-st7789-combined.bin", size:1318864, parts:1,
-          sha256:"16875b7bae03302708ca0e5d3b5308c8c24204f0c138ffb0ea37c34c49bd94bc",
-          note:"Same CYD Bot, for boards with the ST7789 screen chip. Only use if the ILI9341 build gives a blank screen." },
-        { id:"tab5-full", device:"M5Stack Tab5", name:"Meshtura Tab5 full app v0.4", chip:"ESP32-P4",
-          file:"meshtura-dual-tab5-v0.4.bin", size:1751664, parts:2,
-          sha256:"8948582166587753aa3b0d8d52a13922628f6f3b06570cce23ce45ec881bc5f5",
-          note:"The full Tab5 app (MeshCore side), with the boot-time touch check and calibration." },
-        { id:"tab5-core", device:"M5Stack Tab5", name:"Meshtura Core v1.0", chip:"ESP32-P4",
-          file:"meshtura-core-tab5-v1.0.bin", size:989312, parts:1,
-          sha256:"2372e977b3ea4777356f8eab0880c50f254e635ef8a54d683e68d52b22194df3",
-          note:"The simple talk-only MeshCore app for the Tab5." },
-        { id:"tab5-tastic", device:"M5Stack Tab5", name:"Meshtura-tastic v1.0", chip:"ESP32-P4",
-          file:"meshtura-tastic-tab5-v1.0.bin", size:1243168, parts:1,
-          sha256:"fffbaab22ce1bca2b719f3be6949caa6146893366d1444942aed53501c0b1e29",
-          note:"The simple talk-only Meshtastic app for the Tab5." },
-        { id:"c6l-dual", device:"M5Stack Unit C6L", name:"Meshtura C6L Dual v0.2", chip:"ESP32-C6",
-          file:"meshtura-c6l-dual-v0.2.bin", size:16777216, parts:11,
-          sha256:"ff5b11f8e5e9d5bf7d75e46df2a578a9f71eacc71de50f861feba7c49e822aae",
-          note:"Boot selector for the C6L: Meshtastic or MeshCore, one network at a time. This is a full-chip image, so the erase takes a little longer." }
+          note:"Meshtastic twin of the Duo: companion plus priority repeater for your own favourite nodes (Client Base), with the permanent Duo Gateway channel for the wired link to a Duo MC. Mark your other nodes as favourites on this one so it repeats for them first." }
       ];
 
       // === REPORT BUILDER START ===
