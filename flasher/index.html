@@ -65,6 +65,10 @@
       th,td{text-align:left; padding:7px 8px; border-bottom:1px solid var(--line); vertical-align:top}
       td.sha{font-family:"JetBrains Mono", ui-monospace, monospace; font-size:.72rem; word-break:break-all}
       .hidden{display:none}
+      .pickrow{display:flex; flex-wrap:wrap; gap:22px}
+      .pickcol{flex:1 1 260px; min-width:min(260px,100%)}
+      .pickcol h3{margin:0 0 8px; font-size:1.02rem}
+      input[type="file"]{font:inherit; color:var(--ink-soft); max-width:100%}
       footer{color:var(--ink-faint); font-size:.92rem; margin-top:28px}
       a{color:var(--accent)}
       .kv{font-family:"JetBrains Mono", ui-monospace, monospace; font-size:.85rem; word-break:break-all}
@@ -97,10 +101,29 @@
       </div>
 
       <div class="card">
-        <h2>Step 1 — Pick your board and build</h2>
-        <select id="build-picker" aria-label="Choose a firmware build"></select>
-        <div id="build-details" style="margin-top:12px"></div>
-        <p style="margin-top:12px">Flashing a file of your own instead? Pick it in the <strong>Custom firmware</strong> box further down this page, then connect and flash here as normal.</p>
+        <h2>Step 1 — Pick your firmware</h2>
+        <div class="pickrow">
+          <div class="pickcol">
+            <h3>Meshtura builds</h3>
+            <select id="build-picker" aria-label="Choose a firmware build"></select>
+            <div id="build-details" style="margin-top:12px"></div>
+          </div>
+          <div class="pickcol">
+            <h3>&hellip;or your own file</h3>
+            <p>Got a firmware file of your own? Pick it here instead &mdash; while a file is picked here, it is the file that gets flashed, not the build on the left. Pick a build on the left again to go back to it. Then carry on to Step 2 and Step 3 below.</p>
+            <input type="file" id="custom-file" accept=".bin" aria-label="Choose your own firmware file for a board" />
+            <div id="custom-file-details" style="margin-top:12px"></div>
+            <p><strong>Your file stays on your computer.</strong> Picking a file only reads it inside your browser, on this page &mdash; <strong>it is never uploaded to any server</strong>.</p>
+            <p><strong>Only flash a file that was made for your board.</strong> This page cannot check a file of your own the way it checks the Meshtura builds, and a file made for a different board can leave yours blank until the right firmware is flashed.</p>
+          </div>
+        </div>
+        <div id="share-custom" class="hidden">
+          <h3>Share this firmware with Meshtura (optional)</h3>
+          <p>You flashed your own file. If you would like Meshtura to have a copy &mdash; to keep, test, or offer to others &mdash; you can send it to us. <strong>Your file stays on your computer unless you choose to share it:</strong> the button below opens your own email app, addressed to us, and <strong>nothing is attached automatically</strong> &mdash; attach your firmware file to the email yourself, then tap send in your email app. Only then does your file leave your computer, by your own email.</p>
+          <div class="row">
+            <button id="share-custom-btn" type="button">Share this firmware with Meshtura (optional)</button>
+          </div>
+        </div>
       </div>
 
       <div class="card">
@@ -139,31 +162,6 @@
         <p><strong>Please know:</strong> nothing is sent on its own. The email button opens your own email app with the report filled in — the report only reaches us when <em>you</em> tap send in your email app. If the log is too long for an email, the button includes a summary instead — in that case please attach the downloaded report file to the email before sending.</p>
       </div>
 
-      <div class="card" id="custom-card">
-        <h2>Custom firmware &mdash; flash your own file</h2>
-        <p>Got a firmware file of your own? You do not have to use one of the builds on this page. This box covers both kinds of flashing on this page &mdash; the boards and the Quansheng radio &mdash; and the two stay separate, just like the flashers themselves.</p>
-        <p><strong>Your file stays on your computer.</strong> Picking a file only reads it inside your browser, on this page &mdash; <strong>it is never uploaded to any server</strong>. It goes nowhere unless you choose to share it afterwards (there is an optional share step at the bottom of this box).</p>
-        <h3>For a board (Heltec and the other nodes)</h3>
-        <p>Pick your .bin file here, then go back up to <strong>Step 2 &mdash; Connect</strong> and <strong>Step 3 &mdash; Flash it</strong>. Your file is flashed exactly like a listed build: the whole board is erased, the file is written at the start of the flash (0x0), and every block is checked as it goes.</p>
-        <input type="file" id="custom-file" accept=".bin" aria-label="Choose your own firmware file for a board" />
-        <div id="custom-file-details" style="margin-top:12px"></div>
-        <p><strong>Only flash a file that was made for your board.</strong> This page cannot check a file of your own the way it checks the builds above, and a file made for a different board can leave yours blank until the right firmware is flashed.</p>
-        <h3>For a Quansheng UV-K5 (V1) radio</h3>
-        <p>Pick your .bin file here, then use the <strong>Quansheng section below</strong> and its flash button &mdash; the radio must be in programming mode first (the steps are in that section). Before anything is written, this page runs the same checks on your file as it runs on the Meshtura build &mdash; the file's own built-in check, its version string, and that the unpacked file really looks like a UV-K5 firmware image &mdash; and it refuses a file that fails them. <strong>The file must be a firmware file made for the original UV-K5 (V1)</strong> &mdash; not for any other model.</p>
-        <input type="file" id="k5-custom-file" accept=".bin" aria-label="Choose your own firmware file for a Quansheng UV-K5 (V1)" />
-        <div id="k5-custom-file-details" style="margin-top:12px"></div>
-        <div class="row">
-          <button id="k5-custom-clear" type="button" class="hidden">Use the Meshtura build instead</button>
-        </div>
-        <div id="share-custom" class="hidden">
-          <h3>Share this firmware with Meshtura (optional)</h3>
-          <p>You flashed your own file. If you would like Meshtura to have a copy &mdash; to keep, test, or offer to others &mdash; you can send it to us. <strong>Your file stays on your computer unless you choose to share it:</strong> the button below opens your own email app, addressed to us, and <strong>nothing is attached automatically</strong> &mdash; attach your firmware file to the email yourself, then tap send in your email app. Only then does your file leave your computer, by your own email.</p>
-          <div class="row">
-            <button id="share-custom-btn" type="button">Share this firmware with Meshtura (optional)</button>
-          </div>
-        </div>
-      </div>
-
       <div class="card">
         <h2>Quansheng UV-K5 radio &mdash; Meshtura firmware</h2>
         <p>This section flashes the Meshtura firmware to the <strong>original Quansheng UV-K5 (V1)</strong> walkie-talkie. The radio does not flash like the boards above: it uses its two-pin programming cable (the cable that plugs into the radio's side sockets, with a USB plug on the other end), and this section speaks the radio's own programming language.</p>
@@ -177,7 +175,13 @@
         2. Make sure the radio is switched <strong>off</strong>.<br />
         3. Hold down the <strong>PTT</strong> button (the big talk button on the side) and, still holding it, switch the radio <strong>on</strong>. Keep holding until the little torch light on top lights up and the screen stays blank. The radio is now in programming mode — you can let go of PTT.<br />
         4. Click the button below and pick the cable from Chrome's list.</p>
-        <p>Flashing a file of your own instead of the Meshtura build below? Pick it in the <strong>Custom firmware</strong> box above, then use this button as normal.</p>
+        <h3>&hellip;or flash your own file to the radio</h3>
+        <p>Pick your .bin file here instead of the Meshtura build, then use the flash button below as normal. Before anything is written, this page runs the same checks on your file as it runs on the Meshtura build &mdash; the file's own built-in check, its version string, and that the unpacked file really looks like a UV-K5 firmware image &mdash; and it refuses a file that fails them. <strong>The file must be a firmware file made for the original UV-K5 (V1)</strong> &mdash; not for any other model. Your file stays on your computer: picking it only reads it inside your browser, on this page &mdash; it is never uploaded to any server.</p>
+        <input type="file" id="k5-custom-file" accept=".bin" aria-label="Choose your own firmware file for a Quansheng UV-K5 (V1)" />
+        <div id="k5-custom-file-details" style="margin-top:12px"></div>
+        <div class="row">
+          <button id="k5-custom-clear" type="button" class="hidden">Use the Meshtura build instead</button>
+        </div>
         <div class="row">
           <button id="k5-flash-btn" type="button" class="primary">Connect and flash the radio</button>
         </div>
@@ -185,7 +189,7 @@
         <progress id="k5-progress" value="0" max="100"></progress>
         <p style="margin-top:14px">What the radio is saying:</p>
         <pre id="k5-log" class="k5log" aria-live="polite"></pre>
-        <p class="kv" style="margin-top:12px">Build: Meshtura UV-K5 V1 custom firmware v2<br />File: meshtura-uvk5-v1-custom-v2.bin<br />Size: 61,182 bytes<br />SHA-256: 7fe6840f674e76f197a6ab2cc71e42d0caca48b4ee3a0b70951e8ef9f28fe149 — checked on this page before anything is flashed, exactly like the builds above.</p>
+        <p class="kv" style="margin-top:12px">Build: Meshtura UV-K5 V1 custom firmware v3<br />File: meshtura-uvk5-v1-custom-v3.bin<br />Size: 61,042 bytes<br />SHA-256: c961686a761dc1ad5d0b4f31bca4bf139bbea4bdafbcb45827e29b7ac9f673a4 — checked on this page before anything is flashed, exactly like the builds above.</p>
       </div>
 
       <div class="card hidden" id="k5-report-card">
@@ -217,7 +221,7 @@
     <script type="module">
       import { ESPLoader, Transport } from "./vendor/esptool-js.bundle.js";
 
-      const PAGE_VERSION = "flasher-5";
+      const PAGE_VERSION = "flasher-6";
       document.getElementById("page-version").textContent = PAGE_VERSION;
 
       const BUILDS = [
@@ -588,12 +592,12 @@
       "use strict";
 
       var K5_BUILD = {
-        name: "Meshtura UV-K5 V1 custom firmware v2",
+        name: "Meshtura UV-K5 V1 custom firmware v3",
         device: "Quansheng UV-K5 (V1)",
-        file: "meshtura-uvk5-v1-custom-v2.bin",
-        size: 61182,
+        file: "meshtura-uvk5-v1-custom-v3.bin",
+        size: 61042,
         parts: 1,
-        sha256: "7fe6840f674e76f197a6ab2cc71e42d0caca48b4ee3a0b70951e8ef9f28fe149"
+        sha256: "c961686a761dc1ad5d0b4f31bca4bf139bbea4bdafbcb45827e29b7ac9f673a4"
       };
 
       // ---- protocol core (no page/DOM code in this part) ----
