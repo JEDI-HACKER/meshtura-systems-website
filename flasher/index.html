@@ -55,6 +55,9 @@
       #log{background:var(--log-bg); color:var(--log-ink); border-radius:10px; padding:14px 16px;
         font-family:"JetBrains Mono", ui-monospace, monospace; font-size:.82rem; line-height:1.5;
         height:300px; overflow:auto; white-space:pre-wrap; word-break:break-all; margin:0}
+      .k5log{background:var(--log-bg); color:var(--log-ink); border-radius:10px; padding:14px 16px;
+        font-family:"JetBrains Mono", ui-monospace, monospace; font-size:.82rem; line-height:1.5;
+        height:220px; overflow:auto; white-space:pre-wrap; word-break:break-all; margin:0}
       table{width:100%; border-collapse:collapse; font-size:.88rem}
       th,td{text-align:left; padding:7px 8px; border-bottom:1px solid var(--line); vertical-align:top}
       td.sha{font-family:"JetBrains Mono", ui-monospace, monospace; font-size:.72rem; word-break:break-all}
@@ -133,6 +136,39 @@
       </div>
 
       <div class="card">
+        <h2>Quansheng UV-K5 radio — Meshtura firmware</h2>
+        <p>This section flashes the Meshtura firmware to the <strong>original Quansheng UV-K5 (V1)</strong> walkie-talkie. The radio does not flash like the boards above: it uses its two-pin programming cable (the cable that plugs into the radio's side sockets, with a USB plug on the other end), and this section speaks the radio's own programming language.</p>
+        <div class="warn">
+          <p style="margin:0 0 6px"><strong>Only for the original UV-K5 (V1).</strong> Do NOT use this on a UV-K5(8), UV-K6, a V2 or V3 radio, or any other model — the insides are different and this firmware is not made for them.</p>
+          <p style="margin:0 0 6px"><strong>Back up your channels first</strong> (for example with CHIRP). Flashing writes new firmware, and your saved channels and settings can be wiped.</p>
+          <p style="margin:0"><strong>Do not unplug the cable or switch the radio off while it is flashing.</strong> If a flash stops part-way the radio will not start — but it can nearly always be rescued by putting it back into programming mode and running this flash again.</p>
+        </div>
+        <p><strong>Put the radio in programming mode first:</strong></p>
+        <p>1. Plug the programming cable into the radio's two side sockets — push it fully in — and into the computer.<br />
+        2. Make sure the radio is switched <strong>off</strong>.<br />
+        3. Hold down the <strong>PTT</strong> button (the big talk button on the side) and, still holding it, switch the radio <strong>on</strong>. Keep holding until the little torch light on top lights up and the screen stays blank. The radio is now in programming mode — you can let go of PTT.<br />
+        4. Click the button below and pick the cable from Chrome's list.</p>
+        <div class="row">
+          <button id="k5-flash-btn" type="button" class="primary">Connect and flash the radio</button>
+        </div>
+        <div id="k5-status" class="status">Waiting — put the radio in programming mode first.</div>
+        <progress id="k5-progress" value="0" max="100"></progress>
+        <p style="margin-top:14px">What the radio is saying:</p>
+        <pre id="k5-log" class="k5log" aria-live="polite"></pre>
+        <p class="kv" style="margin-top:12px">Build: Meshtura UV-K5 V1 custom firmware<br />File: meshtura-uvk5-v1-custom.bin<br />Size: 60,950 bytes<br />SHA-256: 3014c1c39d82ef26e0e6f3c6e4e7e1b6b45f06a7cf0f0493e37910b71567128a — checked on this page before anything is flashed, exactly like the builds above.</p>
+      </div>
+
+      <div class="card hidden" id="k5-report-card">
+        <h2>Your Quansheng flash report</h2>
+        <p id="k5-report-summary"></p>
+        <div class="row">
+          <button id="k5-download-report-btn" type="button">Download report</button>
+          <button id="k5-email-report-btn" type="button">Email report to Meshtura</button>
+        </div>
+        <p><strong>Please know:</strong> nothing is sent on its own. The email button opens your own email app with the report filled in — the report only reaches us when <em>you</em> tap send in your email app. If the log is too long for an email, the button includes a summary instead — in that case please attach the downloaded report file to the email before sending.</p>
+      </div>
+
+      <div class="card">
         <h2>Builds on this page</h2>
         <p>Every build below is the exact file our flasher writes. The long code (SHA-256) is the file's fingerprint — it is checked again on this page before anything is flashed.</p>
         <table id="manifest-table">
@@ -151,7 +187,7 @@
     <script type="module">
       import { ESPLoader, Transport } from "./vendor/esptool-js.bundle.js";
 
-      const PAGE_VERSION = "flasher-2";
+      const PAGE_VERSION = "flasher-3";
       document.getElementById("page-version").textContent = PAGE_VERSION;
 
       const BUILDS = [
@@ -458,5 +494,504 @@
 
       log("Meshtura Flasher loaded. Pick a build, then connect your board.");
     </script>
+  <script>
+    /*
+      Quansheng UV-K5 (V1) flasher — a separate section from the ESP32 flow
+      above. The K5 does not use esptool: it has its own serial bootloader
+      protocol, spoken over the two-pin programming cable at 38400 baud.
+
+      Protocol, as published by the open-source K5TOOL project
+      (github.com/qrp73/K5TOOL) and the egzumer uvtools web flasher:
+      every packet travels in a frame — AB CD, payload length (little
+      endian), the payload plus a CRC-16/XMODEM of the payload with both
+      XOR-obfuscated by a fixed 16-byte table, then DC BA. The radio is put
+      into programming mode by holding PTT while switching it on; it then
+      repeats a "beacon" packet (command 0x0518). The host answers with the
+      firmware's version string (command 0x0530), then writes the firmware
+      in 256-byte blocks (command 0x0519), each block acknowledged
+      (command 0x051A, result 0 = OK). The firmware file itself is a
+      "packed" file: before flashing it is unpacked — its own CRC checked,
+      a 128-byte XOR layer removed, and the 16-byte version field at
+      offset 0x2000 lifted out (that version string is what gets sent in
+      the 0x0530 packet). The CRCs on the radio's replies are not valid
+      and are ignored, exactly as the reference tools ignore them.
+    */
+    (function () {
+      "use strict";
+
+      var K5_BUILD = {
+        name: "Meshtura UV-K5 V1 custom firmware",
+        device: "Quansheng UV-K5 (V1)",
+        file: "meshtura-uvk5-v1-custom.bin",
+        size: 60950,
+        parts: 1,
+        sha256: "3014c1c39d82ef26e0e6f3c6e4e7e1b6b45f06a7cf0f0493e37910b71567128a"
+      };
+
+      // ---- protocol core (no page/DOM code in this part) ----
+      var K5 = {};
+
+      // 16-byte XOR table for the serial frames (published K5 protocol).
+      K5.COMM_KEY = [
+        0x16, 0x6c, 0x14, 0xe6, 0x2e, 0x91, 0x0d, 0x40,
+        0x21, 0x35, 0xd5, 0x40, 0x13, 0x03, 0xe9, 0x80
+      ];
+
+      // 128-byte XOR layer of the packed firmware file (published K5TOOL
+      // FirmwareHelper table).
+      K5.FW_KEY = [
+        0x47, 0x22, 0xc0, 0x52, 0x5d, 0x57, 0x48, 0x94, 0xb1, 0x60, 0x60, 0xdb, 0x6f, 0xe3, 0x4c, 0x7c,
+        0xd8, 0x4a, 0xd6, 0x8b, 0x30, 0xec, 0x25, 0xe0, 0x4c, 0xd9, 0x00, 0x7f, 0xbf, 0xe3, 0x54, 0x05,
+        0xe9, 0x3a, 0x97, 0x6b, 0xb0, 0x6e, 0x0c, 0xfb, 0xb1, 0x1a, 0xe2, 0xc9, 0xc1, 0x56, 0x47, 0xe9,
+        0xba, 0xf1, 0x42, 0xb6, 0x67, 0x5f, 0x0f, 0x96, 0xf7, 0xc9, 0x3c, 0x84, 0x1b, 0x26, 0xe1, 0x4e,
+        0x3b, 0x6f, 0x66, 0xe6, 0xa0, 0x6a, 0xb0, 0xbf, 0xc6, 0xa5, 0x70, 0x3a, 0xba, 0x18, 0x9e, 0x27,
+        0x1a, 0x53, 0x5b, 0x71, 0xb1, 0x94, 0x1e, 0x18, 0xf2, 0xd6, 0x81, 0x02, 0x22, 0xfd, 0x5a, 0x28,
+        0x91, 0xdb, 0xba, 0x5d, 0x64, 0xc6, 0xfe, 0x86, 0x83, 0x9c, 0x50, 0x1c, 0x73, 0x03, 0x11, 0xd6,
+        0xaf, 0x30, 0xf4, 0x2c, 0x77, 0xb2, 0x7d, 0xbb, 0x3f, 0x29, 0x28, 0x57, 0x22, 0xd6, 0x92, 0x8b
+      ];
+
+      // CRC-16/XMODEM (polynomial 0x1021, start value given, no reflection).
+      K5.crc16 = function (bytes, crc) {
+        crc = crc || 0;
+        for (var i = 0; i < bytes.length; i++) {
+          crc ^= (bytes[i] << 8) & 0xffff;
+          for (var j = 0; j < 8; j++) {
+            crc = (crc & 0x8000) ? (((crc << 1) ^ 0x1021) & 0xffff) : ((crc << 1) & 0xffff);
+          }
+        }
+        return crc;
+      };
+
+      // Wrap a payload in a serial frame.
+      K5.buildFrame = function (payload) {
+        var crc = K5.crc16(payload);
+        var frame = new Uint8Array(payload.length + 8);
+        frame[0] = 0xab; frame[1] = 0xcd;
+        frame[2] = payload.length & 0xff;
+        frame[3] = (payload.length >> 8) & 0xff;
+        for (var i = 0; i < payload.length + 2; i++) {
+          var b = i < payload.length ? payload[i] : (i === payload.length ? (crc & 0xff) : ((crc >> 8) & 0xff));
+          frame[4 + i] = b ^ K5.COMM_KEY[i % 16];
+        }
+        frame[4 + payload.length + 2] = 0xdc;
+        frame[5 + payload.length + 2] = 0xba;
+        return frame;
+      };
+
+      // Unpack a packed K5 firmware file: check its trailing CRC, remove
+      // the XOR layer, lift out the version string at offset 0x2000.
+      // Returns { raw: Uint8Array, version: string }. Throws on a bad file.
+      K5.unpackFirmware = function (packed) {
+        if (!packed || packed.length < 0x2012) {
+          throw new Error("The firmware file is too small to be a UV-K5 firmware file. Not flashing.");
+        }
+        var bodyLen = packed.length - 2;
+        var storedCrc = packed[bodyLen] | (packed[bodyLen + 1] << 8);
+        var calcCrc = K5.crc16(packed.subarray(0, bodyLen));
+        if (storedCrc !== calcCrc) {
+          throw new Error("The firmware file failed its built-in check (CRC). Not flashing — please tell us.");
+        }
+        var decoded = new Uint8Array(bodyLen);
+        for (var i = 0; i < bodyLen; i++) decoded[i] = packed[i] ^ K5.FW_KEY[i % 128];
+        var version = "";
+        for (var v = 0; v < 16; v++) {
+          var c = decoded[0x2000 + v];
+          if (c === 0) break;
+          version += String.fromCharCode(c);
+        }
+        if (!version) {
+          throw new Error("The firmware file has no version string where one should be. Not flashing — please tell us.");
+        }
+        var raw = new Uint8Array(bodyLen - 16);
+        raw.set(decoded.subarray(0, 0x2000), 0);
+        raw.set(decoded.subarray(0x2010), 0x2000);
+        var sp = (raw[0] | (raw[1] << 8) | (raw[2] << 16) | (raw[3] << 24)) >>> 0;
+        if ((sp & 0xffff0000) !== 0x20000000 || sp > 0x20010000) {
+          throw new Error("The unpacked file does not look like a UV-K5 firmware image. Not flashing — please tell us.");
+        }
+        return { raw: raw, version: version };
+      };
+
+      // A live serial link to the radio: parses incoming frames and hands
+      // payloads to whoever is waiting for them.
+      K5.Link = function (port) {
+        this.port = port;
+        this.buf = new Uint8Array(0);
+        this.waiters = [];
+        this.reader = null;
+        this.stopped = false;
+      };
+
+      K5.Link.prototype.start = function () {
+        var self = this;
+        this.reader = this.port.readable.getReader();
+        (async function () {
+          try {
+            for (;;) {
+              var r = await self.reader.read();
+              if (r.done) break;
+              if (r.value && r.value.length) self._feed(r.value);
+            }
+          } catch (e) { /* link closed or cable pulled; waiters time out */ }
+        })();
+      };
+
+      K5.Link.prototype.stop = function () {
+        this.stopped = true;
+        for (var i = 0; i < this.waiters.length; i++) {
+          clearTimeout(this.waiters[i].timer);
+          this.waiters[i].reject(new Error("link closed"));
+        }
+        this.waiters = [];
+        if (this.reader) {
+          try { this.reader.cancel(); } catch (e) {}
+          try { this.reader.releaseLock(); } catch (e) {}
+          this.reader = null;
+        }
+      };
+
+      K5.Link.prototype._feed = function (chunk) {
+        var merged = new Uint8Array(this.buf.length + chunk.length);
+        merged.set(this.buf, 0);
+        merged.set(chunk, this.buf.length);
+        this.buf = merged;
+        for (;;) {
+          // Find the frame start AB CD.
+          var start = -1;
+          for (var i = 0; i + 1 < this.buf.length; i++) {
+            if (this.buf[i] === 0xab && this.buf[i + 1] === 0xcd) { start = i; break; }
+          }
+          if (start < 0) {
+            // Keep a trailing lone 0xAB; drop the rest as noise.
+            this.buf = (this.buf.length && this.buf[this.buf.length - 1] === 0xab)
+              ? this.buf.slice(this.buf.length - 1) : new Uint8Array(0);
+            return;
+          }
+          if (start > 0) this.buf = this.buf.slice(start);
+          if (this.buf.length < 4) return;
+          var len = this.buf[2] | (this.buf[3] << 8);
+          var total = len + 8;
+          if (len > 0x400 || total < 10) { this.buf = this.buf.slice(1); continue; }
+          if (this.buf.length < total) return;
+          if (this.buf[4 + len + 2] !== 0xdc || this.buf[5 + len + 2] !== 0xba) {
+            this.buf = this.buf.slice(1);
+            continue;
+          }
+          var payload = new Uint8Array(len);
+          for (var j = 0; j < len; j++) {
+            payload[j] = this.buf[4 + j] ^ K5.COMM_KEY[j % 16];
+          }
+          this.buf = this.buf.slice(total);
+          this._dispatch(payload);
+        }
+      };
+
+      K5.Link.prototype._dispatch = function (payload) {
+        if (payload.length < 2) return;
+        var id = payload[0] | (payload[1] << 8);
+        for (var i = 0; i < this.waiters.length; i++) {
+          if (this.waiters[i].cmdId === id) {
+            var w = this.waiters.splice(i, 1)[0];
+            clearTimeout(w.timer);
+            w.resolve(payload);
+            return;
+          }
+        }
+        // Nobody waiting for it (usually a spare beacon) — drop it.
+      };
+
+      // Wait for the next incoming payload with the given command id.
+      K5.Link.prototype.waitFor = function (cmdId, timeoutMs) {
+        var self = this;
+        return new Promise(function (resolve, reject) {
+          var w = { cmdId: cmdId, resolve: resolve, reject: reject, timer: null };
+          w.timer = setTimeout(function () {
+            var idx = self.waiters.indexOf(w);
+            if (idx >= 0) self.waiters.splice(idx, 1);
+            reject(new Error("timeout"));
+          }, timeoutMs);
+          self.waiters.push(w);
+        });
+      };
+
+      K5.Link.prototype.send = async function (payload) {
+        var writer = this.port.writable.getWriter();
+        try {
+          await writer.write(K5.buildFrame(payload));
+        } finally {
+          try { writer.releaseLock(); } catch (e) {}
+        }
+      };
+
+      K5.beaconVersion = function (payload) {
+        var s = "";
+        for (var i = 20; i < payload.length; i++) {
+          if (payload[i] === 0) break;
+          s += String.fromCharCode(payload[i]);
+        }
+        return s || "(unknown)";
+      };
+
+      // The whole flash, once the port is open at 38400 baud.
+      // hooks: { log: function(string), progress: function(0..1) }
+      K5.flash = async function (port, raw, version, hooks) {
+        var log = hooks.log || function () {};
+        var progress = hooks.progress || function () {};
+        var link = new K5.Link(port);
+        link.start();
+        try {
+          log("Waiting for the radio to answer… (It must be in programming mode: torch light on, screen blank.)");
+          var beacon;
+          try {
+            beacon = await link.waitFor(0x0518, 60000);
+          } catch (e) {
+            throw new Error("No answer from the radio. Check the cable is pushed fully into the radio's side sockets, and that the radio is in programming mode (torch light on, screen blank), then try again.");
+          }
+          log("The radio answered. Bootloader version: " + K5.beaconVersion(beacon) + ".");
+
+          var vp = new Uint8Array(20);
+          vp[0] = 0x30; vp[1] = 0x05; vp[2] = 0x10; vp[3] = 0x00;
+          for (var i = 0; i < 16 && i < version.length; i++) vp[4 + i] = version.charCodeAt(i) & 0xff;
+          await link.send(vp);
+          log("Sent the firmware version (\"" + version + "\") to unlock writing.");
+          try {
+            beacon = await link.waitFor(0x0518, 10000);
+          } catch (e) {
+            throw new Error("The radio did not confirm it is ready to write. Try again — put the radio back into programming mode first.");
+          }
+          log("The radio is ready. Bootloader version: " + K5.beaconVersion(beacon) + ".");
+
+          var seqId = 1 + Math.floor(Math.random() * 0x7ffffffe);
+          var chunkSize = 0x100;
+          var chunkCount = Math.ceil(raw.length / chunkSize);
+          log("Writing " + chunkCount + " blocks…");
+          for (var n = 0; n < chunkCount; n++) {
+            var dataLen = Math.min(chunkSize, raw.length - n * chunkSize);
+            var p = new Uint8Array(16 + chunkSize);
+            p[0] = 0x19; p[1] = 0x05; p[2] = 0x0c; p[3] = 0x01;
+            p[4] = seqId & 0xff; p[5] = (seqId >> 8) & 0xff;
+            p[6] = (seqId >> 16) & 0xff; p[7] = (seqId >> 24) & 0xff;
+            p[8] = n & 0xff; p[9] = (n >> 8) & 0xff;
+            p[10] = chunkCount & 0xff; p[11] = (chunkCount >> 8) & 0xff;
+            p[12] = dataLen & 0xff; p[13] = (dataLen >> 8) & 0xff;
+            p[14] = 0; p[15] = 0;
+            p.fill(0xff, 16);
+            p.set(raw.subarray(n * chunkSize, n * chunkSize + dataLen), 16);
+            await link.send(p);
+            var ack;
+            try {
+              ack = await link.waitFor(0x051a, 5000);
+            } catch (e) {
+              throw new Error("The radio stopped answering at block " + (n + 1) + " of " + chunkCount + ". Do not worry — put the radio back into programming mode and run the flash again; a part-finished flash does no harm, it just needs a full flash to finish.");
+            }
+            if (ack.length < 12) {
+              throw new Error("The radio sent a garbled reply at block " + (n + 1) + ". Put the radio back into programming mode and run the flash again.");
+            }
+            var ackChunk = ack[8] | (ack[9] << 8);
+            var result = ack[10] | (ack[11] << 8);
+            if (result !== 0) {
+              throw new Error("The radio refused block " + (n + 1) + " (error " + result + "). Nothing more was written. Put the radio back into programming mode and run the flash again; if it keeps happening, send us the flash report.");
+            }
+            if (ackChunk !== n) {
+              throw new Error("The radio answered about the wrong block (" + ackChunk + " instead of " + n + "). Put the radio back into programming mode and run the flash again.");
+            }
+            progress((n + 1) / chunkCount);
+          }
+          log("All " + chunkCount + " blocks written and confirmed by the radio.");
+        } finally {
+          link.stop();
+        }
+      };
+
+      if (typeof window !== "undefined") window.K5Proto = K5;
+      if (typeof module !== "undefined" && module.exports) module.exports = K5;
+
+      // ---- page wiring ----
+      if (typeof document === "undefined") return;
+
+      var k5Btn = document.getElementById("k5-flash-btn");
+      var k5Status = document.getElementById("k5-status");
+      var k5Progress = document.getElementById("k5-progress");
+      var k5LogEl = document.getElementById("k5-log");
+      var k5LogText = "";
+      var k5Attempt = null;
+      var k5Busy = false;
+
+      function k5Log(line) {
+        var t = new Date().toLocaleTimeString("en-GB");
+        k5LogText += "[" + t + "] " + line + "\n";
+        k5LogEl.textContent = k5LogText;
+        k5LogEl.scrollTop = k5LogEl.scrollHeight;
+      }
+      function k5SetStatus(text, cls) {
+        k5Status.textContent = text;
+        k5Status.className = "status" + (cls ? " " + cls : "");
+      }
+
+      // Add this build to the manifest table at the bottom of the page
+      // (the table itself is filled in by the ESP32 script above; this
+      // runs after it, on DOMContentLoaded).
+      window.addEventListener("DOMContentLoaded", function () {
+        var tbody = document.querySelector("#manifest-table tbody");
+        if (!tbody) return;
+        var tr = document.createElement("tr");
+        tr.innerHTML = "<td>" + K5_BUILD.device + "</td><td>" + K5_BUILD.name + "</td><td class='mono'>" +
+          K5_BUILD.file + "</td><td>" + K5_BUILD.size.toLocaleString("en-GB") + "</td><td class='sha'>" +
+          K5_BUILD.sha256 + "</td>";
+        tbody.appendChild(tr);
+      });
+
+      var k5SerialOK = "serial" in navigator;
+      if (!k5SerialOK) {
+        k5Btn.disabled = true;
+        k5SetStatus("This browser cannot talk to USB cables (Web Serial is not available). Please use Chrome on a laptop or desktop.", "err");
+      }
+
+      async function k5FetchFirmware() {
+        var b64 = "";
+        for (var i = 1; i <= K5_BUILD.parts; i++) {
+          var partName = K5_BUILD.file + ".b64-" + i + ".txt";
+          var resp = await fetch("firmware/" + partName);
+          if (!resp.ok) throw new Error("Could not load " + partName + " (HTTP " + resp.status + ")");
+          b64 += (await resp.text()).replace(/\s+/g, "");
+          k5Log("Loaded part " + i + " of " + K5_BUILD.parts + " for " + K5_BUILD.file + ".");
+        }
+        var rawStr = atob(b64);
+        var bytes = new Uint8Array(rawStr.length);
+        for (var j = 0; j < rawStr.length; j++) bytes[j] = rawStr.charCodeAt(j);
+        if (bytes.length !== K5_BUILD.size) {
+          throw new Error("The downloaded file is the wrong size (" + bytes.length + " bytes; expected " + K5_BUILD.size + "). Not flashing — please tell us.");
+        }
+        var digest = await crypto.subtle.digest("SHA-256", bytes);
+        var hex = Array.prototype.map.call(new Uint8Array(digest), function (x) {
+          return x.toString(16).padStart(2, "0");
+        }).join("");
+        if (hex !== K5_BUILD.sha256) {
+          throw new Error("The downloaded file does not match its fingerprint (SHA-256). Not flashing — please tell us.");
+        }
+        k5Log("File checked: " + K5_BUILD.file + " — fingerprint matches.");
+        return bytes;
+      }
+
+      function k5BuildReport(r) {
+        var lines = [];
+        lines.push("MESHTURA FLASH REPORT");
+        lines.push("=====================");
+        lines.push("Date/time: " + r.when);
+        lines.push("Flasher page version: " + r.pageVersion);
+        lines.push("Browser: " + r.browser);
+        lines.push("Device: Quansheng UV-K5 (V1)");
+        lines.push("Bootloader: " + (r.bootloader || "not read"));
+        lines.push("Build: " + r.buildName);
+        lines.push("File: " + r.fileName);
+        lines.push("File size: " + r.fileSize + " bytes");
+        lines.push("File SHA-256: " + r.fileSha256);
+        lines.push("Result: " + r.result);
+        lines.push("");
+        lines.push("LOG");
+        lines.push("---");
+        lines.push(r.log || "(empty)");
+        return lines.join("\n");
+      }
+
+      function k5ShowReport() {
+        var card = document.getElementById("k5-report-card");
+        card.classList.remove("hidden");
+        document.getElementById("k5-report-summary").textContent =
+          (k5Attempt.result === "SUCCESS" ? "Flashed OK: " : "Flash did not finish: ") +
+          k5Attempt.buildName + ", " + k5Attempt.when + ".";
+        card.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }
+
+      document.getElementById("k5-download-report-btn").addEventListener("click", function () {
+        if (!k5Attempt) return;
+        var blob = new Blob([k5BuildReport(k5Attempt)], { type: "text/plain" });
+        var a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "meshtura-flash-report-meshtura-uvk5-v1-custom-" +
+          (k5Attempt.result === "SUCCESS" ? "success" : "failed") + ".txt";
+        a.click();
+        setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
+      });
+
+      document.getElementById("k5-email-report-btn").addEventListener("click", function () {
+        if (!k5Attempt) return;
+        var full = k5BuildReport(k5Attempt);
+        var subject = "Flasher report — " + k5Attempt.buildName + " — " +
+          (k5Attempt.result === "SUCCESS" ? "success" : "failed");
+        var body = full, note = "";
+        if (full.length > 1500) {
+          var summary = k5BuildReport(Object.assign({}, k5Attempt, { log: "" })).replace(/\nLOG\n---\n$/, "");
+          body = summary + "\n\n(The full log was too long for an email link. " +
+            "Please attach the downloaded report file to this email before sending.)\n";
+          note = " The log was long, so the email carries a summary — please attach the downloaded report file in your mail app before you send it.";
+        }
+        window.location.href = "mailto:meshturasystems@gmail.com?subject=" +
+          encodeURIComponent(subject) + "&body=" + encodeURIComponent(body);
+        k5SetStatus("Your email app should now be open with the report filled in — just tap send there." + note);
+      });
+
+      k5Btn.addEventListener("click", async function () {
+        if (k5Busy || !k5SerialOK) return;
+        k5Busy = true;
+        k5Btn.disabled = true;
+        k5Progress.value = 0;
+        var started = new Date();
+        var result = "SUCCESS";
+        var bootloaderVer = "";
+        var port = null;
+        try {
+          k5SetStatus("Pick the programming cable from Chrome's list…");
+          port = await navigator.serial.requestPort();
+          await port.open({ baudRate: 38400 });
+          k5Log("Cable opened at 38400 baud.");
+          k5SetStatus("Loading the firmware file…");
+          var packed = await k5FetchFirmware();
+          var unpacked = K5.unpackFirmware(packed);
+          k5Log("Firmware unpacked: " + unpacked.raw.length + " bytes to write; version \"" + unpacked.version + "\".");
+          k5SetStatus("Waiting for the radio…");
+          await K5.flash(port, unpacked.raw, unpacked.version, {
+            log: function (m) {
+              k5Log(m);
+              var match = m.match(/Bootloader version: (.+)\./);
+              if (match) bootloaderVer = match[1];
+            },
+            progress: function (f) {
+              var pct = Math.round(f * 100);
+              k5Progress.value = pct;
+              k5SetStatus("Writing… " + pct + "% — do not unplug the cable.");
+            }
+          });
+          k5Progress.value = 100;
+          k5SetStatus("Done — switch the radio off and back on again to use it.", "ok");
+          k5Log("Done. Switch the radio off and back on again — it should start up with the Meshtura firmware.");
+        } catch (e) {
+          result = "FAILED";
+          var msg = (e && e.message) ? e.message : String(e);
+          if (e && e.name === "NotFoundError") {
+            msg = "No cable was picked. Click the button again and choose the programming cable from Chrome's list.";
+          }
+          k5Log("Flash FAILED: " + msg);
+          k5SetStatus(msg, "err");
+        } finally {
+          if (port) { try { await port.close(); } catch (e) {} }
+          k5Attempt = {
+            when: started.toLocaleString("en-GB"),
+            pageVersion: (document.getElementById("page-version").textContent || ""),
+            browser: navigator.userAgent,
+            bootloader: bootloaderVer,
+            buildName: K5_BUILD.name, fileName: K5_BUILD.file,
+            fileSize: K5_BUILD.size, fileSha256: K5_BUILD.sha256,
+            result: result, log: k5LogText
+          };
+          k5ShowReport();
+          k5Busy = false;
+          k5Btn.disabled = false;
+        }
+      });
+
+      k5Log("Quansheng section ready. Put the radio in programming mode first (steps above), then click the flash button.");
+    })();
+  </script>
   </body>
 </html>

@@ -58,6 +58,7 @@ file, verified in the browser.
 | Meshtura Core v1.0 | meshtura-tab5-basic |
 | Meshtura-tastic v1.0 | meshtura-tastic-tab5 |
 | Meshtura C6L Dual v0.2 | meshtura-c6l-dual/package |
+| Meshtura UV-K5 V1 custom firmware | uv-k5-v1-f4hwn |
 
 Notes on choices:
 - **Duo MT**: the `.factory.bin` name only matters to the Meshtastic flasher;
@@ -83,6 +84,42 @@ and were machine-checked against the copied files (all match).
   SHA-256 all match.
 - Report builder dry-run in Node with sample data produced the correct
   report text (all fields + log).
+
+## Quansheng UV-K5 section (added 2026-12-06, page version `flasher-3`)
+
+A separate card lower down the same page flashes Jay's Meshtura firmware
+(`meshtura-uvk5-v1-custom.bin`, 60,950 bytes, from `uv-k5-v1-f4hwn`) to the
+**original Quansheng UV-K5 (V1)**. The K5 does not use esptool — it has its
+own serial bootloader protocol, spoken over the two-pin programming cable
+at 38400 baud, implemented in a separate classic script on the page (the
+ESP32 flow above is untouched). Protocol followed from the open-source
+**K5TOOL** project (github.com/qrp73/K5TOOL) and cross-checked against the
+egzumer uvtools web flasher (qsSerial.js / fwpack.js):
+
+- Frames: `AB CD`, payload length (LE), payload + CRC-16/XMODEM XORed with
+  the published 16-byte table, `DC BA`. The radio's reply CRCs are invalid
+  and ignored, as the reference tools ignore them.
+- The radio enters programming mode by holding PTT while switching on
+  (torch LED lit, screen blank) and repeats a beacon packet (0x0518). The
+  page answers with the firmware version packet (0x0530), then writes
+  256-byte blocks (0x0519), each confirmed by an ack (0x051A, result 0).
+- The `.bin` is a *packed* file. Before flashing, the page unpacks it in
+  the browser exactly as K5TOOL does: trailing CRC-16 checked, the
+  128-byte XOR layer removed, the 16-byte version field at offset 0x2000
+  lifted out (`*MESHTURA v1.0` — that string is what the 0x0530 packet
+  sends) and the remaining 60,932 bytes written. The downloaded parts are
+  SHA-256-checked against the manifest first, same as every other build.
+- The page warns plainly: original V1 only (not K5(8)/K6/V2/V3), back up
+  channels first, do not unplug mid-flash. The K5 section keeps its own
+  status line, progress bar, log and flash report, and adds its row to
+  the manifest table on the page.
+- Verification (2026-12-06): the in-page protocol code was run in Node
+  against a virtual bootloader implementing the protocol independently —
+  all 239 blocks arrived in order, the version packet carried
+  `*MESHTURA v1.0`, and the reassembled image was byte-identical to the
+  build's unpacked `f4hwn.bin`. The packed file's own CRC and embedded
+  version were also verified directly. **No real radio was flashed** —
+  Jay's first flash from the live page is the hardware test.
 
 ## Honest limits
 
