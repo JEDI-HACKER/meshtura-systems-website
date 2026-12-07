@@ -1,0 +1,44 @@
+            <li><span class="badge doing">NEXT</span><div><h3>Real hardware</h3><p>No firmware has been flashed to real modules yet. Co-located radio behaviour and first power-up need the physical boards — that's the honest next step.</p></div></li>
+            <li><span class="badge done">DONE</span><div><h3>Open project files</h3><p>Designs, schematics, firmware and documents are published in the GitHub repositories.</p></div></li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- ================= CONTACT ================= -->
+      <section id="contact">
+        <div class="wrap">
+          <div class="contact-box">
+            <h2>Get in touch</h2>
+            <p>Meshtura Systems has its own domains — <strong>meshtura.co.uk</strong> and
+               <strong>meshtura.com</strong>, both registered on 1 December 2026. For all
+               enquiries — general, sales and support — please use the company's one email
+               address, <strong>meshturasystems@gmail.com</strong>, or browse the project
+               files in the GitHub repositories.</p>
+            <div class="mail-grid">
+              <div class="mail-cell"><span class="k">EMAIL — FOR ALL ENQUIRIES</span><a href="mailto:meshturasystems@gmail.com">meshturasystems@gmail.com</a></div>
+              <div class="mail-cell"><span class="k">GITHUB</span><a href="https://github.com/JEDI-HACKER" target="_blank" rel="noopener">github.com/JEDI-HACKER</a></div>
+            </div>
+            <div class="cta-row">
+              <a class="btn primary" href="mailto:meshturasystems@gmail.com?subject=Meshtura%20Systems%20enquiry">Email Meshtura Systems</a>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <div class="wrap cols">
+        <div>
+          <strong style="color:var(--ink)">Meshtura Systems</strong><br />
+          LoRa carrier boards for Meshtastic &amp; MeshCore · EU 868 MHz<br />
+          Meshtura Duo · 868 MHz ground-plane antenna · LiFePO4 battery backup
+        </div>
+        <div>
+          <a href="mailto:meshturasystems@gmail.com">meshturasystems@gmail.com</a><br />
+          <a href="quiet.html">NA-NU, NA-NU</a><br />
+          <a href="stash.html">H&#8710;CK TH3 WORLD</a>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en-GB">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="description" content="Meshtura Systems — multi-node LoRa units for Meshtastic and MeshCore, the Meshtura Dual, Bot and Willow apps, a home-built 868 MHz ground-plane antenna kit, battery backup and custom work undertaken on request." />
+    <meta name="keywords" content="LoRa mesh network, Meshtastic, MeshCore, off-grid communications, off-grid messaging, mesh radio, 868 MHz LoRa antenna, emergency communications, rural connectivity, Heltec LoRa, off grid communication device, text messages without signal, text without phone signal, no signal communication, no mobile signal messaging, emergency radio UK, LoRa messenger, prepper communications UK, festival communication no signal, farm communication system, mesh texting, two way radio alternative, blackout radio, texting in a power cut, licence free radio UK, off grid text messaging, mesh network UK, long range text messaging, #Meshtura #LoRa #MeshNetwork #Meshtastic #MeshCore #OffGrid #OffGridComms #MeshRadio #EmergencyComms #RuralConnectivity #OffGridLiving #PrepperComms #EmergencyPreparedness #BlackoutRadio #NoSignal #MeshTexting #GridDown #UKPreppers #SurvivalComms #FarmComms #RadioComms #StayConnected" />
+    <meta name="robots" content="index, follow" />
+    <meta name="author" content="Meshtura Systems" />
+    <meta name="geo.region" content="GB-WSX" />
+    <meta name="geo.placename" content="Crawley, West Sussex" />
+    <link rel="canonical" href="https://meshtura.co.uk/" />
+    <link rel="alternate" hreflang="en-GB" href="https://meshtura.co.uk/" />
+    <link rel="alternate" hreflang="x-default" href="https://meshtura.co.uk/" />
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "Organization",
+          "@id": "https://meshtura.co.uk/#organization",
+          "name": "Meshtura Systems",
+          "url": "https://meshtura.co.uk/",
+          "logo": "https://meshtura.co.uk/og-image.svg",
+          "email": "meshturasystems@gmail.com",
+          "description": "Meshtura Systems builds multi-node LoRa mesh units for Meshtastic and MeshCore, the Meshtura Dual, Bot and Willow apps, a home-built 868 MHz ground-plane antenna kit, battery backup and custom work undertaken on request.",
+          "address": {
+            "@type": "PostalAddress",
+            "addressLocality": "Crawley",
+            "addressRegion": "West Sussex",
+            "addressCountry": "GB"
+          },
+          "contactPoint": {
+            "@type": "ContactPoint",
+            "email": "meshturasystems@gmail.com",
+            "contactType": "sales",
+            "areaServed": "GB",
+            "availableLanguage": "en-GB"
+          },
+          "sameAs": [
+            "https://www.youtube.com/@MeshturaSystems"
+          ]
+        },
+        {
+          "@type": "WebSite",
+          "@id": "https://meshtura.co.uk/#website",
+          "name": "Meshtura Systems",
+          "url": "https://meshtura.co.uk/",
+          "inLanguage": "en-GB",
+          "publisher": { "@id": "https://meshtura.co.uk/#organization" }
+        },
+        {
+          "@type": "Product",
+          "@id": "https://meshtura.co.uk/#antenna-kit",
+          "name": "Meshtura 868 MHz Ground-Plane Antenna Kit",
+          "description": "The Meshtura home-built ground-plane antenna as a repeatable kit: an 82 mm copper radiator with four 86 mm radials sloped at 45 degrees, fed through an SMA connector. Modelled SWR around 1.5 across 863-870 MHz, peak gain 2.27 dBi at the horizon, omnidirectional. Available as a flat-pack kit to build at home or ready-made, assembled and trimmed. Enquire for prices by email.",
+          "category": "LoRa antenna",
+          "brand": { "@id": "https://meshtura.co.uk/#organization" },
+          "manufacturer": { "@id": "https://meshtura.co.uk/#organization" }
+        },
+        {
+          "@type": "Service",
+          "@id": "https://meshtura.co.uk/#custom-work",
+          "name": "Custom LoRa mesh builds",
+          "serviceType": "Custom electronics design and build",
+          "description": "Custom multi-node LoRa mesh units and bespoke builds undertaken on request - whatever the customer wants, built to order. Enquire by email.",
+          "provider": { "@id": "https://meshtura.co.uk/#organization" },
+          "areaServed": "GB"
+        }
+      ]
+    }
+    </script>
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Meshtura Systems" />
+    <meta property="og:locale" content="en_GB" />
+    <meta property="og:title" content="Meshtura Systems — LoRa mesh units &amp; the 868 MHz ground-plane antenna" />
+    <meta property="og:description" content="Meshtura Systems — multi-node LoRa units for Meshtastic and MeshCore, the Meshtura Dual, Bot and Willow apps, a home-built 868 MHz ground-plane antenna kit, battery backup and custom work undertaken on request." />
+    <meta property="og:url" content="https://meshtura.co.uk/" />
+    <meta property="og:image" content="https://meshtura.co.uk/og-image.svg" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Meshtura Systems — LoRa mesh units &amp; the 868 MHz ground-plane antenna" />
+    <meta name="twitter:description" content="Meshtura Systems — multi-node LoRa units for Meshtastic and MeshCore, the Meshtura Dual, Bot and Willow apps, a home-built 868 MHz ground-plane antenna kit, battery backup and custom work undertaken on request." />
+    <meta name="twitter:image" content="https://meshtura.co.uk/og-image.svg" />
+    <meta name="theme-color" content="#000000" />
+    <link rel="icon" href="data:," />
+    <title>Meshtura Systems — LoRa mesh units &amp; the 868 MHz ground-plane antenna</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800&family=Archivo+Expanded:wght@700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+    <style>
+      :root{
+        color-scheme: dark;
+        --bg:#000000;
+        --bg-raise:#22252a;
+        --ink:#ffffff;
+        --ink-soft:#d8dade;
+        --ink-faint:#9ba1a8;
+        --line:#3a3e45;
+        --accent:#ffd21a;
+        --accent-ink:#141414;
+        --board:#ffd21a;
+        --board-a:#ffd21a; --board-b:#ffd21a; --board-c:#ffd21a; --board-c-amber:#ffd21a;
+        --board-soft:#26292f;
+        --amber:#ffd21a;
+        --chip:#26292f;
+        --video-bg:#000000;
+      }
+      @media (prefers-color-scheme: dark){
+        :root{
+          --bg:#000000;
+          --bg-raise:#22252a;
+          --ink:#ffffff;
+          --ink-soft:#d8dade;
+          --ink-faint:#9ba1a8;
+          --line:#3a3e45;
+          --accent:#ffd21a;
+          --accent-ink:#141414;
+          --board:#ffd21a;
+          --board-a:#ffd21a; --board-b:#ffd21a; --board-c:#ffd21a; --board-c-amber:#ffd21a;
+          --board-soft:#26292f;
+          --amber:#ffd21a;
+          --chip:#26292f;
+          --video-bg:#000000;
+        }
+      }
+      *{box-sizing:border-box}
+      html{scroll-behavior:smooth}
+      @media (prefers-reduced-motion: reduce){ html{scroll-behavior:auto} }
+      body{
+        margin:0; background:var(--bg); color:var(--ink);
+        font-family:"Archivo", system-ui, -apple-system, "Segoe UI", sans-serif;
+        font-size:17px; line-height:1.55;
+        -webkit-font-smoothing:antialiased;
+      }
+      button,[role="button"],select,summary,input:not([type="checkbox"],[type="radio"]),a.btn{min-height:2.75rem}

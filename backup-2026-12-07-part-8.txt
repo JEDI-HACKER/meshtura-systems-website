@@ -1,0 +1,35 @@
+      <section id="how">
+        <div class="wrap">
+          <div class="sec-head">
+            <h2>How one board runs four nodes</h2>
+            <p>Instead of four separate devices, four chargers and four lots of cables, everything
+               hangs off one carrier and one controller.</p>
+          </div>
+          <div class="arch">
+            <div class="cell"><span class="n">01</span><h3>Four radio nodes</h3><p>Two networks × two roles each: a companion you talk to, and a repeater that passes messages on for everyone else.</p></div>
+            <div class="cell"><span class="n">02</span><h3>One controller</h3><p>A Seeed XIAO ESP32-S3 runs the board: fan control, per-node power switching and resets, and a web status page on your local network.</p></div>
+            <div class="cell"><span class="n">03</span><h3>One power unit, one fan</h3><p>A single supply feeds all four nodes. One fan keeps the whole board cool — the controller turns it up only when it's needed.</p></div>
+            <div class="cell"><span class="n">04</span><h3>Updates over Wi-Fi</h3><p>The controllers join Wi-Fi for automatic updates and email alerts. Firmware updates are staged and verified with SHA-256 checksums before anything is applied — no plugging nodes in one at a time.</p></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= EXTRAS ================= -->
+      <section id="extras">
+        <div class="wrap">
+          <div class="sec-head">
+            <h2>The extras</h2>
+            <p>Designed alongside the Meshtura units: a battery pack that keeps the mesh up when the mains goes down.</p>
+          </div>
+
+          
+
+          <article class="extra">
+            <div>
+              <span class="tag">Standalone unit · works with both boards</span>
+              <h3>LiFePO4 battery backup pack</h3>
+              <p>A separate backup unit — deliberately not built into the board, so one pack can
+                 serve either board. It was sized from a simple requirement: keep the nodes running
+                 for at least 24 hours with the mains off, after allowing for conversion losses,
+                 a sensible depth of discharge, and a 20% safety margin.</p>
+              <p>On a high-power unit it delivers around 38 hours at realistic draw. Plug the same pack into a low-power unit and it stretches to roughly four days — and even at a unit's full worst-case allowance it still makes the 24-hour mark.

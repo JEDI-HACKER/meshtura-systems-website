@@ -1,0 +1,38 @@
+                <p class="cap">How the pack connects. Full wiring and layout drawings are in the project files.</p>
+              </div>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- ================= SHOP ================= -->
+      <section id="shop">
+        <div class="wrap">
+          <div class="sec-head">
+            <h2>Shop</h2>
+            <p>One product, made properly: the Meshtura ground-plane antenna, packaged as a kit and prepared for production with a cost-effective
+               manufacturer in mainland UK.</p>
+          </div>
+
+          <article class="extra">
+            <div>
+              <span class="tag">In production preparation · mainland-UK manufacturer</span>
+              <h3>Meshtura 868 MHz Ground-Plane Antenna Kit</h3>
+              <p>The home-built antenna that started it all, turned into a repeatable kit: an
+                 82&nbsp;mm copper radiator with four 86&nbsp;mm radials sloped at 45°, fed through
+                 an SMA connector. Computer modelling of the design (NEC) gives an SWR of 1.48–1.58 across 863–870&nbsp;MHz, peak gain 2.27&nbsp;dBi at the horizon, omnidirectional —
+                 so it hears and transmits equally in all directions, with most of its power sent
+                 towards the horizon where the rest of your mesh is.</p>
+              <p>Choose the flat-pack kit and build it yourself — full trimming instructions are
+                 included, so you can tune it exactly as the build guide describes — or order it
+                 ready-made, assembled and trimmed. The optional connection set fits both Heltec V4 modules and Seeed nodes.</p>
+              <p>It is a bolted build, not a soldered one: the radials bolt to the hub with
+                 ring terminals and stainless fixings, so it can be taken apart, adjusted and
+                 put back together with hand tools. The radiator is cut long at 84&nbsp;mm and
+                 trimmed 1&nbsp;mm at a time until the SWR is at its lowest.</p>
+              <ul class="facts">
+                <li>Radiator length <b>82 mm</b> (cut at 84 mm, trim to tune)</li>
+                <li>Radials <b>4 × 86 mm</b>, sloped at <b>45°</b> for a ≈ 50 Ω feed</li>
+                <li>Covers <b>868.5 MHz</b> and <b>869.525 MHz</b> presets with one build</li>
+                <li>Modelled SWR <b>1.48–1.58</b> across 863–870 MHz (NEC)</li>
+                <li>Peak gain <b>2.27 dBi</b> · omnidirectional</li>

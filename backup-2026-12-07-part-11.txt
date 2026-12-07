@@ -1,0 +1,35 @@
+              </ul>
+              <ul class="buy-list">
+                <li class="buy-row">
+                  <div class="info">
+                    <h4>Flat-pack kit</h4>
+                    <p>All the parts to assemble at home, with trimming instructions included.</p>
+                  </div>
+                  <span class="price">Enquire for prices</span>
+                  <a class="btn primary small" href="mailto:meshturasystems@gmail.com?subject=Order%3A%20Meshtura%20868%20MHz%20Ground-Plane%20Antenna%20Kit%20%E2%80%94%20Flat-pack%20kit">Order by email</a>
+                </li>
+                <li class="buy-row">
+                  <div class="info">
+                    <h4>Ready-made</h4>
+                    <p>Assembled and trimmed for you — ready to connect and use.</p>
+                  </div>
+                  <span class="price">Enquire for prices</span>
+                  <a class="btn primary small" href="mailto:meshturasystems@gmail.com?subject=Order%3A%20Meshtura%20868%20MHz%20Ground-Plane%20Antenna%20Kit%20%E2%80%94%20Ready-made">Order by email</a>
+                </li>
+                <li class="buy-row">
+                  <div class="info">
+                    <h4>Connection set <span style="font-weight:500; color:var(--ink-faint)">(optional add-on)</span></h4>
+                    <p>IPEX-to-SMA pigtail plus RG58 lead — fits Heltec V4 and Seeed nodes.</p>
+                  </div>
+                  <span class="price">Enquire for prices</span>
+                  <a class="btn small" href="mailto:meshturasystems@gmail.com?subject=Order%3A%20Meshtura%20868%20MHz%20Ground-Plane%20Antenna%20Kit%20%E2%80%94%20Connection%20set">Order by email</a>
+                </li>
+              </ul>
+              <p class="shop-note"><b>How ordering works:</b> the kit is currently in production
+                 preparation with a mainland-UK manufacturer, and there is no card checkout yet.
+                 Enquire for prices and orders by email — use an “Order by email” button above, or write to
+                 <a href="mailto:meshturasystems@gmail.com">meshturasystems@gmail.com</a> — and
+                 we'll confirm availability, delivery and payment details with you directly.</p>
+            </div>
+            <figure class="drawing">
+              <svg viewBox="0 0 400 300" role="img" aria-label="Dimension drawing of the ground-plane antenna kit: 82 millimetre vertical radiator, four 86 millimetre radials at 45 degrees, fed through an SMA connector">

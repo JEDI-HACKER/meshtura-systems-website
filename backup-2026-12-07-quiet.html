@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Meshtura Systems</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48' fill='none' stroke='%232dd4bf' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='22' cy='11' r='5.5'/%3E%3Cpath d='M22 16.5 V30'/%3E%3Cpath d='M22 30 L15 44 M22 30 L29 44'/%3E%3Cpath d='M22 19 L14 26'/%3E%3Cpath d='M22 19 L30 19 L29 10'/%3E%3Crect x='27' y='4.5' width='5.5' height='10' rx='1.2'/%3E%3Cpath d='M29.5 4.5 V1'/%3E%3Cpath d='M36 4 q3.2 3.2 0 7 M38.8 1.8 q5.4 5.7 0 12.4'/%3E%3C/svg%3E">
+<style>
+  :root{
+    --bg:#0f172a;          /* slate-900 */
+    --bg2:#111c33;
+    --card:#1e293b;        /* slate-800 */
+    --card-edge:#334155;   /* slate-700 */
+    --ink:#e2e8f0;         /* slate-200 */
+    --muted:#94a3b8;       /* slate-400 */
+    --teal:#2dd4bf;        /* teal-400 */
+    --teal-dark:#0d9488;   /* teal-600 */
+    --amber:#fbbf24;
+    --red:#f87171;
+    --green:#4ade80;
+    --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:radial-gradient(1200px 600px at 50% -10%,var(--bg2),var(--bg));
+    color:var(--ink);
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    min-height:100vh;
+  }
+  .wrap{max-width:1100px;margin:0 auto;padding:24px 16px 48px}
+
+  /* ---------- brand ---------- */
+  .brand{display:flex;align-items:center;gap:12px}
+  .brand svg{flex:0 0 auto}
+  .brand .name{font-size:22px;font-weight:700;letter-spacing:.02em}
+  .brand .name span{color:var(--teal)}
+  .tagline{color:var(--muted);font-size:14px;margin-top:2px}
+
+  /* ---------- cover / gate ---------- */
+  #gate{min-height:100vh;display:flex;align-items:center;justify-content:center;position:relative}
+  /* the little man from the board — he is the whole cover, nothing else */
+  .stickman-cover{display:block}
+  .btn{
+    background:var(--teal-dark);color:#fff;border:0;border-radius:10px;
+    padding:11px 16px;font-size:15px;font-weight:600;cursor:pointer;
+  }
+  .btn:hover{background:#0f766e}
+  .btn:disabled{background:#475569;cursor:not-allowed}
+  .btn.ghost{background:transparent;border:1px solid var(--card-edge);color:var(--ink)}
+  .btn.ghost:hover{border-color:var(--teal-dark)}
+  #kb{position:absolute;left:8px;bottom:8px;width:8px;height:8px;opacity:.01;border:0;padding:0}
+
+  /* ---------- startup splash (only after the unlock) ---------- */
+  #splash{
+    position:fixed;inset:0;z-index:10;display:none;
+    flex-direction:column;align-items:center;justify-content:center;gap:20px;
+    background:radial-gradient(1200px 600px at 50% -10%,var(--bg2),var(--bg));
+    opacity:1;transition:opacity .45s ease;
+  }
+  #splash.fading{opacity:0}
+  #splash .marks{display:flex;align-items:center;gap:30px}
+  #splash .splash-name{font-size:25px;font-weight:700;letter-spacing:.12em;color:var(--ink)}
+
+  /* ---------- console ---------- */
+  #console{display:none}
+  header.console-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap}
+  h1{font-size:24px;margin:0}
+  .sub{color:var(--muted);font-size:14px;margin-top:4px;max-width:640px;line-height:1.5}
+  .panels{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:22px}
+  @media (max-width:820px){.panels{grid-template-columns:1fr}}
+  .panel{background:var(--card);border:1px solid var(--card-edge);border-radius:14px;padding:18px}
+  .panel h2{margin:0 0 4px;font-size:19px}
+  .panel h2 .dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:#64748b;margin-right:8px;vertical-align:baseline}
+  .panel h2 .dot.on{background:var(--green)}
+  .panel h2 .dot.busy{background:var(--amber)}
+  .panel h2 .dot.off{background:var(--red)}
+  .status{font-size:14px;color:var(--muted);min-height:20px}
+  .device{font-size:14px;margin-top:2px}
+  .device b{color:var(--ink)}
+  .controls{display:flex;gap:8px;margin:14px 0 12px;flex-wrap:wrap}
+  .log{
+    background:#0b1220;border:1px solid var(--card-edge);border-radius:10px;
+    font-family:var(--mono);font-size:12px;line-height:1.55;
+    height:260px;overflow-y:auto;padding:10px 12px;white-space:pre-wrap;word-break:break-all;
+  }
+  .log .t{color:#64748b}
+  .log .ev{color:var(--teal)}
+  .log .err{color:var(--red)}
+  .log .pkt{color:var(--ink)}
+  .log .empty{color:var(--muted);font-family:system-ui,sans-serif;font-size:13px}
+  .note{font-size:13px;color:var(--muted);line-height:1.55;margin-top:12px}
+  .bt-note{
+    display:none;background:#3b2f10;border:1px solid #a16207;color:#fde68a;
+    border-radius:10px;padding:12px 14px;font-size:14px;line-height:1.5;margin-top:12px;
+  }
+  footer{margin-top:28px;color:#64748b;font-size:12.5px;text-align:center}
+  /* ---------- app download (inside the unlocked console only) ---------- */
+  .app-download{margin-top:16px;text-align:center}
+  .app-download h2{margin:0 0 4px;font-size:19px}
+  a.btn{display:inline-block;text-decoration:none;margin-top:10px}
+</style>
+</head>
+<body>
+
+<!-- ================= COVER =================
+     The cover shows one thing only: the little stick man from
+     the board's underside. No text, no branding, no words at all.
+     Typing the secret word (see the script at the bottom) opens it. -->
+<section id="gate">
+  <!-- the little man from the board's underside — the secret's icon, and the whole cover -->
+  <svg class="stickman-cover" width="132" height="132" viewBox="0 0 48 48" fill="none" stroke="#2dd4bf" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <circle cx="22" cy="11" r="5.5"/>
+    <path d="M22 16.5 V30"/>
+    <path d="M22 30 L15 44 M22 30 L29 44"/>
+    <path d="M22 19 L14 26"/>
+    <path d="M22 19 L30 19 L29 10"/>
+    <rect x="27" y="4.5" width="5.5" height="10" rx="1.2"/>
+    <path d="M29.5 4.5 V1"/>
+    <path d="M36 4 q3.2 3.2 0 7 M38.8 1.8 q5.4 5.7 0 12.4"/>
+  </svg>
+
+  <!-- near-invisible field so a tap on the cover can raise a phone keyboard -->
+  <input id="kb" type="text" autocomplete="off" aria-hidden="true" tabindex="-1">
+</section>
+
+<!-- ================= SPLASH =================
+     The startup screen, shown only AFTER the secret word has
+     been typed — never on the cover. The company logo and the
+     little man side by side, the company name underneath, and
+     a short tune; then it fades and the console appears. -->
+<div id="splash" aria-hidden="true">
+  <div class="marks">
+    <!-- the Meshtura logo mark (mesh "M"), lightened for the dark background -->
+    <svg width="150" height="76" viewBox="58 48 284 144" fill="none" aria-hidden="true">
+      <g stroke="#0d9488" stroke-width="7" stroke-linecap="round">
+        <line x1="80" y1="170" x2="140" y2="70"/>
+        <line x1="140" y1="70" x2="200" y2="140"/>
+        <line x1="200" y1="140" x2="260" y2="70"/>
+        <line x1="260" y1="70" x2="320" y2="170"/>
+        <line x1="80" y1="170" x2="200" y2="140" opacity="0.45"/>
+        <line x1="200" y1="140" x2="320" y2="170" opacity="0.45"/>
+        <line x1="140" y1="70" x2="260" y2="70" opacity="0.45"/>
+      </g>
+      <g fill="#e2e8f0">
+        <circle cx="80" cy="170" r="15"/>
+        <circle cx="140" cy="70" r="15"/>
+        <circle cx="260" cy="70" r="15"/>
+        <circle cx="320" cy="170" r="15"/>
+        <circle cx="200" cy="140" r="11" fill="#2dd4bf"/>
+      </g>
+    </svg>
+    <!-- the little man, beside the logo -->
+    <svg width="92" height="92" viewBox="0 0 48 48" fill="none" stroke="#2dd4bf" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <circle cx="22" cy="11" r="5.5"/>
+      <path d="M22 16.5 V30"/>
+      <path d="M22 30 L15 44 M22 30 L29 44"/>
+      <path d="M22 19 L14 26"/>
+      <path d="M22 19 L30 19 L29 10"/>
+      <rect x="27" y="4.5" width="5.5" height="10" rx="1.2"/>
+      <path d="M29.5 4.5 V1"/>
+      <path d="M36 4 q3.2 3.2 0 7 M38.8 1.8 q5.4 5.7 0 12.4"/>
+    </svg>
+  </div>
+  <div class="splash-name">Meshtura Systems</div>
+</div>
+
+<!-- ================= CONSOLE ================= -->
+<div id="console" class="wrap">
+  <header class="console-head">
+    <div>
+      <div class="brand">
+        <svg width="40" height="40" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+          <circle cx="10" cy="38" r="4" fill="#2dd4bf"/>
+          <circle cx="24" cy="10" r="4" fill="#2dd4bf"/>
+          <circle cx="38" cy="38" r="4" fill="#2dd4bf"/>
+          <circle cx="24" cy="28" r="3" fill="#94a3b8"/>
+          <path d="M12 35 L21 29 M27 27 L35 35 M23 14 L24 25 M13 36 L35 36" stroke="#0d9488" stroke-width="2"/>
+        </svg>
+        <svg width="34" height="34" viewBox="0 0 48 48" fill="none" stroke="#2dd4bf" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="22" cy="11" r="5.5"/>
+          <path d="M22 16.5 V30"/>
+          <path d="M22 30 L15 44 M22 30 L29 44"/>
+          <path d="M22 19 L14 26"/>
+          <path d="M22 19 L30 19 L29 10"/>
+          <rect x="27" y="4.5" width="5.5" height="10" rx="1.2"/>
+          <path d="M29.5 4.5 V1"/>
+          <path d="M36 4 q3.2 3.2 0 7 M38.8 1.8 q5.4 5.7 0 12.4"/>
+        </svg>
+        <div>
+          <h1>Meshtura Dual Console</h1>
+          <div class="tagline">Meshtastic and MeshCore, side by side in your browser</div>
+        </div>
+      </div>
+      <p class="sub">Connect to one radio on each network, straight from this page. Both can be
+      connected at the same time. Anything the radios send shows up in their log as it arrives.</p>
+    </div>
+    <button id="lock-btn" class="btn ghost" type="button">Lock</button>
+  </header>
+
+  <div class="panels">
+
+    <!-- ===== Meshtastic panel ===== -->
+    <section class="panel" id="mt-panel">
+      <h2><span class="dot" id="mt-dot"></span>Meshtastic</h2>
+      <div class="status" id="mt-status">Not connected</div>
+      <div class="device">Radio: <b id="mt-device">&mdash;</b></div>
+      <div class="controls">
+        <button class="btn" id="mt-connect" type="button">Connect</button>
+        <button class="btn ghost" id="mt-disconnect" type="button" disabled>Disconnect</button>
+      </div>
+      <div class="log" id="mt-log"><span class="empty">Nothing received yet. When the radio sends something, it will show up here.</span></div>
+      <div class="bt-note" data-bt-note></div>
+      <p class="note">Uses the standard Meshtastic Bluetooth service. On connect, the page asks the
+      radio to send its details (the usual &ldquo;want config&rdquo; request) and logs every packet
+      that comes back, byte for byte.</p>
+    </section>
+
+    <!-- ===== MeshCore panel ===== -->
+    <section class="panel" id="mc-panel">
+      <h2><span class="dot" id="mc-dot"></span>MeshCore</h2>
+      <div class="status" id="mc-status">Not connected</div>
+      <div class="device">Radio: <b id="mc-device">&mdash;</b></div>
+      <div class="controls">
+        <button class="btn" id="mc-connect" type="button">Connect</button>
+        <button class="btn ghost" id="mc-disconnect" type="button" disabled>Disconnect</button>
+      </div>
+      <div class="log" id="mc-log"><span class="empty">Nothing received yet. When the radio sends something, it will show up here.</span></div>
+      <div class="bt-note" data-bt-note></div>
+      <p class="note">Uses the Nordic UART Service that MeshCore companion radios speak over
+      Bluetooth. This preview listens for whatever the radio sends. It does not yet send the
+      MeshCore start-up commands, so the radio may stay quiet until that is added.</p>
+    </section>
+
+  </div>
+
+  <!-- ===== App download — only ever seen after the unlock ===== -->
+  <section class="panel app-download">
+    <h2>The Meshtura Dual app</h2>
+    <p class="note" style="margin-top:0">The console&rsquo;s companion for your phone &mdash; connects to a
+    Meshtastic radio and a MeshCore radio at the same time.</p>
+    <a class="btn" href="https://drive.google.com/file/d/1bOjgUXfhl7L0n5api3V8At_WbrwXJhFK/view?usp=drivesdk">Download the Meshtura Dual app (Android)</a>
+    <p class="note">Version 0.15 &mdash; for Android phones. Installs as an app file (APK).</p>
+  </section>
+
+  <footer>Meshtura Systems &middot; Dual Console preview</footer>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ================= The gate =================
+     The whole gate is one thing: type the secret word anywhere
+     on the cover screen and the page opens. There is no
+     password and no form — the word itself is the key. Opening
+     runs the little startup first (logo + the little man + the
+     company name, with a short tune — the same startup as the
+     T-Deck menu and the Android app), then the console. Once
+     opened, the page remembers it for this browser session
+     (sessionStorage), so it doesn't ask again on every view. */
+  var SECRET_WORD = "SHAZBOT";
+  var SESSION_KEY = "meshturaDualUnlocked";
+  var typed = "";
+
+  var gateEl   = document.getElementById('gate');
+  var kb       = document.getElementById('kb');
+  var splashEl = document.getElementById('splash');
+  var consoleEl= document.getElementById('console');
+  var unlocking = false;
+
+  /* The startup tune: four ascending notes (C5 E5 G5 C6) played
+     on a WebAudio oscillator — no audio file. The keypresses that
+     typed the secret word count as the user gesture browsers ask
+     for before allowing sound. If audio is blocked or missing,
+     this fails silently and the splash carries on without it. */
+  function playTune(){
+    try{
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      var ctx = new AC();
+      if (ctx.state === 'suspended' && ctx.resume) ctx.resume().catch(function(){});
+      var notes = [523.25, 659.25, 783.99, 1046.50];
+      var t0 = ctx.currentTime + 0.02;
+      notes.forEach(function(freq, i){
+        var osc  = ctx.createOscillator();
+        var gain = ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.value = freq;
+        var start = t0 + i * 0.14;
+        gain.gain.setValueAtTime(0.0001, start);
+        gain.gain.exponentialRampToValueAtTime(0.18, start + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.30);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(start);
+        osc.stop(start + 0.32);
+      });
+      setTimeout(function(){ try{ ctx.close(); }catch(_){} }, 1600);
+    }catch(_){ /* no tune — the splash still shows and still moves on */ }
+  }
+
+  function openConsole(){
+    if (unlocking) return;
+    unlocking = true;
+    try{ sessionStorage.setItem(SESSION_KEY, "yes"); }catch(_){}
+    gateEl.style.display = 'none';
+    // Startup splash for about two seconds, then fade to the console.
+    splashEl.style.display = 'flex';
+    playTune();
+    setTimeout(function(){
+      splashEl.classList.add('fading');
+      setTimeout(function(){
+        splashEl.style.display = 'none';
+        consoleEl.style.display = 'block';
+        initConsole();
+      }, 480);
+    }, 2000);
+  }
+
+  document.addEventListener('keydown', function(e){
+    if (consoleEl.style.display === 'block') return;      // console open: stop listening
+    if (e.key && e.key.length === 1 && /[a-zA-Z]/.test(e.key)){
+      typed = (typed + e.key.toUpperCase()).slice(-SECRET_WORD.length);
+      if (typed === SECRET_WORD) openConsole();
+    }
+  });
+
+  // Tap/click on the cover raises a phone keyboard so the word can be typed there too.
+  gateEl.addEventListener('click', function(){
+    if (consoleEl.style.display !== 'block') { try{ kb.focus({preventScroll:true}); }catch(_){ kb.focus(); } }
+  });
+
+  document.getElementById('lock-btn').addEventListener('click', function(){
+    try{ sessionStorage.removeItem(SESSION_KEY); }catch(_){}
+    location.reload();
+  });
+
+  // Already unlocked earlier in this browser session? Skip the
+  // cover — the startup splash still shows, then the console.
+  var already = false;
+  try{ already = sessionStorage.getItem(SESSION_KEY) === "yes"; }catch(_){}
+  if (already){ openConsole(); }
+
+  /* ================= Console ================= */
+  var consoleStarted = false;
+  function initConsole(){
+    if (consoleStarted) return;
+    consoleStarted = true;
+
+    var hasBT = ('bluetooth' in navigator);
+    if (!hasBT){
+      var note = "This browser can't talk Bluetooth, so the radios can't be reached from here. " +
+                 "Try Chrome on an Android phone or on a computer.";
+      document.querySelectorAll('[data-bt-note]').forEach(function(el){
+        el.textContent = note; el.style.display = 'block';
+      });
+      ['mt-connect','mc-connect'].forEach(function(id){
+        document.getElementById(id).disabled = true;
+      });
+    }
+
+    /* ---------- shared helpers ---------- */
+    function stamp(){
+      var d = new Date();
+      return d.toLocaleTimeString('en-GB');
+    }
+    function hexOf(dataView){
+      var out = [];
+      for (var i=0;i<dataView.byteLength;i++){
+        out.push(('0' + dataView.getUint8(i).toString(16)).slice(-2));
+      }
+      return out.join(' ');
+    }
+    function asciiOf(dataView){
+      var out = "";
+      for (var i=0;i<dataView.byteLength;i++){
+        var c = dataView.getUint8(i);
+        out += (c >= 32 && c < 127) ? String.fromCharCode(c) : "·";
+      }
+      return out;
+    }
+    function makeLogger(logEl){
+      var empty = logEl.querySelector('.empty');
+      return {
+        line: function(text, cls){
+          if (empty){ empty.remove(); empty = null; }
+          var div = document.createElement('div');
+          if (cls) div.className = cls;
+          var t = document.createElement('span');
+          t.className = 't'; t.textContent = stamp() + "  ";
+          div.appendChild(t);
+          div.appendChild(document.createTextNode(text));
+          logEl.appendChild(div);
+          logEl.scrollTop = logEl.scrollHeight;
+        }
+      };
+    }
+    function setState(els, state, text){
+      els.dot.className = 'dot' + (state ? ' ' + state : '');
+      els.status.textContent = text;
+    }
+
+    /* ---------- Meshtastic ---------- */
+    var MT = {
+      service:   '6ba1b218-15a8-461f-9fa8-5dcae273eafd',
+      toRadio:   'f75c76d2-129e-4dad-a1dd-7866124401e7',
+      fromRadio: '2c55e69e-4993-11ed-b878-0242ac120002',
+      fromNum:   'ed9da18c-a800-4f66-a670-aa7547e34453'
+    };
+    var mtEls = {
+      dot: document.getElementById('mt-dot'),
+      status: document.getElementById('mt-status'),
+      device: document.getElementById('mt-device'),
+      connect: document.getElementById('mt-connect'),
+      disconnect: document.getElementById('mt-disconnect'),
+      log: makeLogger(document.getElementById('mt-log'))
+    };
+    var mt = { device:null, fromRadio:null, busy:false };
+
+    function mtDrain(){
+      if (!mt.fromRadio || mt.busy) return;
+      mt.busy = true;
+      var count = 0;
+      (function next(){
+        if (!mt.fromRadio || count >= 250){ mt.busy = false; return; }
+        mt.fromRadio.readValue().then(function(v){
+          if (!v || v.byteLength === 0){ mt.busy = false; return; }
+          count++;
+          mtEls.log.line("Packet received (" + v.byteLength + " bytes): " + hexOf(v), 'pkt');
+          next();
+        }).catch(function(){ mt.busy = false; });
+      })();
+    }
+
+    function mtWantConfig(server){
+      // ToRadio protobuf, field 3 (want_config_id) as a varint: tag 0x18 + value.
+      var id = Math.floor(Math.random() * 0x7fffffff) + 1;
+      var bytes = [0x18];
+      var v = id;
+      do { var b = v % 128; v = Math.floor(v / 128); if (v > 0) b += 128; bytes.push(b); } while (v > 0);
+      return server.getPrimaryService(MT.service)
+        .then(function(svc){ return svc.getCharacteristic(MT.toRadio); })
+        .then(function(ch){ return ch.writeValue(new Uint8Array(bytes)); });
+    }
+
+    mtEls.connect.addEventListener('click', function(){
+      if (!hasBT) return;
+      setState(mtEls, 'busy', 'Looking for a Meshtastic radio…');
+      navigator.bluetooth.requestDevice({ filters: [{ services: [MT.service] }] })
+        .then(function(device){
+          mt.device = device;
+          mtEls.device.textContent = device.name || '(unnamed radio)';
+          device.addEventListener('gattserverdisconnected', function(){
+            mt.fromRadio = null;
+            setState(mtEls, 'off', 'Disconnected');
+            mtEls.log.line('Radio disconnected.', 'err');
+            mtEls.connect.disabled = false;
+            mtEls.disconnect.disabled = true;
+          });
+          setState(mtEls, 'busy', 'Connecting…');
+          return device.gatt.connect();
+        })
+        .then(function(server){
+          return server.getPrimaryService(MT.service).then(function(svc){
+            return Promise.all([
+              svc.getCharacteristic(MT.fromRadio),
+              svc.getCharacteristic(MT.fromNum)
+            ]).then(function(chars){
+              mt.fromRadio = chars[0];
+              var fromNum = chars[1];
+              return fromNum.startNotifications().then(function(){
+                fromNum.addEventListener('characteristicvaluechanged', function(){ mtDrain(); });
+                setState(mtEls, 'on', 'Connected');
+                mtEls.log.line('Connected. Listening for packets from the radio.', 'ev');
+                mtEls.connect.disabled = true;
+                mtEls.disconnect.disabled = false;
+                return mtWantConfig(server).then(function(){
+                  mtEls.log.line('Asked the radio to send its details (want-config request).', 'ev');
+                  mtDrain();
+                });
+              });
+            });
+          });
+        })
+        .catch(function(err){
+          if (err && err.name === 'NotFoundError'){
+            setState(mtEls, '', 'Not connected');
+            mtEls.log.line('No radio chosen — connection cancelled.', 'err');
+          } else {
+            setState(mtEls, 'off', 'Connection failed');
+            mtEls.log.line('Could not connect: ' + (err && err.message ? err.message : err), 'err');
+          }
+        });
+    });
+    mtEls.disconnect.addEventListener('click', function(){
+      if (mt.device && mt.device.gatt && mt.device.gatt.connected) mt.device.gatt.disconnect();
+    });
+
+    /* ---------- MeshCore ---------- */
+    var MC = {
+      service: '6e400001-b5a3-f393-e0a9-e50e24dcca9e', // Nordic UART Service
+      rx:      '6e400002-b5a3-f393-e0a9-e50e24dcca9e', // page -> radio (write)
+      tx:      '6e400003-b5a3-f393-e0a9-e50e24dcca9e'  // radio -> page (notify)
+    };
+    var mcEls = {
+      dot: document.getElementById('mc-dot'),
+      status: document.getElementById('mc-status'),
+      device: document.getElementById('mc-device'),
+      connect: document.getElementById('mc-connect'),
+      disconnect: document.getElementById('mc-disconnect'),
+      log: makeLogger(document.getElementById('mc-log'))
+    };
+    var mc = { device:null };
+
+    mcEls.connect.addEventListener('click', function(){
+      if (!hasBT) return;
+      setState(mcEls, 'busy', 'Looking for a MeshCore radio…');
+      navigator.bluetooth.requestDevice({
+        filters: [{ services: [MC.service] }, { namePrefix: 'MeshCore' }],
+        optionalServices: [MC.service]
+      })
+        .then(function(device){
+          mc.device = device;
+          mcEls.device.textContent = device.name || '(unnamed radio)';
+          device.addEventListener('gattserverdisconnected', function(){
+            setState(mcEls, 'off', 'Disconnected');
+            mcEls.log.line('Radio disconnected.', 'err');
+            mcEls.connect.disabled = false;
+            mcEls.disconnect.disabled = true;
+          });
+          setState(mcEls, 'busy', 'Connecting…');
+          return device.gatt.connect();
+        })
+        .then(function(server){ return server.getPrimaryService(MC.service); })
+        .then(function(svc){ return svc.getCharacteristic(MC.tx); })
+        .then(function(tx){
+          return tx.startNotifications().then(function(){
+            tx.addEventListener('characteristicvaluechanged', function(e){
+              var v = e.target.value;
+              mcEls.log.line(
+                "Data received (" + v.byteLength + " bytes): " + hexOf(v) + "   |  " + asciiOf(v),
+                'pkt'
+              );
+            });
+            setState(mcEls, 'on', 'Connected');
+            mcEls.log.line('Connected. Listening for anything the radio sends.', 'ev');
+            mcEls.connect.disabled = true;
+            mcEls.disconnect.disabled = false;
+          });
+        })
+        .catch(function(err){
+          if (err && err.name === 'NotFoundError'){
+            setState(mcEls, '', 'Not connected');
+            mcEls.log.line('No radio chosen — connection cancelled.', 'err');
+          } else {
+            setState(mcEls, 'off', 'Connection failed');
+            mcEls.log.line('Could not connect: ' + (err && err.message ? err.message : err), 'err');
+          }
+        });
+    });
+    mcEls.disconnect.addEventListener('click', function(){
+      if (mc.device && mc.device.gatt && mc.device.gatt.connected) mc.device.gatt.disconnect();
+    });
+  }
+})();
+</script>
+</body>
+</html>

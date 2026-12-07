@@ -1,0 +1,29 @@
+      .status-list h3{margin:0 0 4px; font-size:1.02rem}
+      .status-list p{margin:0; font-size:.94rem; color:var(--ink-soft)}
+
+      /* ---------- contact / footer ---------- */
+      .contact-box{background:var(--bg-raise); border:1px solid var(--line); border-radius:16px; padding:28px}
+      .contact-box h2{font-family:"Archivo Expanded","Archivo",sans-serif; font-size:1.5rem; margin:0 0 10px}
+      .contact-box p{color:var(--ink-soft); max-width:42em}
+      .mail-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin:20px 0 6px}
+      @media (max-width:820px){ .mail-grid{grid-template-columns:1fr} }
+      .mail-cell{border:1px solid var(--line); border-radius:10px; padding:14px 16px; background:var(--bg)}
+      .mail-cell .k{font-family:"JetBrains Mono",monospace; font-size:.78rem; color:var(--ink-faint); display:block; margin-bottom:4px}
+      .mail-cell a{font-weight:700; word-break:break-all}
+      footer{padding:44px 0 54px; margin-top:56px; border-top:1px solid var(--line); color:var(--ink-faint); font-size:.92rem}
+      footer .cols{display:flex; gap:28px; flex-wrap:wrap; justify-content:space-between}
+      footer a{color:var(--ink-soft)}
+      .product.board-a{border-top:5px solid var(--board-a)} .product.board-b{border-top:5px solid var(--board-b)} .product.board-c{border-top:5px solid var(--board-c)}
+      .product .brandmark{height:54px;width:auto;max-width:78%;object-fit:contain;object-position:left center;align-self:flex-start}
+      .video-card img{width:100%;height:auto;display:block;aspect-ratio:16/9;object-fit:cover}
+      .video-card .vbody a{color:var(--accent);font-weight:700}
+      .video-card video.f43{aspect-ratio:4/3}
+      .video-card.portrait video{aspect-ratio:9/16}
+      .group-title{font-family:"Archivo Expanded","Archivo",sans-serif;font-size:1.3rem;margin:32px 0 14px;color:var(--ink)}
+      .shorts-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:16px}
+      .shorts-grid .vbody{padding:10px 12px 12px}
+      .shorts-grid h3{font-size:.95rem}
+      .apps{display:grid;grid-template-columns:1fr 1fr 1fr;gap:22px}
+      @media (max-width:900px){ .apps{grid-template-columns:1fr} }
+      .app{background:var(--bg-raise);border:1px solid var(--line);border-radius:16px;padding:24px;display:flex;flex-direction:column;gap:12px}
+      .app h3{font-family:"Archivo Expanded","Archivo",sans-serif;font-size:1.3rem;margin:0}

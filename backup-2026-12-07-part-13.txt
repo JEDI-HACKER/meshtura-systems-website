@@ -1,0 +1,36 @@
+        </div>
+      </section>
+
+      <!-- ================= CUSTOM WORK ================= -->
+      <section id="custom">
+        <div class="wrap">
+          <div class="custom-box">
+            <h2>Custom work — your choice, your configuration</h2>
+            <p>Meshtura is a range of multi-node products, not one fixed box. You have freedom
+               of choice and configuration: pick the unit, the nodes, the networks and the
+               extras that suit you — for businesses, homes, events, camping, portable and
+               field use, and everything in between.</p>
+            <p>And if none of the standard units is quite right, <strong>custom work and custom
+               projects are undertaken on request</strong>. Whatever the customer wants, they
+               can have — talk to us about what you need and we'll design around it.</p>
+            <div class="cta-row">
+              <a class="btn primary" href="mailto:meshturasystems@gmail.com?subject=Meshtura%20custom%20work%20enquiry">Enquire about custom work</a>
+              <a class="btn" href="https://www.youtube.com/@MeshturaSystems" target="_blank" rel="noopener">Meshtura on YouTube</a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= STATUS ================= -->
+      <section id="status">
+        <div class="wrap">
+          <div class="sec-head">
+            <h2>Project status — straight answers</h2>
+            <p>Meshtura is a real project in active development, not a finished product on a shelf.
+               Here's exactly where things stand.</p>
+          </div>
+          <ul class="status-list">
+            <li><span class="badge done">DONE</span><div><h3>Designs &amp; schematics</h3><p>Final designs and schematics are complete, with matching case designs.</p></div></li>
+            <li><span class="badge done">DONE</span><div><h3>Controller firmware</h3><p>One shared codebase for both four-node boards (≈1,800 lines, PlatformIO, XIAO ESP32-S3). Both versions compile: Wi-Fi setup, web status page, fan control, per-node reset, staged updates with SHA-256 verification.</p></div></li>
+            <li><span class="badge done">DONE</span><div><h3>Virtual testing</h3><p>Power, heat and radio-range modelling passed for both four-node designs, with headroom.</p></div></li>
+            <li><span class="badge doing">IN PROGRESS</span><div><h3>Board manufacture</h3><p>Specification locked: two-layer, black, 160 × 120 mm, white silkscreen. The first boards are in production; the newer designs have not been manufactured yet.</p></div></li>

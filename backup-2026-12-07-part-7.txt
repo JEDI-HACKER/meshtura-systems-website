@@ -1,0 +1,46 @@
+      .app p{margin:0;color:var(--ink-soft)}
+      .app.featured{border:2px solid var(--board-a);box-shadow:0 10px 34px color-mix(in srgb, var(--board-a) 18%, transparent)}
+      .app .tag{display:inline-block;align-self:flex-start;font-family:"JetBrains Mono",monospace;font-size:.78rem;font-weight:600;padding:5px 10px;border-radius:6px;background:var(--chip);color:var(--ink-soft)}
+      .app.featured .tag{background:var(--board-a);color:var(--accent-ink)}
+      .custom-box{background:linear-gradient(135deg,color-mix(in srgb, var(--board-a) 10%, var(--bg-raise)),color-mix(in srgb, var(--board-c) 10%, var(--bg-raise)));border:1px solid var(--line);border-radius:16px;padding:28px}
+      .custom-box h2{font-family:"Archivo Expanded","Archivo",sans-serif;font-size:1.6rem;margin:0 0 10px}
+      .custom-box p{color:var(--ink-soft);max-width:46em}
+    </style>
+  </head>
+  <body>
+
+    <div class="topnav">
+      <div class="wrap">
+        <a class="brand" href="#top"><span class="dot" aria-hidden="true"></span>Meshtura Systems</a>
+        <nav aria-label="Site">
+          <a href="flasher/">Flasher</a>
+          <a href="#custom">Custom work</a>
+          <a href="#extras">Extras</a>
+          <a href="#shop">Shop</a>
+          <a href="#status">Project status</a>
+          <a href="#contact">Contact</a>
+        </nav>
+      </div>
+    </div>
+
+    <main id="top">
+      <!-- ================= HERO ================= -->
+      <div class="wrap hero">
+        <h1>LoRa mesh units. <span class="hl">Two networks, one box — for everyone.</span></h1>
+        <p class="lede">
+          Meshtura Systems builds multi-node LoRa units that run Meshtastic and MeshCore side by
+          side — companions and repeaters sharing one power supply, one cooling fan, one USB-C
+          connection and one controller that joins Wi-Fi for automatic updates and email alerts.
+          The same units suit businesses, homes, events, camping, portable and field use —
+          in short, everyone who needs messages to get through when phones and broadband can't.
+        </p>
+        <ul class="chips">
+          <li><b>EU 868 MHz</b> · SX1262 radios</li>
+          <li><b>2–4 nodes</b> per unit</li>
+          <li><b>1× USB-C</b> for power &amp; programming</li>
+          <li><b>Wi-Fi</b> staged auto-updates</li>
+          <li>Designed in the <b>UK</b></li>
+        </ul>
+      </div>
+
+      <!-- ================= HOW IT WORKS ================= -->

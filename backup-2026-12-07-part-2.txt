@@ -1,0 +1,42 @@
+      a{color:var(--accent)}
+      .wrap{max-width:1120px; margin:0 auto; padding:0 20px}
+      .mono{font-family:"JetBrains Mono", ui-monospace, monospace}
+
+      /* ---------- top strip nav ---------- */
+      .topnav{
+        position:sticky; top:0; z-index:20;
+        background:color-mix(in srgb, var(--bg) 88%, transparent);
+        backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px);
+        border-bottom:1px solid var(--line);
+      }
+      .topnav .wrap{display:flex; align-items:center; gap:18px; padding-top:10px; padding-bottom:10px; flex-wrap:wrap}
+      .brand{font-family:"Archivo Expanded","Archivo",sans-serif; font-weight:800; letter-spacing:.02em; font-size:1.05rem; color:var(--ink); text-decoration:none; display:flex; align-items:center; gap:10px}
+      .brand .dot{width:11px; height:11px; border-radius:50%; background:var(--accent); box-shadow:0 0 0 4px color-mix(in srgb, var(--accent) 22%, transparent)}
+      .topnav nav{display:flex; gap:4px; flex-wrap:wrap; margin-left:auto}
+      .topnav nav a{
+        color:var(--ink-soft); text-decoration:none; font-size:.92rem; font-weight:600;
+        padding:10px 12px; border-radius:8px; display:inline-flex; align-items:center; min-height:2.75rem;
+      }
+      .topnav nav a:hover{color:var(--ink); background:var(--chip)}
+
+      /* ---------- hero ---------- */
+      .hero{padding:52px 0 8px}
+      .hero h1{
+        font-family:"Archivo Expanded","Archivo",sans-serif; font-weight:800;
+        font-size:clamp(2rem, 5.4vw, 3.4rem); line-height:1.06; letter-spacing:-.01em;
+        margin:0 0 18px; max-width:16em;
+      }
+      .hero h1 .hl{color:var(--board)}
+      .hero .lede{font-size:1.16rem; color:var(--ink-soft); max-width:38em; margin:0 0 26px}
+      .chips{display:flex; flex-wrap:wrap; gap:8px; margin:0 0 30px; padding:0; list-style:none}
+      .chips li{
+        font-family:"JetBrains Mono", monospace; font-size:.82rem; font-weight:600;
+        background:var(--chip); border:1px solid var(--line); border-radius:999px; padding:7px 13px; color:var(--ink-soft);
+      }
+      .chips li b{color:var(--ink)}
+      .hero-figure{margin:6px 0 0}
+      .hero-figure img{width:100%; height:auto; display:block; border-radius:14px; border:1px solid var(--line)}
+      figcaption{font-size:.88rem; color:var(--ink-faint); margin-top:10px}
+      .cta-row{display:flex; gap:12px; flex-wrap:wrap; margin:26px 0 8px}
+      .btn{
+        display:inline-flex; align-items:center; gap:8px; text-decoration:none; font-weight:700;
