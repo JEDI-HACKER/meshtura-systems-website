@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630">
+  <rect width="1200" height="630" fill="#000000"/>
+  <rect x="24" y="24" width="1152" height="582" rx="18" fill="#22252a"/>
+  <g transform="translate(333,60) scale(1.3333)">
+    <g stroke="#ffd21a" stroke-width="7" stroke-linecap="round">
+      <line x1="80" y1="170" x2="140" y2="70"/>
+      <line x1="140" y1="70" x2="200" y2="140"/>
+      <line x1="200" y1="140" x2="260" y2="70"/>
+      <line x1="260" y1="70" x2="320" y2="170"/>
+      <line x1="80" y1="170" x2="200" y2="140" opacity="0.45"/>
+      <line x1="200" y1="140" x2="320" y2="170" opacity="0.45"/>
+      <line x1="140" y1="70" x2="260" y2="70" opacity="0.45"/>
+    </g>
+    <g fill="#ffffff">
+      <circle cx="80" cy="170" r="15"/>
+      <circle cx="140" cy="70" r="15"/>
+      <circle cx="260" cy="70" r="15"/>
+      <circle cx="320" cy="170" r="15"/>
+      <circle cx="200" cy="140" r="11" fill="#ffd21a"/>
+    </g>
+  </g>
+  <text x="600" y="470" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="72" font-weight="bold" letter-spacing="6" fill="#ffffff">MESHTURA SYSTEMS</text>
+  <text x="600" y="530" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="32" letter-spacing="3" fill="#ffd21a">LoRa Mesh Units - Off-Grid Communications</text>
+  <text x="600" y="580" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="24" letter-spacing="2" fill="#9ba1a8">meshtura.co.uk</text>
+</svg>

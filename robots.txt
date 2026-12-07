@@ -1,0 +1,9 @@
+# Meshtura Systems - meshtura.co.uk
+User-agent: *
+Allow: /
+Disallow: /quiet.html
+Disallow: /stash.html
+Disallow: /backup-part-
+Disallow: /index-full-backup-2026-12-06.html
+
+Sitemap: https://meshtura.co.uk/sitemap.xml
