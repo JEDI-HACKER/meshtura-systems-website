@@ -47,29 +47,20 @@ file, verified in the browser.
 
 | Build | Source project |
 |---|---|
-| Meshtura Star v0.1.3 (Heltec V3) | meshtura-star/heltec-v3 |
-| Meshtura Star v0.1.1 (XIAO ESP32-S3) | meshtura-star/xiao-esp32s3 |
 | Meshtura Duo MC v0.3 | meshtura-combined-node/package |
-| Meshtura Duo MT v0.1 (full merged image) | meshtura-duo-mt/package |
-| Meshtura Bot Duo v0.3 | meshtura-bot-duo/package |
-| Meshtura CYD Messenger v0.1 (ILI9341 + ST7789) | meshtura-cyd-messenger/release |
-| Meshtura CYD Bot v0.1 (ILI9341 + ST7789 combined) | meshtura-cyd-bot/release |
-| Meshtura Tab5 full app v0.4 | meshtura-tab5 |
-| Meshtura Core v1.0 | meshtura-tab5-basic |
-| Meshtura-tastic v1.0 | meshtura-tastic-tab5 |
-| Meshtura C6L Dual v0.2 | meshtura-c6l-dual/package |
-| Meshtura UV-K5 V1 custom firmware | uv-k5-v1-f4hwn |
+| Meshtura Duo MT v0.3 | meshtura-duo-mt/package |
+| Meshtura UV-K5 V1 custom firmware v5 / v4 / v3 | uv-k5-v1-f4hwn |
+
+(Table updated 2026-12-07: the picker now carries only the builds above.
+Earlier builds were taken off the flasher on 2026-12-06 and 2026-12-07 at
+Jay's instruction, and their firmware part files were removed from
+`firmware/` at the same time.)
 
 Notes on choices:
-- **Duo MT**: the `.factory.bin` name only matters to the Meshtastic flasher;
-  our own flasher writes at 0x0 itself, so the full merged image
-  (`meshtura-duo-mt-v0.1-merged.bin`, same build) is used.
-- **Star XIAO**: v0.1.3 was a Heltec-only rebuild; the latest XIAO file is
-  v0.1.1-merged (which already carries the merged/boot-note fixes), so that
-  is what is included.
-- **Bot Duo** lives in `~/workspace/meshtura-bot-duo/` (not `meshtura-bot-node/`).
-- Nothing was ambiguous enough to need a "coming soon" entry — all 13 picker
-  entries map to real files, verified below.
+- **Duo MT**: the build served is v0.3; the `.factory.bin` name only matters
+  to the Meshtastic flasher — our own flasher writes the full image at 0x0
+  itself.
+- Every picker entry maps to a real file, verified below.
 
 Sizes and SHA-256 for every file are in the manifest table on the page itself
 and were machine-checked against the copied files (all match).
@@ -133,7 +124,6 @@ egzumer uvtools web flasher (qsSerial.js / fwpack.js):
   available — fine once it sits on the GitHub Pages site.
 - Writing uses esptool-js `writeFlash` with flash size/mode/frequency set to
   "keep", so the merged images are written byte-for-byte as built; erase is a
-  full-chip erase (`eraseAll`), which for the C6L's 16 MB full-chip image is
-  exactly what that package expects.
+  full-chip erase (`eraseAll`).
 - The email report needs the visitor's own tap on send in their mail app;
   there is no silent sending, and long logs need the downloaded .txt attached.
