@@ -212,7 +212,7 @@
         <progress id="k5-progress" value="0" max="100"></progress>
         <p style="margin-top:14px">What the radio is saying:</p>
         <pre id="k5-log" class="k5log" aria-live="polite"></pre>
-        <p class="kv" id="k5-build-details" style="margin-top:12px">Build: Meshtura UV-K5 V1 custom firmware v5<br />File: meshtura-uvk5-v1-custom-v5.bin<br />Size: 57,554 bytes<br />SHA-256: b7a1ddb3313edfe0fe340f822d2a94c3d082ef0d51012974a3c30c4ec60f080f — checked on this page before anything is flashed, exactly like the builds above.</p>
+        <p class="kv" id="k5-build-details" style="margin-top:12px">Build: Magpie stage 1 — Meshtura's own UV-K5 firmware<br />File: magpie-stage1.packed.bin<br />Size: 14,198 bytes<br />SHA-256: 8418bdf860cf0d17d1c78887adfbf7e3697440757348feca3c02405dffc7f150 — checked on this page before anything is flashed, exactly like the builds above.</p>
       </div>
 
       <div class="card hidden" id="k5-report-card">
@@ -616,6 +616,24 @@
 
       var K5_BUILDS = [
         {
+          name: "Magpie stage 1 \u2014 Meshtura's own UV-K5 firmware",
+          label: "Magpie stage 1 \u2014 Meshtura's own build, first release",
+          device: "Quansheng UV-K5 (V1)",
+          file: "magpie-stage1.packed.bin",
+          size: 14198,
+          parts: 1,
+          sha256: "8418bdf860cf0d17d1c78887adfbf7e3697440757348feca3c02405dffc7f150"
+        },
+        {
+          name: "Meshtura UV-K5 V1 custom firmware v6",
+          label: "Meshtura UV-K5 V1 v6 \u2014 chat room + relay, voice guide on",
+          device: "Quansheng UV-K5 (V1)",
+          file: "meshtura-uvk5-v1-custom-v6.bin",
+          size: 59738,
+          parts: 1,
+          sha256: "a10ad49c5d4975fa04948df6b4a83d6cb94e9bc362a2c7a367b227683c258a25"
+        },
+        {
           name: "Meshtura UV-K5 V1 custom firmware v5",
           label: "Meshtura UV-K5 V1 v5 \u2014 chat room on F+5",
           device: "Quansheng UV-K5 (V1)",
@@ -643,7 +661,7 @@
           sha256: "c961686a761dc1ad5d0b4f31bca4bf139bbea4bdafbcb45827e29b7ac9f673a4"
         }
       ];
-      // The build the drop-down currently has picked (v5, the newest, first).
+      // The build the drop-down currently has picked (Magpie stage 1, the newest, first).
       var K5_BUILD = K5_BUILDS[0];
 
       // ---- protocol core (no page/DOM code in this part) ----
@@ -1017,7 +1035,7 @@
       });
 
       // The Quansheng build drop-down: fill it from K5_BUILDS (newest
-      // first, so v4 is the default pick) and keep the build-details
+      // first, so Magpie stage 1 is the default pick) and keep the build-details
       // line under the log in step with the choice.
       var k5Picker = document.getElementById("k5-build-picker");
       var k5BuildDetails = document.getElementById("k5-build-details");
