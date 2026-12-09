@@ -121,7 +121,7 @@
   </svg>
 
   <!-- near-invisible field so a tap on the cover can raise a phone keyboard -->
-  <input id="kb" type="text" autocomplete="off" aria-hidden="true" tabindex="-1">
+  <input id="kb" type="text" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" aria-hidden="true" tabindex="-1">
 </section>
 
 <!-- ================= SPLASH =================
@@ -320,10 +320,21 @@
 
   document.addEventListener('keydown', function(e){
     if (consoleEl.style.display === 'block') return;      // console open: stop listening
+    if (e.target === kb) return;
     if (e.key && e.key.length === 1 && /[a-zA-Z]/.test(e.key)){
       typed = (typed + e.key.toUpperCase()).slice(-SECRET_WORD.length);
       if (typed === SECRET_WORD) openConsole();
     }
+  });
+
+  // Phone keyboards (Android especially) often report no real letter
+  // through keydown, so read the field's value directly as it changes.
+  kb.addEventListener('input', function(){
+    var letters = (kb.value || '').toUpperCase().replace(/[^A-Z]/g, '');
+    kb.value = '';
+    if (!letters) return;
+    typed = (typed + letters).slice(-SECRET_WORD.length);
+    if (typed === SECRET_WORD) openConsole();
   });
 
   // Tap/click on the cover raises a phone keyboard so the word can be typed there too.
