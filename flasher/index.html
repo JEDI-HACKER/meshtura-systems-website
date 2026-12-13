@@ -196,7 +196,7 @@
         3. Hold down the <strong>PTT</strong> button (the big talk button on the side) and, still holding it, switch the radio <strong>on</strong>. Keep holding until the little torch light on top lights up and the screen stays blank. The radio is now in programming mode — you can let go of PTT.<br />
         4. Click the button below and pick the cable from Chrome's list.</p>
         <h3>Pick your Meshtura build</h3>
-        <p>Choose from the Meshtura builds for this radio in the menu below. The newest one (v5) is picked for you &mdash; v4 and v3 are still there underneath it if you ever want an earlier one.</p>
+        <p>Choose from the Meshtura builds for this radio in the menu below. Magpie stage 1 is picked for you &mdash; v8, v7, v4 and v3 are in the menu underneath it if you ever want one of those instead.</p>
         <select id="k5-build-picker" aria-label="Choose a Meshtura firmware build for the Quansheng UV-K5 (V1)"></select>
         <h3>&hellip;or flash your own file to the radio</h3>
         <p>Pick your .bin file here instead of the Meshtura build, then use the flash button below as normal. Before anything is written, this page runs the same checks on your file as it runs on the Meshtura build &mdash; the file's own built-in check, its version string, and that the unpacked file really looks like a UV-K5 firmware image &mdash; and it refuses a file that fails them. <strong>The file must be a firmware file made for the original UV-K5 (V1)</strong> &mdash; not for any other model. Your file stays on your computer: picking it only reads it inside your browser, on this page &mdash; it is never uploaded to any server.</p>
@@ -244,7 +244,7 @@
     <script type="module">
       import { ESPLoader, Transport } from "./vendor/esptool-js.bundle.js";
 
-      const PAGE_VERSION = "flasher-14";
+      const PAGE_VERSION = "flasher-15";
       document.getElementById("page-version").textContent = PAGE_VERSION;
 
       const BUILDS = [
@@ -631,6 +631,15 @@
           size: 9858,
           parts: 1,
           sha256: "bab3dcb6bafb4cc58164bc3bf30fd1e52fed9a4f503c7c9762c61b562606b194"
+        },
+        {
+          name: "Meshtura UV-K5 V1 custom firmware v8",
+          label: "Meshtura UV-K5 V1 v8 \u2014 spectrum on F+5, Breakout game on F+7, chat removed, voice guide, meter bars and copy-channel-to-VFO removed to fit, TX unlocked on all frequencies the hardware covers",
+          device: "Quansheng UV-K5 (V1)",
+          file: "meshtura-uvk5-v1-custom-v8.bin",
+          size: 61410,
+          parts: 1,
+          sha256: "e74c3555e5ba0eaa3bd69298f725208ac1bf03be706faa071de6dc39c41fec66"
         },
         {
           name: "Meshtura UV-K5 V1 custom firmware v7",
