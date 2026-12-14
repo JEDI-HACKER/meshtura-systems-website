@@ -244,7 +244,7 @@
     <script type="module">
       import { ESPLoader, Transport } from "./vendor/esptool-js.bundle.js";
 
-      const PAGE_VERSION = "flasher-16";
+      const PAGE_VERSION = "flasher-17";
       document.getElementById("page-version").textContent = PAGE_VERSION;
 
       const BUILDS = [
@@ -256,10 +256,10 @@
           file:"meshtura-duo-mt-v0.3.factory.bin", size:2376704, parts:2,
           sha256:"fe66684ffe3124d515318dd4fedea1456c97320c96287ca10396b7a934de1a59",
           note:"Meshtastic twin of the Duo: companion plus priority repeater for your own favourite nodes (Client Base), with the permanent Duo Gateway channel for the wired link to a Duo MC. Mark your other nodes as favourites on this one so it repeats for them first." },
-        { id:"bb-heltec-v3", device:"Heltec V3", name:"Meshtura BB – Heltec V3 (v1.1)", chip:"ESP32-S3",
-          file:"meshtura-bb-heltec-v3-v1.1-merged.bin", size:1821952, parts:2,
-          sha256:"b2d0216d01119ca4de8364237fa72e30dfd8ffebabf88fef6510627dea9ee64d",
-          note:"Bulletin board repeater: gathers news feeds and messages over your home Wi-Fi and shows them on the OLED screen while it repeats MeshCore traffic. Controlled from the Meshtura BB phone app. New in v1.1: the OLED is inverted to black-on-white, and hashtag channels set themselves up from their name in the app." },
+        { id:"bb-heltec-v3", device:"Heltec V3", name:"Meshtura BB – Heltec V3 (v1.12)", chip:"ESP32-S3",
+          file:"meshtura-bb-heltec-v3-v1.12-merged.bin", size:1975712, parts:3,
+          sha256:"9fe58ef1e90115273432028679094e92a0e83419d2309d0ff188a4c9a5e100d4",
+          note:"Bulletin board repeater: fetches news feeds itself over your home Wi-Fi and sends new items out on its mesh channels, while it shows bulletins on the OLED screen and repeats MeshCore traffic. Set up from the Meshtura BB phone app over Wi-Fi — no password. New in v1.12: the board fetches on its own (the phone no longer gathers the feeds), and fetching no longer needs the board's extra memory chip." },
         { id:"bb-wireless-paper", device:"Heltec Wireless Paper", name:"Meshtura BB – Wireless Paper (v1.0)", chip:"ESP32-S3",
           file:"meshtura-wireless-paper-v1.0-merged.bin", size:1764928, parts:2,
           sha256:"4128616df4615a86a75d89db62df1f859ad5399af33bfe66d20289e2d29201ac",
