@@ -196,7 +196,7 @@
         3. Hold down the <strong>PTT</strong> button (the big talk button on the side) and, still holding it, switch the radio <strong>on</strong>. Keep holding until the little torch light on top lights up and the screen stays blank. The radio is now in programming mode — you can let go of PTT.<br />
         4. Click the button below and pick the cable from Chrome's list.</p>
         <h3>Pick your Meshtura build</h3>
-        <p>Choose from the Meshtura builds for this radio in the menu below. Magpie stage 1 is picked for you &mdash; v8, v7, v4 and v3 are in the menu underneath it if you ever want one of those instead.</p>
+        <p>Choose from the Meshtura builds for this radio in the menu below. Meshtura UV-K5 V1 v7 is picked for you &mdash; Magpie stage 1, v8, v4 and v3 are in the menu underneath it if you ever want one of those instead.</p>
         <select id="k5-build-picker" aria-label="Choose a Meshtura firmware build for the Quansheng UV-K5 (V1)"></select>
         <h3>&hellip;or flash your own file to the radio</h3>
         <p>Pick your .bin file here instead of the Meshtura build, then use the flash button below as normal. Before anything is written, this page runs the same checks on your file as it runs on the Meshtura build &mdash; the file's own built-in check, its version string, and that the unpacked file really looks like a UV-K5 firmware image &mdash; and it refuses a file that fails them. <strong>The file must be a firmware file made for the original UV-K5 (V1)</strong> &mdash; not for any other model. Your file stays on your computer: picking it only reads it inside your browser, on this page &mdash; it is never uploaded to any server.</p>
@@ -212,7 +212,7 @@
         <progress id="k5-progress" value="0" max="100"></progress>
         <p style="margin-top:14px">What the radio is saying:</p>
         <pre id="k5-log" class="k5log" aria-live="polite"></pre>
-        <p class="kv" id="k5-build-details" style="margin-top:12px">Build: Magpie stage 1 (fix 3) — Meshtura's own UV-K5 firmware<br />File: magpie-stage1-fix3.packed.bin<br />Size: 9,858 bytes<br />SHA-256: bab3dcb6bafb4cc58164bc3bf30fd1e52fed9a4f503c7c9762c61b562606b194 — checked on this page before anything is flashed, exactly like the builds above.</p>
+        <p class="kv" id="k5-build-details" style="margin-top:12px">Build: Meshtura UV-K5 V1 custom firmware v7<br />File: meshtura-uvk5-v1-custom-v7.bin<br />Size: 58,422 bytes<br />SHA-256: 9a3c096879525730c5dadff297126d9469bb0a12ede2bb05873624021bd142be — checked on this page before anything is flashed, exactly like the builds above.</p>
       </div>
 
       <div class="card hidden" id="k5-report-card">
@@ -244,7 +244,7 @@
     <script type="module">
       import { ESPLoader, Transport } from "./vendor/esptool-js.bundle.js";
 
-      const PAGE_VERSION = "flasher-15";
+      const PAGE_VERSION = "flasher-16";
       document.getElementById("page-version").textContent = PAGE_VERSION;
 
       const BUILDS = [
@@ -669,8 +669,8 @@
           sha256: "c961686a761dc1ad5d0b4f31bca4bf139bbea4bdafbcb45827e29b7ac9f673a4"
         }
       ];
-      // The build the drop-down currently has picked (Magpie stage 1 fixed, the newest, first).
-      var K5_BUILD = K5_BUILDS[0];
+      // The build the drop-down currently has picked (Meshtura UV-K5 V1 v7, the hardware-proven build).
+      var K5_BUILD = K5_BUILDS[2];
 
       // ---- protocol core (no page/DOM code in this part) ----
       var K5 = {};
@@ -1042,9 +1042,9 @@
         });
       });
 
-      // The Quansheng build drop-down: fill it from K5_BUILDS (newest
-      // first, so Magpie stage 1 (fixed) is the default pick) and keep the build-details
-      // line under the log in step with the choice.
+      // The Quansheng build drop-down: fill it from K5_BUILDS and keep
+      // the build-details line under the log in step with the choice.
+      // Meshtura UV-K5 V1 v7 is the default pick.
       var k5Picker = document.getElementById("k5-build-picker");
       var k5BuildDetails = document.getElementById("k5-build-details");
       function k5ShowBuild() {
@@ -1060,7 +1060,7 @@
           opt.textContent = b.label;
           k5Picker.appendChild(opt);
         });
-        k5Picker.value = "0";
+        k5Picker.value = "2";
         k5Picker.addEventListener("change", function () {
           K5_BUILD = K5_BUILDS[Number(k5Picker.value)] || K5_BUILDS[0];
           k5ShowBuild();
