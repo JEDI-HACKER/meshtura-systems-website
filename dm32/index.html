@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en-GB"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="description" content="Baofeng DM-32UV — WaveX and OpenDMR firmware links, plus the Crawley 30-mile repeater files for each.">
+<title>Baofeng DM-32UV — Meshtura Systems</title>
+<style>
+:root{color-scheme:dark;--bg:#12041f;--raise:#251238;--ink:#fff;--soft:#e9def7;--faint:#bda6d9;--line:#4b2a63;--accent:#c77dff;--chip:#2e1a47}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.55}
+.wrap{max-width:980px;margin:0 auto;padding:0 20px}
+header{border-bottom:1px solid var(--line);padding:28px 0 18px}
+.brand{color:var(--accent);font-weight:800;letter-spacing:.14em;font-size:.8rem;text-transform:uppercase}
+h1{margin:.25em 0 .1em;font-size:2.1rem;line-height:1.15}
+h2{margin:1.6em 0 .5em;font-size:1.3rem;border-bottom:1px solid var(--line);padding-bottom:.3em}
+h2.prn{color:#c77dff}
+h3{margin:1.2em 0 .4em;font-size:1.05rem;color:var(--accent)}
+p,li{color:var(--soft)}
+a{color:var(--accent)}
+.panel{background:var(--raise);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin:14px 0}
+.mono{font-family:ui-monospace,"JetBrains Mono",Menlo,monospace;font-size:.85rem;word-break:break-all;color:var(--soft)}
+.btn{display:inline-block;background:var(--accent);color:#20093a;border:0;border-radius:8px;padding:9px 16px;font-weight:700;font-size:.92rem;text-decoration:none;margin:4px 8px 4px 0}
+.btn.ghost{background:var(--chip);color:var(--accent);border:1px solid var(--line)}
+.tag{display:inline-block;background:var(--chip);border:1px solid var(--line);color:var(--accent);border-radius:20px;padding:1px 10px;font-size:.78rem;font-weight:700;margin-left:8px;vertical-align:middle}
+.warn{border-left:4px solid var(--accent);background:var(--raise);padding:10px 14px;margin:12px 0}
+footer{border-top:1px solid var(--line);margin-top:40px;padding:18px 0 30px;color:var(--faint);font-size:.9rem}
+.small{font-size:.88rem;color:var(--faint)}
+ol,ul{padding-left:1.3em}
+</style></head>
+<body><div class="wrap">
+<header><div class="brand">Meshtura Systems</div>
+<h1>Baofeng DM-32UV</h1>
+<p>Everything for the DM-32UV in one place.</p>
+</header>
+
+<p>Pick your firmware — <strong>WaveX</strong> or <strong>OpenDMR</strong> — and take the
+<strong>Crawley repeater list (30-mile radius)</strong> made for it. The flashing and
+programming happen in the tools themselves; this page just keeps everything together
+so there is no hunting through email and folders.</p>
+
+<h2>WaveX <span class="tag">ON THE RADIO NOW</span></h2>
+<p>Modern, phone-style firmware for the DM-32UV — DMR, P25, NXDN, M17, D-STAR and FM —
+flashed and programmed entirely from your browser, no software to install.</p>
+<p>
+<a class="btn" href="https://wavexradio.com/dm32/flash">Open the WaveX installer</a>
+<a class="btn" href="https://wavexradio.com/dm32/cps/">Open the WaveX CPS</a>
+</p>
+
+<h3>Repeaters for WaveX</h3>
+<div class="panel">
+<p><strong>CPS project file</strong> — <span class="mono">wavex-cps-crawley-30mi.json</span> (495 KB)<br>
+1,220 channels in 25 zones: <strong>Crawley Analog</strong> (21 FM) and
+<strong>Crawley Digital</strong> (59 — DMR plus every other digital mode the local boxes run),
+then the whole UK split into England, Scotland, Wales and N Ireland zones,
+<strong>Free Band PMR</strong> (PMR446 analogue and digital), <strong>Free Band LPD</strong>
+(LPD433), and <strong>PMR 555</strong> — 145.555, 446.555 and 443.555, each in FM and
+every digital mode, and <strong>PRN 555</strong> — the ten UK business channels in our own
+PRN mode (bottom of this page). Squelch stored 2 and full power are set on every channel in the file.</p>
+<p><a class="btn" href="wavex-cps-crawley-30mi.json" download>Download the WaveX repeater file</a></p>
+<p class="small">Loading it, in short:</p>
+<ol>
+<li><strong>Back up first</strong> — in the CPS, use its Backup tab on the radio before writing.</li>
+<li>Open the <a href="https://wavexradio.com/dm32/cps/">WaveX CPS</a> in Chrome or Edge. Where it says
+<em>“No radio here? Open a backup or project file”</em>, open
+<span class="mono">wavex-cps-crawley-30mi.json</span>.</li>
+<li>Check the zones look right.</li>
+<li>Radio on normally (WaveX running, not update mode), cable in, and on the radio:
+<strong>Settings › Scan &amp; more › Cable: PC link</strong>.</li>
+<li>In the CPS press <strong>Connect</strong>, pick the cable, <strong>Read</strong> first if you want a look
+at what is on the radio — then <strong>Write</strong> and tick the zones / repeaters to send.</li>
+<li>After writing, turn the radio off and on.</li>
+</ol>
+</div>
+<div class="warn"><strong>Talk groups:</strong> only GB7EG (East Grinstead) has published, verified
+talk groups, so only its channels have them set — FreeDMR slot 1 TG235 / slot 2 TG2350, and
+DVSPh slot 1 TG235 / slot 2 TG801. The other DMR channels have no talk group set, so the radio
+calls TG9 (its own default) until the right one is known. <strong>Your callsign and DMR ID are
+not in the file</strong> — set your own DMR ID in the CPS; DMR will not transmit properly without it.</div>
+
+<h2>OpenDMR</h2>
+<p>From-scratch open firmware with its own built-in voice codecs — no codec file to fetch.
+The first install runs from a computer with a small Python tool; after that, channels are
+edited in its browser CPS. Version 0.12.8, one package for every DM-32 / DM-32UV.</p>
+<p>
+<a class="btn" href="https://drive.google.com/file/d/1Q8d22Is-DDu7pf0HSwi1LObs2ljY7kxR/view">Download OpenDMR 0.12.8 (Google Drive)</a>
+</p>
+
+<h3>Installing OpenDMR, in short</h3>
+<ol>
+<li>Unzip <span class="mono">OpenDMR-0.12.8.zip</span>. Everything happens inside the
+<span class="mono">OpenDMR-0.12.8</span> folder. The file you flash is <span class="mono">opendmr.bin</span> —
+not <span class="mono">opendmr_BFUV32.bin</span>.</li>
+<li>Install Python 3 from python.org — <strong>tick “Add python.exe to PATH”</strong> — then in
+PowerShell run: <span class="mono">py -m pip install pyserial pillow</span></li>
+<li>The backup of this radio is already done — keep that backup folder safe; it holds the
+radio's own factory calibration.</li>
+<li>Find the cable's COM port in Device Manager → Ports (COM &amp; LPT). Below, COM6 is an
+example — use your number. Push the plug fully into the radio; the socket is tight.</li>
+<li>Radio <strong>off</strong>, cable in. In PowerShell inside the folder run:<br>
+<span class="mono">py -u tools\backup\dm32_dump.py COM6 program opendmr.bin --write --start 0xC000</span><br>
+Then <strong>switch the radio on within 30 seconds, pressing no keys</strong>. Wait for it to finish,
+then switch the radio off.</li>
+<li>First switch-on: set <strong>your DMR ID</strong> — hold the menu key → Options → General
+options → User DMR ID.</li>
+<li>Channels: open <span class="mono">opendmr-cps.html</span> from the folder in Chrome or Edge,
+radio on, cable in, Connect → Read radio → edit → Write radio.</li>
+</ol>
+
+<h3>Repeaters for OpenDMR</h3>
+<div class="panel">
+<p><strong>Verified repeater list</strong> — <span class="mono">opendmr-channels-crawley-30mi.csv</span> (5 KB)<br>
+The same 42 repeaters as the WaveX file — analogue FM and DMR with colour codes, nearest
+first — as a plain list to build the OpenDMR codeplug from in the OpenDMR CPS (or the
+OpenGD77 CPS, radio type DM32/UV008). Talk groups are shown for GB7EG only, the only
+repeater whose are published; nothing else was guessed.</p>
+<p><a class="btn" href="opendmr-channels-crawley-30mi.csv" download>Download the OpenDMR repeater list</a></p>
+</div>
+
+<h2 class="prn">PRN 555</h2>
+<p>PRN 555 is our own digital mode, written here at Meshtura Systems for the DM-32UV
+on top of our own build of the WaveX firmware. It uses the free Codec 2 voice coder,
+so no Baofeng codec file is needed, and it carries your callsign or ID, short text
+messages and GPS position in the same signal.</p>
+<p>It is a <strong>scrambled</strong> mode, made for the UK business channels — the
+Business Radio (Simple UK) licence frequencies on VHF and UHF, including the three
+449 MHz channels. Scrambling is only lawful on those business channels, and PRN 555
+is built for them and nowhere else. It only talks to other radios running PRN 555.</p>
+<p>
+<a class="btn" href="wavex-dm32-1.6-prn1-installer.html">Open the PRN 555 installer</a>
+</p>
+<p>The installer opens in Chrome or Edge, like the WaveX one: radio into update mode
+(<strong>PTT + SK1 held while turning on</strong>, until the green light), pick the plain
+<strong>01.049</strong> stock file when it asks — that codec is for the radio's other digital
+modes; PRN 555 itself needs none — and flash. The version on the radio reads
+<strong>1.6-prn1</strong>. Baofeng stock firmware can always go back on the same way.
+Your PRN ID and scramble key are set on the radio under Contacts.</p>
+<p class="small">Built and bench-proven here; an on-air test against a second PRN 555 radio
+is still to come. PRN 555 is built on the WaveX firmware (GPL-3.0), and the PRN 555
+changes are published under GPL-3.0 too — email
+<a href="mailto:meshturasystems@gmail.com">meshturasystems@gmail.com</a> for the source.</p>
+
+<footer>
+Meshtura Systems · Crawley, West Sussex · <a href="mailto:meshturasystems@gmail.com">meshturasystems@gmail.com</a><br>
+<a href="../">Home</a> · <a href="../flasher/">Meshtura flasher</a>
+</footer>
+</div>
+</body></html>

@@ -1,0 +1,43 @@
+callsign,band,mode,rx_freq,tx_freq,offset,ctcss,colour_code,network,talkgroups,location,distance_miles,status,source
+GB3MH,2m,Analogue FM,145.6250,145.0250,-0.6,88.5,,,,East Grinstead,7,OPERATIONAL,ETCC analogue list (ukrepeater.net)
+GB3WS,2m,Analogue FM / Fusion,145.7500,145.1500,-0.6,88.5,,,,Horsham (Itchingfield),4,OPERATIONAL,ETCC analogue+fusion lists; Sussex Repeater Group
+GB3XP,2m,Analogue FM / Fusion,145.6875,145.0875,-0.6,82.5,,,,Morden,20,OPERATIONAL,ETCC analogue+fusion lists
+GB3EB,2m,Analogue FM,145.7875,145.1875,-0.6,88.5,,,,Newhaven,26,OPERATIONAL,ETCC analogue list
+GB7KB,2m,DMR,145.6500,145.0500,-0.6,,3,UNVERIFIED,,,Heathfield,20,OPERATIONAL,ETCC DMR list
+GB7OK,2m,DMR / Fusion,145.7125,145.1125,-0.6,,3,UNVERIFIED,,,Beckenham,22,OPERATIONAL,ETCC DMR list
+GB7PP,2m,DMR,145.7750,145.1750,-0.6,,3,UNVERIFIED,,,Hailsham,27,OPERATIONAL,ETCC DMR list
+GB7FR,2m,DMR / Fusion,145.7125,145.1125,-0.6,,4,UNVERIFIED,,,Barnham,28,OPERATIONAL,ETCC DMR list; ontheradio.org
+GB3HO,70cm,Analogue FM / Fusion,430.8875,438.4875,+7.6,88.5,,,,Horsham (Itchingfield),9,OPERATIONAL,ETCC analogue+fusion lists; Sussex Repeater Group
+GB3HY,70cm,Analogue FM,430.9000,438.5000,+7.6,88.5,,,,Haywards Heath,10,OPERATIONAL,ETCC analogue list
+GB3NS,70cm,Analogue FM,439.6750,430.6750,-9.0,82.5,,,,Banstead,15,OPERATIONAL,ETCC analogue list
+GB3GF,70cm,Analogue FM,433.3000,434.9000,+1.6,88.5,,,,Guildford,17,OPERATIONAL,ETCC analogue list
+GB3BR,70cm,Analogue FM,430.8125,438.4125,+7.6,88.5,,,,Hove,19,OPERATIONAL,ETCC analogue list
+GB3WO,70cm,Analogue FM,430.9750,438.5750,+7.6,88.5,,,,Worthing,22,OPERATIONAL,ETCC analogue list
+GB3BK,70cm,Analogue FM,430.9000,438.5000,+7.6,103.5,,,,Bromley,25,OPERATIONAL,ETCC analogue list
+GB3LR,70cm,Analogue FM,430.8625,438.4625,+7.6,88.5,,,,Newhaven,26,OPERATIONAL,ETCC analogue list
+GB3FN,70cm,Analogue FM,433.3750,434.9750,+1.6,82.5,,,,Farnham,27,OPERATIONAL,ETCC analogue list
+GB3CC,70cm,Analogue FM,430.9500,438.5500,+7.6,88.5,,,,Chichester,30,OPERATIONAL - borderline distance (site position not published; approx 29-32 mi),ETCC analogue list
+GB3ZX,70cm,Analogue FM,430.8250,438.4250,+7.6,88.5,,,,Eastbourne,31,OPERATIONAL - borderline distance (approx 29-31 mi; ETCC locator is a privacy square centre),ETCC analogue list
+GB7EG,70cm,DMR / Fusion,439.7625,430.7625,-9.0,,2,FreeDMR and DVSPh,"FreeDMR: S1 TG235 static, S2 TG2350 static; DVSPh: S1 TG235 static, S2 TG801 static; Hubnet via DVSPh S1 TG8023526",East Grinstead,7,OPERATIONAL,ETCC DMR list; keeper site ashdownforestrg.org
+GB7MH,70cm,DMR / Fusion,439.6375,430.6375,-9.0,,2,UNVERIFIED (same keeper group as GB7EG but not confirmed),,East Grinstead,7,OPERATIONAL,ETCC DMR list
+GB7WS,70cm,DMR,439.4250,430.4250,-9.0,,3,UNVERIFIED,,,Billingshurst,14,OPERATIONAL,ETCC DMR list; Sussex Repeater Group
+GB7NS,70cm,DMR,439.1625,430.1625,-9.0,,3,UNVERIFIED,,,Banstead,15,OPERATIONAL,ETCC DMR list
+GB7BH,70cm,DMR / Fusion / P25,439.5750,430.5750,-9.0,,4,UNVERIFIED,,,Brighton,18,OPERATIONAL,ETCC DMR list
+GB7GF,70cm,DMR,439.6875,430.6875,-9.0,,3,UNVERIFIED,,,Guildford,19,OPERATIONAL,ETCC DMR list
+GB7GU,70cm,DMR,439.7125,430.7125,-9.0,,3,UNVERIFIED,,,Guildford,19,OPERATIONAL,ETCC DMR list
+GB7BC,70cm,DMR / Fusion / D-STAR / P25 / NXDN,439.6500,430.6500,-9.0,,3,UNVERIFIED,,,Brighton,20,OPERATIONAL,ETCC DMR list
+GB7WK,70cm,DMR / Fusion / D-STAR / P25 / NXDN,439.5125,430.5125,-9.0,,15,UNVERIFIED,,,Woking,22,OPERATIONAL - colour code 15 as published by ETCC (unusual value - flagged),ETCC DMR list
+GB7LO,70cm,DMR,439.5125,430.5125,-9.0,,3,UNVERIFIED,,,Beckenham,22,OPERATIONAL,ETCC DMR list
+GB7CQ,70cm,DMR / Fusion,439.6125,430.6125,-9.0,,4,UNVERIFIED,,,Worthing,22,OPERATIONAL,ETCC DMR list
+GB7XT,70cm,DMR,439.5625,430.5625,-9.0,,3,UNVERIFIED,,,Mottingham (London),24,OPERATIONAL,ETCC DMR list
+GB7PS,70cm,DMR,439.6625,430.6625,-9.0,,7,UNVERIFIED,,,London,26,OPERATIONAL,ETCC DMR list
+GB7NF,70cm,DMR / Fusion / D-STAR,439.4875,430.4875,-9.0,,1,UNVERIFIED,,,Newhaven,26,OPERATIONAL,ETCC DMR list
+GB7HR,70cm,DMR,439.4500,430.4500,-9.0,,3,UNVERIFIED,,,Heathrow,27,OPERATIONAL,ETCC DMR list
+GB7AR,70cm,DMR / Fusion / D-STAR / P25 / NXDN,439.5250,430.5250,-9.0,,15,UNVERIFIED,,,New Ash Green,27,OPERATIONAL - colour code 15 as published by ETCC (unusual value - flagged),ETCC DMR list
+GB7RT,70cm,DMR,439.4125,430.4125,-9.0,,3,UNVERIFIED,,,Sunningdale,27,OPERATIONAL,ETCC DMR list
+GB3ML,70cm,DMR / Analogue FM / D-STAR / Fusion,430.9125,438.5125,+7.6,103.5,3,UNVERIFIED,,,Staines,27,OPERATIONAL,ETCC DMR+analogue lists
+GB7KD,70cm,DMR,439.6875,430.6875,-9.0,,3,UNVERIFIED,,,Hailsham,27,OPERATIONAL,ETCC DMR list
+GB7PH,70cm,DMR,439.4625,430.4625,-9.0,,3,UNVERIFIED,,,Hailsham,27,OPERATIONAL,ETCC DMR list
+GB7FR,70cm,DMR / Fusion,439.5000,430.5000,-9.0,,4,UNVERIFIED,,,Barnham,28,OPERATIONAL,ETCC DMR list; ontheradio.org
+GB7DF,70cm,DMR,430.8750,438.4750,+7.6,,14,UNVERIFIED,,,Dallington,29,OPERATIONAL,ETCC DMR list
+GB7RU,70cm,DMR,430.2500,439.2500,+9.0,,10,UNVERIFIED,,,Eastbourne,31,OPERATIONAL - borderline distance (approx 29-31 mi; ETCC locator is a privacy square centre),ETCC DMR list
