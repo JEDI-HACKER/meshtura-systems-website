@@ -89,6 +89,11 @@
       <span class="small">PRN 555 scrambled voice for the business channels, dPMR transmit, plus receive and transmit, tones, scan, scope, apps. For digital voice, also pick your Baofeng firmware file:</span>
       <br><input type="file" id="stock" accept=".bin,.zip" style="margin-top:8px">
       <br><span class="small" id="stStock">The voice codec is taken from your own Baofeng file, here on your PC. It isn't part of the firmware. (PRN 555 itself needs no codec file: it uses Codec 2.)</span></span></label>
+    <div style="margin:2px 0 6px 26px">
+      <button type="button" id="getStock" class="alt">Get the 01.049 file for me</button>
+      <span class="small" id="stGet"></span>
+      <br><span class="small">That button fetches Baofeng's stock 01.049 file from the community archive (the M7OCM DM-32UV archive on GitHub), not from Meshtura — the voice codec is Baofeng's, so we can't host it here. This page checks the file's fingerprint before using it, and it lands in the picker above just as if you'd picked it yourself. It's for the common radios; if your radio's start-up screen says DM32.NRFB, pick the 01.050 file above instead.</span>
+    </div>
     <label class="choice"><input type="radio" name="what" value="file">
       <span><b>A firmware file</b><br><span class="small">Baofeng's own firmware to go back to stock (for example DM32_NRF_049_20251017.bin), or another WaveX build.</span>
       <br><input type="file" id="file" accept=".bin" style="margin-top:8px"></span></label>
@@ -530,6 +535,34 @@ $("stock").onchange = async () => {
   const r = await carve(new Uint8Array(raw));
   if (r) { codecSlot = r.slot; $("stStock").textContent = "Voice codec found (" + r.name + "): digital voice will work."; $("stStock").style.color = "var(--green)"; }
   else { $("stStock").textContent = "No voice codec WaveX knows in that file. Use Baofeng's own DM-32 firmware file (or the .zip it comes in)."; $("stStock").style.color = "var(--orange)"; }
+};
+
+// ---- "Get the 01.049 file for me": fetch Baofeng's stock file from the community archive (M7OCM/DM-32UV on
+// GitHub — the codec is Baofeng's, so Meshtura doesn't host a copy), check its SHA-256 against the fingerprint
+// published by the dm32-info project, and hand it to the picker above exactly as if it had been picked by hand.
+const STOCK_URL = "https://raw.githubusercontent.com/M7OCM/DM-32UV/DM-32UV-Firmware-(most-common)/DM32.01.01.049.bin";
+const STOCK_SHA256 = "03107b6f600e7fa95105af8324cff349c0f17fe30db249c14d11e79baa8da97a";
+$("getStock").onclick = async () => {
+  const st = $("stGet"), btn = $("getStock");
+  btn.disabled = true; st.style.color = ""; st.textContent = "Fetching the 01.049 file from the community archive…";
+  try {
+    const resp = await fetch(STOCK_URL);
+    if (!resp.ok) throw new Error("the archive answered " + resp.status);
+    const buf = new Uint8Array(await resp.arrayBuffer());
+    if (await sha256(buf) !== STOCK_SHA256) {
+      st.textContent = "The file that came back doesn't match the known 01.049 fingerprint, so it hasn't been used. The picker above still works — pick your Baofeng file there instead.";
+      st.style.color = "var(--orange)"; return;
+    }
+    const dt = new DataTransfer();
+    dt.items.add(new File([buf], "DM32.01.01.049.bin", { type: "application/octet-stream" }));
+    $("stock").files = dt.files;
+    $("stock").dispatchEvent(new Event("change"));
+    st.textContent = "Got it — the 01.049 file checks out and is loaded in the picker above.";
+    st.style.color = "var(--green)";
+  } catch (e) {
+    st.textContent = "Couldn't fetch the file (" + e.message + "). The picker above still works — pick your Baofeng file there instead.";
+    st.style.color = "var(--orange)";
+  } finally { btn.disabled = false; }
 };
 
 // ---- 1.2 (beta): installing without the keys, through the chip's serial boot ROM, as RadioFoundry's installer does.
