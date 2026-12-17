@@ -2,7 +2,7 @@
 <html lang="en-GB"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<meta name="description" content="Baofeng DM-32UV — WaveX and OpenDMR firmware links, plus the Crawley 30-mile repeater files for each.">
+<meta name="description" content="Baofeng DM-32UV — WaveX firmware links, the Crawley 30-mile repeater file, and our own PRN 555 mode.">
 <title>Baofeng DM-32UV — Meshtura Systems</title>
 <style>
 :root{color-scheme:dark;--bg:#12041f;--raise:#251238;--ink:#fff;--soft:#e9def7;--faint:#bda6d9;--line:#4b2a63;--accent:#c77dff;--chip:#2e1a47}
@@ -33,7 +33,7 @@ ol,ul{padding-left:1.3em}
 <p>Everything for the DM-32UV in one place.</p>
 </header>
 
-<p>Pick your firmware — <strong>WaveX</strong> or <strong>OpenDMR</strong> — and take the
+<p>Take the <strong>WaveX</strong> firmware links and the
 <strong>Crawley repeater list (30-mile radius)</strong> made for it. The flashing and
 programming happen in the tools themselves; this page just keeps everything together
 so there is no hunting through email and folders.</p>
@@ -77,45 +77,6 @@ DVSPh slot 1 TG235 / slot 2 TG801. The other DMR channels have no talk group set
 calls TG9 (its own default) until the right one is known. <strong>Your callsign and DMR ID are
 not in the file</strong> — set your own DMR ID in the CPS; DMR will not transmit properly without it.</div>
 
-<h2>OpenDMR</h2>
-<p>From-scratch open firmware with its own built-in voice codecs — no codec file to fetch.
-The first install runs from a computer with a small Python tool; after that, channels are
-edited in its browser CPS. Version 0.12.8, one package for every DM-32 / DM-32UV.</p>
-<p>
-<a class="btn" href="https://drive.google.com/file/d/1Q8d22Is-DDu7pf0HSwi1LObs2ljY7kxR/view">Download OpenDMR 0.12.8 (Google Drive)</a>
-</p>
-
-<h3>Installing OpenDMR, in short</h3>
-<ol>
-<li>Unzip <span class="mono">OpenDMR-0.12.8.zip</span>. Everything happens inside the
-<span class="mono">OpenDMR-0.12.8</span> folder. The file you flash is <span class="mono">opendmr.bin</span> —
-not <span class="mono">opendmr_BFUV32.bin</span>.</li>
-<li>Install Python 3 from python.org — <strong>tick “Add python.exe to PATH”</strong> — then in
-PowerShell run: <span class="mono">py -m pip install pyserial pillow</span></li>
-<li>The backup of this radio is already done — keep that backup folder safe; it holds the
-radio's own factory calibration.</li>
-<li>Find the cable's COM port in Device Manager → Ports (COM &amp; LPT). Below, COM6 is an
-example — use your number. Push the plug fully into the radio; the socket is tight.</li>
-<li>Radio <strong>off</strong>, cable in. In PowerShell inside the folder run:<br>
-<span class="mono">py -u tools\backup\dm32_dump.py COM6 program opendmr.bin --write --start 0xC000</span><br>
-Then <strong>switch the radio on within 30 seconds, pressing no keys</strong>. Wait for it to finish,
-then switch the radio off.</li>
-<li>First switch-on: set <strong>your DMR ID</strong> — hold the menu key → Options → General
-options → User DMR ID.</li>
-<li>Channels: open <span class="mono">opendmr-cps.html</span> from the folder in Chrome or Edge,
-radio on, cable in, Connect → Read radio → edit → Write radio.</li>
-</ol>
-
-<h3>Repeaters for OpenDMR</h3>
-<div class="panel">
-<p><strong>Verified repeater list</strong> — <span class="mono">opendmr-channels-crawley-30mi.csv</span> (5 KB)<br>
-The same 42 repeaters as the WaveX file — analogue FM and DMR with colour codes, nearest
-first — as a plain list to build the OpenDMR codeplug from in the OpenDMR CPS (or the
-OpenGD77 CPS, radio type DM32/UV008). Talk groups are shown for GB7EG only, the only
-repeater whose are published; nothing else was guessed.</p>
-<p><a class="btn" href="opendmr-channels-crawley-30mi.csv" download>Download the OpenDMR repeater list</a></p>
-</div>
-
 <h2 class="prn">PRN 555</h2>
 <p>PRN 555 is our own digital mode, written here at Meshtura Systems for the DM-32UV
 on top of our own build of the WaveX firmware. It uses the free Codec 2 voice coder,
@@ -132,7 +93,8 @@ is built for them and nowhere else. It only talks to other radios running PRN 55
 (<strong>PTT + SK1 held while turning on</strong>, until the green light), pick the plain
 <strong>01.049</strong> stock file when it asks — that codec is for the radio's other digital
 modes; PRN 555 itself needs none — and flash. The version on the radio reads
-<strong>1.6-prn1</strong>. Baofeng stock firmware can always go back on the same way.
+<strong>1.6-prn1</strong>. This build also unlocks dPMR transmit, as it sits on our
+dPMR build. Baofeng stock firmware can always go back on the same way.
 Your PRN ID and scramble key are set on the radio under Contacts.</p>
 <p class="small">Built and bench-proven here; an on-air test against a second PRN 555 radio
 is still to come. PRN 555 is built on the WaveX firmware (GPL-3.0), and the PRN 555
