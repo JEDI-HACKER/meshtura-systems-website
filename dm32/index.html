@@ -48,14 +48,15 @@ flashed and programmed entirely from your browser, no software to install.</p>
 
 <h3>Repeaters for WaveX</h3>
 <div class="panel">
-<p><strong>CPS project file</strong> — <span class="mono">wavex-cps-crawley-30mi.json</span> (495 KB)<br>
-1,223 channels in 25 zones: <strong>Crawley Analog</strong> (21 FM) and
+<p><strong>CPS project file</strong> — <span class="mono">wavex-cps-crawley-30mi.json</span> (496 KB)<br>
+1,226 channels in 25 zones: <strong>Crawley Analog</strong> (21 FM) and
 <strong>Crawley Digital</strong> (59 — DMR plus every other digital mode the local boxes run),
 then the whole UK split into England, Scotland, Wales and N Ireland zones,
 <strong>Free Band PMR</strong> (PMR446 analogue and digital), <strong>Free Band LPD</strong>
 (LPD433), and <strong>PMR 555</strong> — 145.555, 446.555 and 443.555, each in FM and
 every digital mode, and <strong>PRN 555</strong> — the ten UK business channels in our own
-PRN mode (bottom of this page). Squelch stored 2 and full power are set on every channel in the file.</p>
+PRN mode (bottom of this page) — plus <strong>PRN 2</strong>, the open version
+of PRN, on the three 555 frequencies. Squelch stored 2 and full power are set on every channel in the file.</p>
 <p><a class="btn" href="wavex-cps-crawley-30mi.json" download>Download the WaveX repeater file</a></p>
 <p class="small">Loading it, in short:</p>
 <ol>
@@ -86,6 +87,10 @@ messages and GPS position in the same signal.</p>
 Business Radio (Simple UK) licence frequencies on VHF and UHF, including the three
 449 MHz channels. Scrambling is only lawful on those business channels, and PRN 555
 is built for them and nowhere else. It only talks to other radios running PRN 555.</p>
+<p><strong>PRN 2</strong> is the open companion mode in the same build: the same Codec 2
+voice with no scrambling, so it can be used on any channel — the amateur bands
+included, where scrambling is not allowed. PRN 2 and PRN 555 cannot hear each
+other; pick the one that fits the channel.</p>
 <p>
 <a class="btn" href="wavex-dm32-1.6-prn1-installer.html">Open the PRN 555 installer</a>
 </p>
@@ -93,13 +98,14 @@ is built for them and nowhere else. It only talks to other radios running PRN 55
 (<strong>PTT + SK1 held while turning on</strong>, until the green light), pick the plain
 <strong>01.049</strong> stock file when it asks — that codec is for the radio's other digital
 modes; PRN 555 itself needs none — and flash. The version on the radio reads
-<strong>1.6-prn3</strong>. The PRN555 logo is on the boot screen now. This build also unlocks dPMR transmit, as it sits on our
-dPMR build. It also adds a PRN theme for the radio: Settings › Display & sound ›
-Theme › PRN turns the menus combat red — the text itself is white now, so it reads clearly. New in this build: three more games (Breakout, Driver and Minesweeper — seven in all), and a Repeater app that records an FM over, up to 15 seconds, and plays it back once it ends. Baofeng stock firmware can always go back on the same way.
+<strong>1.6-prn4</strong>. The boot screen is the PRN555 logo full-screen now, flickering in with the beat. This build also unlocks dPMR transmit, as it sits on our
+dPMR build — and dPMR transmit now works right across the radio's whole range,
+VHF and UHF. It also adds a PRN theme for the radio: Settings › Display & sound ›
+Theme › PRN turns the menus combat red — the text itself is white now, so it reads clearly. New in this build: PRN 2 (above) and thirteen more games — a platformer, Invaders, Asteroids, Crosser, Pong, 2048, Simon, Lander, Hangman, Memory Match, Blackjack, Slots and Reaction; twenty games in all, in a scrolling menu. The Repeater app is still there, recording an FM over, up to 15 seconds, and playing it back once it ends. Baofeng stock firmware can always go back on the same way.
 After the flash, the same installer page can also write the full channel set for you — that is
 its Stage 2 step, done with the radio switched on and Cable set to PC link.
 Your PRN ID and scramble key are set on the radio under Contacts.</p>
-<p class="small">Built and bench-proven here; an on-air test against a second PRN 555 radio
+<p class="small">Built and bench-proven here; an on-air test against a second PRN 555 or PRN 2 radio
 is still to come. PRN 555 is built on the WaveX firmware (GPL-3.0), and the PRN 555
 changes are published under GPL-3.0 too — email
 <a href="mailto:meshturasystems@gmail.com">meshturasystems@gmail.com</a> for the source.</p>
