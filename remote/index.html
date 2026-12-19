@@ -1,0 +1,895 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="description" content="Meshtura Remote — the web client for your Meshtura Remote home node.">
+<title>Meshtura Remote — Meshtura Systems</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48' fill='none' stroke='%236ec878' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='22' cy='11' r='5.5'/%3E%3Cpath d='M22 16.5 V30'/%3E%3Cpath d='M22 30 L15 44 M22 30 L29 44'/%3E%3Cpath d='M22 19 L14 26'/%3E%3Cpath d='M22 19 L30 19 L29 10'/%3E%3Crect x='27' y='4.5' width='5.5' height='10' rx='1.2'/%3E%3Cpath d='M29.5 4.5 V1'/%3E%3Cpath d='M36 4 q3.2 3.2 0 7 M38.8 1.8 q5.4 5.7 0 12.4'/%3E%3C/svg%3E">
+<style>
+  :root{
+    color-scheme:dark;
+    --bg:#000000;
+    --raise:#1d241e;
+    --raise2:#26292f;
+    --ink:#ffffff;
+    --soft:#d8dade;
+    --faint:#9ba1a8;
+    --line:#3a3e45;
+    --accent:#6ec878;
+    --accent-ink:#0d1a0f;
+    --warn:#ffd21a;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;background:var(--bg);color:var(--ink);
+    font-family:system-ui,-apple-system,"Segoe UI",sans-serif;
+    font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased;
+    min-height:100vh;
+  }
+  .wrap{max-width:1080px;margin:0 auto;padding:0 16px}
+
+  /* ---------- cover / gate ---------- */
+  #gate{min-height:100vh;display:flex;align-items:center;justify-content:center;position:relative}
+  .stickman-cover{display:block}
+  #kb{position:absolute;left:8px;bottom:8px;width:8px;height:8px;opacity:.01;border:0;padding:0}
+
+  /* ---------- app (only after the unlock) ---------- */
+  #app{display:none;padding:22px 0 48px}
+  header.app-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap}
+  .brand{color:var(--accent);font-weight:800;letter-spacing:.14em;font-size:.78rem;text-transform:uppercase}
+  h1{font-size:1.6rem;margin:.15em 0 .1em;line-height:1.15}
+  .sub{color:var(--soft);margin:0;max-width:640px}
+  .btn{
+    display:inline-block;background:var(--accent);color:var(--accent-ink);border:0;border-radius:10px;
+    padding:10px 16px;font-size:15px;font-weight:700;cursor:pointer;text-decoration:none;
+    font-family:inherit;min-height:2.75rem;
+  }
+  .btn.ghost{background:transparent;border:1px solid var(--line);color:var(--ink)}
+  .btn.small{min-height:2.2rem;padding:6px 12px;font-size:14px}
+  .btn[disabled]{opacity:.5;cursor:wait}
+  .panel{background:var(--raise);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:14px 0}
+  .note{border-left:4px solid var(--warn);background:var(--raise);padding:10px 14px;margin:14px 0;border-radius:0 10px 10px 0}
+  .note p{margin:0;color:var(--soft);font-size:.94rem}
+  .statusbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .dot{width:11px;height:11px;border-radius:50%;background:#777;flex:none}
+  .dot.on{background:var(--accent)}
+  .dot.wait{background:var(--warn)}
+  #status-text{font-weight:600}
+  #node-info{color:var(--faint);font-size:.88rem;width:100%}
+
+  .layout{display:grid;grid-template-columns:300px 1fr;gap:16px;margin-top:6px}
+  @media (max-width:760px){
+    .layout{grid-template-columns:1fr}
+    body.in-chat .listpane{display:none}
+    body:not(.in-chat) .chatpane{display:none}
+  }
+  .listpane h2,.chatpane h2{font-size:.82rem;text-transform:uppercase;letter-spacing:.08em;color:var(--faint);margin:14px 0 6px}
+  .conv{
+    display:flex;align-items:center;gap:10px;width:100%;text-align:left;
+    background:var(--raise);border:1px solid var(--line);border-radius:12px;
+    padding:11px 13px;margin:0 0 8px;color:var(--ink);cursor:pointer;font-family:inherit;font-size:15px;
+  }
+  .conv.sel{border-color:var(--accent)}
+  .conv .nm{font-weight:700;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .conv .meta{color:var(--faint);font-size:.78rem;display:block;font-weight:400}
+  .badge{background:var(--accent);color:var(--accent-ink);border-radius:12px;font-size:.75rem;font-weight:800;padding:1px 8px;flex:none}
+  .empty{color:var(--faint);font-size:.92rem;padding:6px 2px}
+  .chatpane{display:flex;flex-direction:column;min-height:0}
+  .chat-head{display:flex;align-items:center;gap:10px}
+  .chat-head .nm{font-weight:800;font-size:1.1rem;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  #back-btn{display:none}
+  @media (max-width:760px){#back-btn{display:inline-block}}
+  #messages{
+    background:var(--raise);border:1px solid var(--line);border-radius:14px;
+    padding:12px;overflow-y:auto;height:46vh;min-height:220px;display:flex;flex-direction:column;gap:8px;
+  }
+  .msg{max-width:86%;padding:8px 12px;border-radius:14px;background:var(--raise2);align-self:flex-start;word-wrap:break-word;overflow-wrap:anywhere}
+  .msg.mine{background:#2c4a30;align-self:flex-end}
+  .msg .who{font-size:.76rem;color:var(--accent);font-weight:700}
+  .msg.mine .who{color:#bfe6c4}
+  .msg .when{font-size:.72rem;color:var(--faint);margin-left:8px}
+  .msg .txt{white-space:pre-wrap}
+  .composer{display:flex;gap:8px;margin-top:10px}
+  .composer input{
+    flex:1;background:var(--raise);border:1px solid var(--line);border-radius:10px;color:var(--ink);
+    padding:11px 12px;font-size:16px;font-family:inherit;min-width:0;
+  }
+  .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+  footer{margin-top:30px;color:var(--faint);font-size:.85rem;text-align:center}
+  footer a{color:var(--accent)}
+</style>
+</head>
+<body>
+
+<!-- ================= COVER =================
+     Same gate as the site's other secret pages: the cover
+     shows one thing only, the little stick man. No text, no
+     branding. Typing the secret word opens the page. -->
+<section id="gate">
+  <svg class="stickman-cover" width="132" height="132" viewBox="0 0 48 48" fill="none" stroke="#6ec878" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <circle cx="22" cy="11" r="5.5"/>
+    <path d="M22 16.5 V30"/>
+    <path d="M22 30 L15 44 M22 30 L29 44"/>
+    <path d="M22 19 L14 26"/>
+    <path d="M22 19 L30 19 L29 10"/>
+    <rect x="27" y="4.5" width="5.5" height="10" rx="1.2"/>
+    <path d="M29.5 4.5 V1"/>
+    <path d="M36 4 q3.2 3.2 0 7 M38.8 1.8 q5.4 5.7 0 12.4"/>
+  </svg>
+
+  <!-- near-invisible field so a tap on the cover can raise a phone keyboard -->
+  <input id="kb" type="text" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" aria-hidden="true" tabindex="-1">
+</section>
+
+<!-- ================= THE WEB CLIENT ================= -->
+<div id="app" class="wrap">
+  <header class="app-head">
+    <div>
+      <div class="brand">Meshtura Systems</div>
+      <h1>Meshtura Remote</h1>
+      <p class="sub">Your home node, in the browser — the same node and the same
+      gateway as the Meshtura Remote phone app, nothing new to set up on the node.</p>
+    </div>
+    <button id="lock-btn" class="btn ghost" type="button">Lock</button>
+  </header>
+
+  <div class="note">
+    <p><strong>One client at a time.</strong> Using this page takes over the
+    connection from the phone app, and opening the phone app takes it back.
+    Use one or the other, not both at once.</p>
+  </div>
+
+  <div class="panel statusbar">
+    <span id="status-dot" class="dot"></span>
+    <span id="status-text">Not connected</span>
+    <button id="connect-btn" class="btn small" type="button">Connect</button>
+    <span id="node-info"></span>
+  </div>
+
+  <div class="layout">
+    <div class="listpane">
+      <h2>Channels</h2>
+      <div id="channel-list"><p class="empty">Connect to see the node's channels.</p></div>
+      <h2>Contacts</h2>
+      <div id="contact-list"><p class="empty">Connect to see who the node has heard.</p></div>
+      <div class="row">
+        <button id="refresh-btn" class="btn ghost small" type="button">Refresh lists</button>
+        <button id="advert-btn" class="btn ghost small" type="button">Send advert</button>
+      </div>
+    </div>
+
+    <div class="chatpane">
+      <div class="chat-head">
+        <button id="back-btn" class="btn ghost small" type="button">&larr; Back</button>
+        <span class="nm" id="chat-title">Pick a channel or a contact</span>
+      </div>
+      <div id="messages"><p class="empty">Messages appear here. This page keeps them
+      only while it is open — close the page and they are gone.</p></div>
+      <form class="composer" id="composer">
+        <input id="compose-text" type="text" placeholder="Type a message…" autocomplete="off" maxlength="180" disabled>
+        <button id="send-btn" class="btn" type="submit" disabled>Send</button>
+      </form>
+    </div>
+  </div>
+
+  <footer>Meshtura Systems · Questions — <a href="mailto:meshturasystems@gmail.com">meshturasystems@gmail.com</a></footer>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ================= The gate =================
+     Same pattern as the site's other secret pages: type the
+     secret word anywhere on the cover screen and the page
+     opens. There is no password form — the word itself is
+     the key. Once opened, the page remembers it for this
+     browser session (sessionStorage). */
+  var SECRET_WORD = "REMOTE";
+  var SESSION_KEY = "meshturaRemoteUnlocked";
+  var typed = "";
+
+  var gateEl = document.getElementById('gate');
+  var kb     = document.getElementById('kb');
+  var appEl  = document.getElementById('app');
+  var unlocking = false;
+
+  function openApp(){
+    if (unlocking) return;
+    unlocking = true;
+    try{ sessionStorage.setItem(SESSION_KEY, "yes"); }catch(_){}
+    gateEl.style.display = 'none';
+    appEl.style.display = 'block';
+  }
+
+  document.addEventListener('keydown', function(e){
+    if (appEl.style.display === 'block') return;      // app open: stop listening
+    if (e.target === kb) return;
+    if (e.key && e.key.length === 1 && /[a-zA-Z]/.test(e.key)){
+      typed = (typed + e.key.toUpperCase()).slice(-SECRET_WORD.length);
+      if (typed === SECRET_WORD) openApp();
+    }
+  });
+
+  // Phone keyboards (Android especially) often report no real letter
+  // through keydown, so read the field's value directly as it changes.
+  kb.addEventListener('input', function(){
+    var letters = (kb.value || '').toUpperCase().replace(/[^A-Z]/g, '');
+    kb.value = '';
+    if (!letters) return;
+    typed = (typed + letters).slice(-SECRET_WORD.length);
+    if (typed === SECRET_WORD) openApp();
+  });
+
+  // Tap/click on the cover raises a phone keyboard so the word can be typed there too.
+  gateEl.addEventListener('click', function(){
+    if (appEl.style.display !== 'block') { try{ kb.focus({preventScroll:true}); }catch(_){ kb.focus(); } }
+  });
+
+  document.getElementById('lock-btn').addEventListener('click', function(){
+    try{ sessionStorage.removeItem(SESSION_KEY); }catch(_){}
+    location.reload();
+  });
+
+  // Already unlocked earlier in this browser session? Skip the cover.
+  var already = false;
+  try{ already = sessionStorage.getItem(SESSION_KEY) === "yes"; }catch(_){}
+  if (already){ openApp(); }
+})();
+</script>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ================= Meshtura Remote — web client =================
+     A port of the Android app's MeshClient (MeshCore companion
+     protocol), speaking to Jay's own gateway instead of a local
+     socket. On this route one WebSocket binary message is exactly
+     one framed companion buffer: '<' + len16 LE + payload going
+     out, '>' + len16 LE + payload coming back — the gateway
+     forwards messages byte-for-byte and parses nothing.
+     Payload byte 0 is the command / response code.
+     Like the app, the protocol runs strictly one request at a
+     time: every command runs inside the task queue below. */
+
+  var GW_URL = "wss://relay.meshtura.com/app/meshtura42";
+
+  var te = new TextEncoder();
+  var td = new TextDecoder("utf-8");
+
+  function hexOf(bytes){
+    var s = "";
+    for (var i = 0; i < bytes.length; i++) s += ("0" + bytes[i].toString(16)).slice(-2);
+    return s;
+  }
+  function u32le(f, o){
+    if (o + 4 > f.length) return 0;
+    return (f[o] | (f[o+1] << 8) | (f[o+2] << 16) | (f[o+3] << 24)) >>> 0;
+  }
+  function i32le(f, o){
+    if (o + 4 > f.length) return 0;
+    return f[o] | (f[o+1] << 8) | (f[o+2] << 16) | (f[o+3] << 24);
+  }
+  function putU32(arr, v){
+    arr.push(v & 255, (v >>> 8) & 255, (v >>> 16) & 255, (v >>> 24) & 255);
+  }
+  function readName(f, off, len){
+    var end = off;
+    while (end < off + len && end < f.length && f[end] !== 0) end++;
+    return td.decode(f.subarray(off, end));
+  }
+  function esc(s){
+    return String(s).replace(/[&<>"']/g, function(c){
+      return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
+    });
+  }
+
+  // ---------- session state ----------
+  var ws = null;
+  var wantConnected = false;
+  var connected = false;
+  var rxQueue = [];
+  var rxWaiter = null;
+  var taskChain = Promise.resolve();
+  var backoff = 5000;
+  var reconnectTimer = null;
+  var syncTimer = null;
+  var lastSyncAt = 0;
+  var silentSyncs = 0;
+  var msgsWaiting = false;
+  var contactsWanted = false;
+  var syncQueued = false;
+  var contactsQueued = false;
+
+  var selfInfo = { name:"", pubKeyHex:"", freqKhz:0, bwHz:0, sf:0, cr:0, tx:0, maxTx:0 };
+  var maxChannels = 8;
+  var contacts = [];        // {pubKey, pubKeyHex, prefixHex, type, name, lastAdvert}
+  var channels = [];        // display list: {idx, name, secretHex}
+  var slotsMirror = [];     // per node slot: {name, secret} or null
+  var slotsEmpty = [];
+
+  // ---------- UI state ----------
+  var conversations = {};   // convKey -> [{sender, text, ts, mine}]
+  var unread = {};          // convKey -> count
+  var currentConv = null;
+  var currentTitle = "";
+
+  var statusDot = document.getElementById('status-dot');
+  var statusText = document.getElementById('status-text');
+  var nodeInfo = document.getElementById('node-info');
+  var connectBtn = document.getElementById('connect-btn');
+  var channelListEl = document.getElementById('channel-list');
+  var contactListEl = document.getElementById('contact-list');
+  var messagesEl = document.getElementById('messages');
+  var chatTitleEl = document.getElementById('chat-title');
+  var composeText = document.getElementById('compose-text');
+  var sendBtn = document.getElementById('send-btn');
+
+  function setStatus(kind, text){
+    statusDot.className = "dot" + (kind ? " " + kind : "");
+    statusText.textContent = text;
+    connectBtn.textContent = wantConnected ? "Disconnect" : "Connect";
+  }
+  function actionNote(text){
+    var el = document.getElementById('action-note');
+    if (!el){
+      el = document.createElement('p');
+      el.id = 'action-note';
+      el.className = 'empty';
+      document.querySelector('.statusbar').after(el);
+    }
+    el.textContent = text;
+  }
+  function renderNodeInfo(){
+    if (!selfInfo.name){ nodeInfo.textContent = ""; return; }
+    var bits = [selfInfo.name];
+    if (selfInfo.freqKhz) bits.push((selfInfo.freqKhz / 1000).toFixed(3) + " MHz");
+    if (selfInfo.sf) bits.push("SF" + selfInfo.sf);
+    if (selfInfo.tx || selfInfo.maxTx) bits.push("TX " + selfInfo.tx + " dBm");
+    nodeInfo.textContent = bits.join(" · ");
+  }
+
+  // ---------- task queue (the app's one session thread) ----------
+  function enqueue(fn){
+    taskChain = taskChain.then(fn).catch(function(e){
+      if (window.console) console.warn("remote task failed", e);
+    });
+  }
+
+  // ---------- frame plumbing ----------
+  function sendFrame(payload){
+    if (!ws || ws.readyState !== 1) throw new Error("not connected");
+    var buf = new Uint8Array(3 + payload.length);
+    buf[0] = 0x3C; // '<'
+    buf[1] = payload.length & 255;
+    buf[2] = (payload.length >> 8) & 255;
+    buf.set(payload, 3);
+    ws.send(buf.buffer);
+  }
+  function onWsMessage(data){
+    var u8 = new Uint8Array(data);
+    var payload;
+    if (u8.length >= 3 && (u8[0] === 0x3E || u8[0] === 0x3C)){ // '>' (or '<')
+      var len = u8[1] | (u8[2] << 8);
+      payload = u8.slice(3, 3 + len);
+    } else {
+      payload = u8;
+    }
+    if (rxWaiter){
+      var w = rxWaiter; rxWaiter = null; w(payload);
+    } else {
+      rxQueue.push(payload);
+    }
+  }
+  function nextFrame(timeoutMs){
+    if (rxQueue.length) return Promise.resolve(rxQueue.shift());
+    return new Promise(function(resolve){
+      var t = setTimeout(function(){ rxWaiter = null; resolve(null); }, timeoutMs);
+      rxWaiter = function(f){ clearTimeout(t); resolve(f); };
+    });
+  }
+  // Send one command and wait for a reply whose code is in `expect`.
+  // Pushes (>= 0x80) met on the way are handled; other direct replies
+  // are stale answers to earlier commands and are discarded — both
+  // exactly as the Android app does.
+  async function transact(cmd, expect, timeoutMs){
+    sendFrame(cmd);
+    var deadline = Date.now() + timeoutMs;
+    while (Date.now() < deadline){
+      if (!ws || ws.readyState !== 1) return null;
+      var f = await nextFrame(Math.max(1, Math.min(2000, deadline - Date.now())));
+      if (!f) continue;
+      var code = f[0];
+      if (expect.indexOf(code) >= 0) return f;
+      if (code >= 0x80) handlePush(f);
+    }
+    return null;
+  }
+
+  function handlePush(f){
+    var code = f[0];
+    if (code === 0x83){ msgsWaiting = true; kickSync(); }        // messages waiting
+    else if (code === 0x80 || code === 0x8A){ contactsWanted = true; kickContacts(); } // advert heard
+  }
+  function kickSync(){
+    if (!connected || syncQueued) return;
+    syncQueued = true;
+    enqueue(async function(){
+      syncQueued = false;
+      if (connected) await doSync();
+    });
+  }
+  function kickContacts(){
+    if (!connected || contactsQueued) return;
+    contactsQueued = true;
+    enqueue(async function(){
+      contactsQueued = false;
+      if (connected && contactsWanted){
+        contactsWanted = false;
+        await fetchContacts();
+      }
+    });
+  }
+
+  // ---------- handshake ----------
+  async function handshake(){
+    var info = await transact([22, 3], [13], 15000);       // CMD_DEVICE_QUERY, protocol v3
+    if (!info) throw new Error("no reply to device query");
+    if (info.length > 3) maxChannels = info[3];
+    var start = [1, 1, 0, 0, 0, 0, 0, 0];                  // CMD_APP_START
+    var nb = te.encode("Meshtura Remote");
+    for (var i = 0; i < nb.length; i++) start.push(nb[i]);
+    var self = await transact(start, [5], 15000);          // RESP_CODE_SELF_INFO
+    if (!self) throw new Error("no reply to app start");
+    parseSelfInfo(self);
+    var ts = Math.floor(Date.now() / 1000);                // CMD_SET_DEVICE_TIME
+    var tc = [6]; putU32(tc, ts);
+    await transact(tc, [0, 1], 4000);
+    var gotC = await fetchContacts();
+    var gotCh = await fetchChannels();
+    if (!gotC && !gotCh) throw new Error("node stopped answering during handshake");
+  }
+  function parseSelfInfo(f){
+    // [0]=5, [1]=adv type, [2]=tx dBm, [3]=max tx, [4..35]=pubkey,
+    // [36..43]=lat/lon, [44..47]=flags, [48..51]=freq kHz,
+    // [52..55]=bw Hz, [56]=sf, [57]=cr, [58..]=name
+    if (f.length > 36) selfInfo.pubKeyHex = hexOf(f.subarray(4, 36));
+    if (f.length > 3){ selfInfo.tx = f[2]; selfInfo.maxTx = f[3]; }
+    if (f.length >= 58){
+      selfInfo.freqKhz = u32le(f, 48);
+      selfInfo.bwHz = u32le(f, 52);
+      selfInfo.sf = f[56];
+      selfInfo.cr = f[57];
+    }
+    selfInfo.name = f.length > 58 ? td.decode(f.subarray(58)).replace(/[\u0000\s]+$/g, "") : "";
+    renderNodeInfo();
+  }
+
+  // ---------- contacts ----------
+  async function fetchContacts(){
+    sendFrame([4]);                                       // CMD_GET_CONTACTS
+    var deadline = Date.now() + 10000;
+    var list = [];
+    var started = false;
+    while (Date.now() < deadline){
+      if (!ws || ws.readyState !== 1) return false;
+      var f = await nextFrame(2000);
+      if (!f) continue;
+      var code = f[0];
+      if (code === 2){ started = true; }                   // CONTACTS_START
+      else if (code === 3){                                // CONTACT
+        var c = parseContact(f);
+        if (c) list.push(c);
+      }
+      else if (code === 4){                                // END_OF_CONTACTS
+        if (started){ contacts = list; renderContacts(); }
+        return true;
+      }
+      else if (code >= 0x80) handlePush(f);
+    }
+    return false;
+  }
+  function parseContact(f){
+    // [0]=3, [1..32]=pubkey, [33]=type, [34]=flags, [35]=out path len,
+    // [36..99]=out path, [100..131]=name, [132..135]=last advert,
+    // [136..143]=lat/lon, [144..147]=last mod
+    if (f.length < 132) return null;
+    var name = readName(f, 100, 32);
+    if (!name) return null;
+    var key = f.slice(1, 33);
+    return {
+      pubKey: key,
+      pubKeyHex: hexOf(key),
+      prefixHex: hexOf(key.subarray(0, 6)),
+      type: f[33],
+      name: name,
+      lastAdvert: u32le(f, 132)
+    };
+  }
+
+  // ---------- channels ----------
+  async function getChannelFrame(idx, timeoutMs){
+    sendFrame([31, idx]);                                  // CMD_GET_CHANNEL
+    var deadline = Date.now() + timeoutMs;
+    while (Date.now() < deadline){
+      if (!ws || ws.readyState !== 1) return null;
+      var f = await nextFrame(Math.max(1, Math.min(2000, deadline - Date.now())));
+      if (!f) continue;
+      var code = f[0];
+      if (code === 18 && f.length > 34 && f[1] === idx) return f;  // CHANNEL_INFO, index-verified
+      if (code === 1) return null;                          // ERR
+      if (code >= 0x80) handlePush(f);
+    }
+    return null;
+  }
+  async function fetchChannels(){
+    var mirror = [];
+    var empty = [];
+    for (var i = 0; i < maxChannels; i++){
+      mirror.push(slotsMirror[i] || null);
+      empty.push(!!slotsEmpty[i]);
+    }
+    var anyVerified = false;
+    for (var idx = 0; idx < maxChannels; idx++){
+      var f = await getChannelFrame(idx, 3000);
+      if (!f) continue;
+      anyVerified = true;
+      var name = readName(f, 2, 32);
+      if (!name){
+        mirror[idx] = null;
+        empty[idx] = true;
+      } else {
+        mirror[idx] = { name: name, secret: f.slice(34, 50) };
+        empty[idx] = false;
+      }
+    }
+    slotsMirror = mirror;
+    slotsEmpty = empty;
+    if (anyVerified){
+      // The list shown: occupied slots, one entry per channel secret.
+      var seen = {};
+      channels = [];
+      mirror.forEach(function(ch, i){
+        if (!ch) return;
+        var key = ch.secret ? hexOf(ch.secret) : "name:" + ch.name;
+        if (seen[key]) return;
+        seen[key] = true;
+        channels.push({ idx: i, name: ch.name, secretHex: key });
+      });
+      renderChannels();
+    }
+    return anyVerified;
+  }
+
+  // ---------- message sync ----------
+  async function syncMessages(){
+    var answered = false;
+    for (var guard = 0; guard < 60; guard++){
+      var f = await transact([10], [7, 8, 10, 16, 17, 27, 1], 6000);  // CMD_SYNC_NEXT_MESSAGE
+      if (!f) return answered;
+      answered = true;
+      var code = f[0];
+      if (code === 10) return true;                        // NO_MORE_MESSAGES
+      if (code === 16){ var m1 = parseContactMsg(f, true); if (m1) addMessage(m1); }
+      else if (code === 7){ var m2 = parseContactMsg(f, false); if (m2) addMessage(m2); }
+      else if (code === 17){ var m3 = parseChannelMsg(f, true); if (m3) addMessage(m3); }
+      else if (code === 8){ var m4 = parseChannelMsg(f, false); if (m4) addMessage(m4); }
+      else if (code === 1) return answered;                // ERR: stop this sync round
+      // 27 = channel data datagram: not shown in this version (same as the app)
+    }
+    return answered;
+  }
+  function parseContactMsg(f, v3){
+    var off = 1;
+    if (v3) off += 3;                                      // SNR + reserved
+    if (f.length < off + 12) return null;
+    var prefix = hexOf(f.subarray(off, off + 6)); off += 6;
+    off += 1;                                              // path len
+    var txtType = f[off]; off += 1;
+    var ts = u32le(f, off); off += 4;
+    if (txtType === 2) off += 4;                           // signature
+    if (off > f.length) return null;
+    var text = td.decode(f.subarray(off));
+    var contact = null;
+    for (var i = 0; i < contacts.length; i++){
+      if (contacts[i].prefixHex === prefix){ contact = contacts[i]; break; }
+    }
+    return {
+      convKey: contact ? "dm:" + contact.pubKeyHex : "dm:" + prefix,
+      sender: contact ? contact.name : "Node " + prefix,
+      text: text, ts: ts, mine: false
+    };
+  }
+  function parseChannelMsg(f, v3){
+    var off = 1;
+    if (v3) off += 3;                                      // SNR + reserved
+    if (f.length < off + 7) return null;
+    var chanIdx = f[off]; off += 1;
+    off += 1;                                              // path len
+    off += 1;                                              // text type
+    var ts = u32le(f, off); off += 4;
+    if (off > f.length) return null;
+    var raw = td.decode(f.subarray(off));
+    var sender = "Channel " + (chanIdx + 1);
+    var text = raw;
+    var colon = raw.indexOf(": ");
+    if (colon >= 1 && colon <= 32){
+      sender = raw.substring(0, colon);
+      text = raw.substring(colon + 2);
+    }
+    return { convKey: "chan:" + chanIdx, sender: sender, text: text, ts: ts, mine: false };
+  }
+  async function doSync(){
+    msgsWaiting = false;
+    lastSyncAt = Date.now();
+    var ok = await syncMessages();
+    if (ok){ silentSyncs = 0; }
+    else if (++silentSyncs >= 3){
+      // Three unanswered syncs in a row: the session is dead even if
+      // the socket looks open (the app's reconnect fix). Drop it and
+      // let the reconnect cycle re-handshake from scratch.
+      silentSyncs = 0;
+      if (ws){ try{ ws.close(); }catch(_){ } }
+    }
+  }
+
+  // ---------- sending ----------
+  function doSendChannel(idx, text){
+    enqueue(async function(){
+      var ts = Math.floor(Date.now() / 1000);
+      var cmd = [3, 0, idx]; putU32(cmd, ts);              // CMD_SEND_CHANNEL_MSG
+      var tb = te.encode(text);
+      for (var i = 0; i < tb.length; i++) cmd.push(tb[i]);
+      var resp = await transact(cmd, [0, 6, 1], 10000);
+      if (resp && (resp[0] === 0 || resp[0] === 6)){
+        addMessage({ convKey: "chan:" + idx, sender: "You", text: text, ts: ts, mine: true });
+      } else if (!resp){
+        actionNote("The node didn't answer — that message wasn't confirmed sent");
+      } else {
+        actionNote("The node refused that message");
+      }
+    });
+  }
+  function doSendDirect(contact, text){
+    enqueue(async function(){
+      var ts = Math.floor(Date.now() / 1000);
+      var cmd = [2, 0, 0]; putU32(cmd, ts);                // CMD_SEND_TXT_MSG
+      var i;
+      for (i = 0; i < 6; i++) cmd.push(contact.pubKey[i]);
+      var tb = te.encode(text);
+      for (i = 0; i < tb.length; i++) cmd.push(tb[i]);
+      var resp = await transact(cmd, [6, 1], 30000);
+      if (resp && resp[0] === 6){
+        addMessage({ convKey: "dm:" + contact.pubKeyHex, sender: "You", text: text, ts: ts, mine: true });
+      } else if (!resp){
+        actionNote("The node didn't answer — that message wasn't confirmed sent");
+      } else {
+        actionNote("The node refused that message");
+      }
+    });
+  }
+  function doAdvert(){
+    enqueue(async function(){
+      var resp = await transact([7, 1], [0, 1], 6000);     // CMD_SEND_SELF_ADVERT, flood
+      if (resp && resp[0] === 0) actionNote("Advert sent (flood)");
+      else if (!resp) actionNote("The node didn't answer — the advert wasn't confirmed sent");
+      else actionNote("The node couldn't send that advert");
+    });
+  }
+  function doRefresh(){
+    enqueue(async function(){
+      await fetchContacts();
+      await fetchChannels();
+      actionNote("Lists refreshed");
+    });
+  }
+  // ---------- connection / reconnect ----------
+  function startSyncLoop(){
+    stopSyncLoop();
+    syncTimer = setInterval(function(){
+      if (!connected) return;
+      if (msgsWaiting || Date.now() - lastSyncAt > 15000) kickSync();
+      if (contactsWanted) kickContacts();
+    }, 4000);
+  }
+  function stopSyncLoop(){
+    if (syncTimer){ clearInterval(syncTimer); syncTimer = null; }
+  }
+  function scheduleReconnect(){
+    if (!wantConnected) return;
+    clearTimeout(reconnectTimer);
+    reconnectTimer = setTimeout(function(){
+      if (wantConnected && !ws) openSocket();
+    }, backoff);
+    backoff = Math.min(backoff * 2, 30000);
+  }
+  function openSocket(){
+    setStatus("wait", "Connecting to your gateway…");
+    var sock;
+    try{
+      sock = new WebSocket(GW_URL);
+    }catch(e){
+      setStatus("wait", "Cannot reach the gateway — retrying");
+      scheduleReconnect();
+      return;
+    }
+    ws = sock;
+    sock.binaryType = "arraybuffer";
+    sock.onmessage = function(e){ onWsMessage(e.data); };
+    sock.onopen = function(){
+      enqueue(async function(){
+        try{
+          await handshake();
+          connected = true;
+          backoff = 5000;
+          silentSyncs = 0;
+          setStatus("on", "Connected");
+          renderNodeInfo();
+          startSyncLoop();
+          kickSync();
+        }catch(err){
+          setStatus("wait", "The node did not answer — retrying");
+          try{ sock.close(); }catch(_){ }
+        }
+      });
+    };
+    sock.onclose = function(){
+      if (ws === sock) ws = null;
+      var was = connected;
+      connected = false;
+      stopSyncLoop();
+      rxQueue = [];
+      rxWaiter = null;
+      if (wantConnected){
+        setStatus("wait", was ? "Connection lost — retrying" : "Cannot reach the gateway — retrying");
+        scheduleReconnect();
+      } else {
+        setStatus("", "Not connected");
+      }
+    };
+    sock.onerror = function(){ try{ sock.close(); }catch(_){ } };
+  }
+  function connect(){
+    if (ws || wantConnected) return;
+    wantConnected = true;
+    backoff = 5000;
+    openSocket();
+  }
+  function disconnect(){
+    wantConnected = false;
+    clearTimeout(reconnectTimer);
+    stopSyncLoop();
+    connected = false;
+    if (ws){ var s = ws; ws = null; try{ s.close(); }catch(_){ } }
+    setStatus("", "Not connected");
+  }
+
+  // ---------- rendering ----------
+  var TYPE_LABELS = { 1: "Chat node", 2: "Repeater", 3: "Room", 4: "Sensor" };
+  function badge(key){
+    return unread[key] ? '<span class="badge">' + unread[key] + "</span>" : "";
+  }
+  function renderChannels(){
+    if (!channels.length){
+      channelListEl.innerHTML = '<p class="empty">No channels on the node yet.</p>';
+      return;
+    }
+    channelListEl.innerHTML = "";
+    channels.forEach(function(ch){
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "conv" + (currentConv === "chan:" + ch.idx ? " sel" : "");
+      b.innerHTML = '<span class="nm">' + esc(ch.name) +
+        '<span class="meta">Channel ' + (ch.idx + 1) + "</span></span>" + badge("chan:" + ch.idx);
+      b.addEventListener("click", function(){ openConv("chan:" + ch.idx, ch.name); });
+      channelListEl.appendChild(b);
+    });
+  }
+  function renderContacts(){
+    if (!contacts.length){
+      contactListEl.innerHTML = '<p class="empty">No contacts heard yet.</p>';
+      return;
+    }
+    contactListEl.innerHTML = "";
+    contacts.forEach(function(c){
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "conv" + (currentConv === "dm:" + c.pubKeyHex ? " sel" : "");
+      var when = c.lastAdvert ? new Date(c.lastAdvert * 1000).toLocaleDateString() : "";
+      b.innerHTML = '<span class="nm">' + esc(c.name) +
+        '<span class="meta">' + esc(TYPE_LABELS[c.type] || "Node") +
+        (when ? " · heard " + when : "") + "</span></span>" + badge("dm:" + c.pubKeyHex);
+      b.addEventListener("click", function(){ openConv("dm:" + c.pubKeyHex, c.name); });
+      contactListEl.appendChild(b);
+    });
+  }
+  function openConv(key, title){
+    currentConv = key;
+    currentTitle = title;
+    delete unread[key];
+    document.body.classList.add("in-chat");
+    chatTitleEl.textContent = title;
+    composeText.disabled = false;
+    sendBtn.disabled = false;
+    renderChannels();
+    renderContacts();
+    renderMessages();
+  }
+  function renderMessages(){
+    var list = conversations[currentConv] || [];
+    if (!list.length){
+      messagesEl.innerHTML = '<p class="empty">No messages here yet.</p>';
+      return;
+    }
+    messagesEl.innerHTML = "";
+    list.forEach(function(m){
+      var d = document.createElement("div");
+      d.className = "msg" + (m.mine ? " mine" : "");
+      var when = m.ts ? new Date(m.ts * 1000).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : "";
+      d.innerHTML = '<span class="who">' + esc(m.sender) + '</span><span class="when">' + esc(when) +
+        '</span><div class="txt">' + esc(m.text) + "</div>";
+      messagesEl.appendChild(d);
+    });
+    messagesEl.scrollTop = messagesEl.scrollHeight;
+  }
+  function addMessage(m){
+    if (!conversations[m.convKey]) conversations[m.convKey] = [];
+    conversations[m.convKey].push(m);
+    if (currentConv === m.convKey){
+      renderMessages();
+    } else {
+      unread[m.convKey] = (unread[m.convKey] || 0) + 1;
+      renderChannels();
+      renderContacts();
+    }
+  }
+
+  // ---------- wiring ----------
+  connectBtn.addEventListener("click", function(){
+    if (wantConnected) disconnect(); else connect();
+  });
+  document.getElementById('refresh-btn').addEventListener("click", function(){
+    if (connected) doRefresh();
+    else actionNote("Connect first");
+  });
+  document.getElementById('advert-btn').addEventListener("click", function(){
+    if (connected) doAdvert();
+    else actionNote("Connect first");
+  });
+  document.getElementById('back-btn').addEventListener("click", function(){
+    document.body.classList.remove("in-chat");
+  });
+  document.getElementById('composer').addEventListener("submit", function(e){
+    e.preventDefault();
+    var text = composeText.value.trim();
+    if (!text || !currentConv) return;
+    if (!connected){ actionNote("Not connected — the message wasn't sent"); return; }
+    composeText.value = "";
+    if (currentConv.indexOf("chan:") === 0){
+      doSendChannel(parseInt(currentConv.slice(5), 10), text);
+    } else {
+      var keyHex = currentConv.slice(3);
+      var contact = null;
+      for (var i = 0; i < contacts.length; i++){
+        if (contacts[i].pubKeyHex === keyHex){ contact = contacts[i]; break; }
+      }
+      if (!contact){
+        // Conversation opened from a message whose sender is not in
+        // the contacts list: rebuild a minimal contact from the key
+        // prefix (a DM needs only the first 6 key bytes).
+        var raw = new Uint8Array(32);
+        for (var j = 0; j < keyHex.length && j < 64; j += 2){
+          raw[j / 2] = parseInt(keyHex.substr(j, 2), 16);
+        }
+        contact = { pubKey: raw, pubKeyHex: keyHex, prefixHex: keyHex.slice(0, 12), type: 1, name: currentTitle, lastAdvert: 0 };
+      }
+      doSendDirect(contact, text);
+    }
+  });
+})();
+</script>
+</body>
+</html>
