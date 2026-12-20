@@ -156,17 +156,34 @@ but it did not fit alongside everything else.</p>
 <strong>23</strong> DTMF TEXT · <strong>45</strong> METER STYLE ·
 <strong>47</strong> ROGER BEEP · <strong>53</strong> PC LINK ·
 <strong>55</strong> BLUETOOTH.</p>
-<h3>Step 1 — Flash the firmware</h3>
+<div class="warn"><strong>Before you start:</strong> use Chrome or Edge on a computer
+(Web Serial does not work on phones). Use a USB <em>data</em> cable.</div>
+<h3>Step 1 — Flash the firmware (straight from this page)</h3>
 <ol>
-<li>Download the flasher program (one file, this build inside it):
-<a class="btn" href="https://drive.google.com/uc?export=download&id=1jG0yJ9bWrtMOWjskKWURMr0IWTFPoQmZ">tdh3-flasher-meshtura.exe</a></li>
-<li>Plug the radio into the computer with a USB data cable and switch the radio <strong>off</strong>.</li>
-<li>Hold <strong>PTT</strong> down and switch the radio <strong>on</strong>, still holding PTT.</li>
-<li>Double-click <strong>tdh3-flasher-meshtura.exe</strong> and wait for it to say it has finished.</li>
-<li>Switch the radio off and on again — the PRN 555 screen comes up, then the radio.</li>
+<li>Plug the radio into the computer with the USB cable.</li>
+<li>Click <strong>Connect</strong> and pick the radio's serial port.</li>
+<li>Click <strong>Flash firmware</strong>.</li>
+<li>Now, on the radio: switch it <strong>off</strong>, hold the <strong>PTT</strong>
+button down, and switch it <strong>on</strong> while still holding PTT. Keep holding
+until the flashing starts.</li>
+<li>When it says <em>Flashing complete</em>, switch the radio off and on again —
+the PRN 555 screen comes up, then the radio.</li>
 </ol>
-<p class="small">The same firmware as a plain file, for the tdh3 program's
-<code>firmware flash</code> command: <button class="btn ghost" id="dlLhBin">td-h3-meshtura.bin</button></p>
+<button class="btn" id="lhConnect">Connect</button>
+<button class="btn" id="lhFlash" disabled>Flash firmware</button>
+<div class="bar"><div id="lhBar"></div></div>
+<div class="status" id="lhStatus">Not connected.</div>
+<p class="small">This flashes the firmware straight from the page, speaking the
+radio's own bootloader update protocol — the same one the tdh3 flasher program
+uses: 115200 baud, 32-byte blocks, radio in update mode (PTT held at power-on).
+No program to download.</p>
+<p class="small"><strong>Fallback — the flasher program:</strong> if the page
+flasher will not play, the same build is inside the one-file program
+<a href="https://drive.google.com/uc?export=download&id=1jG0yJ9bWrtMOWjskKWURMr0IWTFPoQmZ">tdh3-flasher-meshtura.exe</a>:
+download it, hold <strong>PTT</strong> and switch the radio on, double-click the
+program and wait for it to say it has finished. The firmware as a plain file,
+for the tdh3 program's <code>firmware flash</code> command:
+<button class="btn ghost" id="dlLhBin">td-h3-meshtura.bin</button></p>
 <h3>Step 2 — Write the channels</h3>
 <ol>
 <li>Download the channel file: <button class="btn ghost" id="dlLhCsv">tdh3-uk-channels.csv</button>
@@ -408,6 +425,155 @@ const LHCSV=b64("TG9jYXRpb24sTmFtZSxGcmVxdWVuY3ksRHVwbGV4LE9mZnNldCxUb25lLHJUb25
 document.getElementById("dlStk").onclick=()=>download(STK,"tdh3-stock-240427.bin");
 document.getElementById("dlLhBin").onclick=()=>download(LHBIN,"td-h3-meshtura.bin");
 document.getElementById("dlLhCsv").onclick=()=>download(LHCSV,"tdh3-uk-channels.csv");
+
+/* ---------------- build 3: firmware flash (td-h3-fw bootloader protocol) ----------------
+   The wire protocol exactly as the tdh3 flasher program speaks it (radio.go in
+   tools/tdh3 of the td-h3-fw source, from the project's disassembly of the
+   TD-H3 bootloader — the same bytes nicsure's flasher sends):
+   - port at 115200 baud; the bootloader streams 0xA5 bytes while it waits.
+   - after 8 0xA5 bytes in a row, send the hello: A0 EE 74 71 07 74 then 30 x 0x55.
+   - then wait until the 0xA5 stream has been quiet for 500 ms: the bootloader
+     erases the old firmware in that gap and does not read the UART while it
+     erases, so an early block 0 is lost.
+   - the image goes in 36-byte packets: A1 (A2 for the last block), block
+     number high byte, block number low byte, sum of the 32 data bytes, then
+     the 32 data bytes; the last block is padded with zeros.
+   - after each packet, wait up to 1 s for the 0xA3 ack, skipping stray bytes
+     before it. Block 0 is sent up to 10 times; if it is still unanswered, ask
+     for a power-cycle and start the handshake again. Any later block going
+     unanswered stops the flash with an error. */
+const lhStatus=document.getElementById("lhStatus");
+const lhBar=document.getElementById("lhBar");
+const lhConnect=document.getElementById("lhConnect");
+const lhFlash=document.getElementById("lhFlash");
+const LH_HELLO=new Uint8Array([0xA0,0xEE,0x74,0x71,0x07,0x74].concat(new Array(30).fill(0x55)));
+const LH_BLOCKS=Math.ceil(LHBIN.length/32);
+const LH_PAD=new Uint8Array(LH_BLOCKS*32);
+LH_PAD.set(LHBIN);
+function lhPacket(blk){
+  const pkt=new Uint8Array(36);
+  pkt[0]=(blk===LH_BLOCKS-1)?0xA2:0xA1;
+  pkt[1]=(blk>>8)&0xff;pkt[2]=blk&0xff;
+  pkt.set(LH_PAD.subarray(blk*32,blk*32+32),4);
+  let cs=0;for(let d=4;d<36;d++)cs=(cs+pkt[d])&0xff;
+  pkt[3]=cs;
+  return pkt;
+}
+// the same refusal checks the tdh3 program runs on an image before flashing it
+const LH_OK=LHBIN.length>=1&&LHBIN.length<=0xF800&&LHBIN[0]===0x02&&
+  ((LHBIN[1]<<8)|LHBIN[2])<LHBIN.length;
+let lhPort=null,lhWriter=null,lhReader=null,lhBusy=false;
+const lhQueue=[];let lhWaiter=null;
+function lhFeed(bytes){
+  for(const b of bytes){
+    if(lhWaiter){const w=lhWaiter;lhWaiter=null;w(b);}
+    else lhQueue.push(b);
+  }
+}
+function lhReadByte(timeout){
+  if(lhQueue.length)return Promise.resolve(lhQueue.shift());
+  return new Promise(res=>{
+    const w=b=>{clearTimeout(t);res(b);};
+    const t=setTimeout(()=>{if(lhWaiter===w)lhWaiter=null;res(null);},timeout);
+    lhWaiter=w;
+  });
+}
+async function lhReaderLoop(){
+  try{
+    while(lhPort){
+      const {value,done}=await lhReader.read();
+      if(done||!value)break;
+      lhFeed(value);
+    }
+  }catch(e){/* port closed */}
+}
+lhConnect.onclick=async()=>{
+  try{
+    lhPort=await navigator.serial.requestPort();
+    await lhPort.open({baudRate:115200});
+    lhWriter=lhPort.writable.getWriter();
+    lhReader=lhPort.readable.getReader();
+    lhReaderLoop();
+    if(LH_OK){
+      lhStatus.textContent="Connected. Click Flash firmware, then power the radio on with PTT held.";
+      lhFlash.disabled=false;lhConnect.disabled=true;
+    }else{
+      lhStatus.textContent="The firmware file on this page failed its checks, so it will not be flashed. Use the flasher program in the fallback below instead.";
+    }
+  }catch(e){lhStatus.textContent="Connect failed: "+e.message;}
+};
+// the bootloader handshake: answer the 0xA5 stream's 8th byte in a row with
+// the hello, then return once the stream has been quiet for 500 ms — the
+// bootloader is then waiting for block 0.
+async function lhHandshake(){
+  let run=0,answered=false,last=performance.now();
+  for(;;){
+    const b=await lhReadByte(100);
+    if(b===null){
+      if(performance.now()-last<500)continue;
+      if(answered)return;
+      run=0;continue;
+    }
+    last=performance.now();
+    if(b!==0xA5){
+      if(answered)throw new Error("unexpected byte 0x"+b.toString(16).padStart(2,"0")+" during handshake.");
+      run=0;
+    }else if(!answered){
+      if(++run===8){
+        answered=true;
+        lhStatus.textContent="Flash mode found — erasing. Keep PTT held…";
+        await lhWriter.write(LH_HELLO);
+      }
+    }
+  }
+}
+// wait up to 1 s for the bootloader's 0xA3, skipping stray bytes before it
+async function lhAck(){
+  const end=performance.now()+1000;
+  for(;;){
+    const left=end-performance.now();
+    if(left<=0)return false;
+    const b=await lhReadByte(left);
+    if(b===null)return false;
+    if(b===0xA3)return true;
+  }
+}
+lhFlash.onclick=async()=>{
+  if(lhBusy||!LH_OK)return;
+  lhBusy=true;lhFlash.disabled=true;lhConnect.disabled=true;
+  lhBar.style.width="0%";
+  lhStatus.textContent="Waiting for the radio: switch it off, hold PTT, switch it on, and keep holding PTT.";
+  try{
+    for(;;){
+      await lhHandshake();
+      let restart=false;
+      for(let blk=0;blk<LH_BLOCKS;blk++){
+        const pkt=lhPacket(blk);
+        for(let tries=1;;tries++){
+          await lhWriter.write(pkt);
+          if(await lhAck())break;
+          if(blk>0)throw new Error("block "+blk+": no answer from the radio. Power-cycle with PTT held and flash again.");
+          if(tries<10)continue;
+          // block 0 unanswered 10 times: drain what is left and start over
+          // on a fresh power-on, as the tdh3 program does.
+          lhStatus.textContent="No answer from flash mode. Switch the radio off, hold PTT, switch it on, and keep holding PTT.";
+          while(await lhReadByte(1000)!==null){}
+          restart=true;break;
+        }
+        if(restart)break;
+        lhStatus.textContent="Flashing block "+(blk+1)+" / "+LH_BLOCKS;
+        lhBar.style.width=Math.round(100*(blk+1)/LH_BLOCKS)+"%";
+      }
+      if(!restart)break;
+    }
+    lhBar.style.width="100%";
+    lhStatus.textContent="Flashing complete. Switch the radio off and on again.";
+  }catch(e){
+    lhStatus.textContent="Flashing failed: "+e.message;
+  }
+  lhBusy=false;lhFlash.disabled=false;
+};
+
 function pick(n){
   for(let i=1;i<=3;i++){
     document.getElementById("pick"+i).hidden=i!==n;
