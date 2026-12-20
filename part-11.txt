@@ -1,35 +1,19 @@
-              </ul>
-              <ul class="buy-list">
-                <li class="buy-row">
-                  <div class="info">
-                    <h4>Flat-pack kit</h4>
-                    <p>All the parts to assemble at home, with trimming instructions included.</p>
-                  </div>
-                  <span class="price">Enquire for prices</span>
-                  <a class="btn primary small" href="mailto:meshturasystems@gmail.com?subject=Order%3A%20Meshtura%20868%20MHz%20Ground-Plane%20Antenna%20Kit%20%E2%80%94%20Flat-pack%20kit">Order by email</a>
-                </li>
-                <li class="buy-row">
-                  <div class="info">
-                    <h4>Ready-made</h4>
-                    <p>Assembled and trimmed for you — ready to connect and use.</p>
-                  </div>
-                  <span class="price">Enquire for prices</span>
-                  <a class="btn primary small" href="mailto:meshturasystems@gmail.com?subject=Order%3A%20Meshtura%20868%20MHz%20Ground-Plane%20Antenna%20Kit%20%E2%80%94%20Ready-made">Order by email</a>
-                </li>
-                <li class="buy-row">
-                  <div class="info">
-                    <h4>Connection set <span style="font-weight:500; color:var(--ink-faint)">(optional add-on)</span></h4>
-                    <p>IPEX-to-SMA pigtail plus RG58 lead — fits Heltec V4 and Seeed nodes.</p>
-                  </div>
-                  <span class="price">Enquire for prices</span>
-                  <a class="btn small" href="mailto:meshturasystems@gmail.com?subject=Order%3A%20Meshtura%20868%20MHz%20Ground-Plane%20Antenna%20Kit%20%E2%80%94%20Connection%20set">Order by email</a>
-                </li>
-              </ul>
-              <p class="shop-note"><b>How ordering works:</b> the kit is currently in production
-                 preparation with a mainland-UK manufacturer, and there is no card checkout yet.
-                 Enquire for prices and orders by email — use an “Order by email” button above, or write to
-                 <a href="mailto:meshturasystems@gmail.com">meshturasystems@gmail.com</a> — and
-                 we'll confirm availability, delivery and payment details with you directly.</p>
-            </div>
-            <figure class="drawing">
-              <svg viewBox="0 0 400 300" role="img" aria-label="Dimension drawing of the ground-plane antenna kit: 82 millimetre vertical radiator, four 86 millimetre radials at 45 degrees, fed through an SMA connector">
+;align-self:flex-start}
+      .video-card img{width:100%;height:auto;display:block;aspect-ratio:16/9;object-fit:cover}
+      .video-card .vbody a{color:var(--accent);font-weight:700}
+      .video-card video.f43{aspect-ratio:4/3}
+      .video-card.portrait video{aspect-ratio:9/16}
+      .group-title{font-family:"Archivo Expanded","Archivo",sans-serif;font-size:1.3rem;margin:32px 0 14px;color:var(--ink)}
+      .shorts-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:16px}
+      .shorts-grid .vbody{padding:10px 12px 12px}
+      .shorts-grid h3{font-size:.95rem}
+      .apps{display:grid;grid-template-columns:1fr 1fr 1fr;gap:22px}
+      @media (max-width:900px){ .apps{grid-template-columns:1fr} }
+      .app{background:var(--bg-raise);border:1px solid var(--line);border-radius:16px;padding:24px;display:flex;flex-direction:column;gap:12px}
+      .app h3{font-family:"Archivo Expanded","Archivo",sans-serif;font-size:1.3rem;margin:0}
+      .app p{margin:0;color:var(--ink-soft)}
+      .app.featured{border:2px solid var(--board-a);box-shadow:0 10px 34px color-mix(in srgb, var(--board-a) 18%, transparent)}
+      .app .tag{display:inline-block;align-self:flex-start;font-family:"JetBrains Mono",monospace;font-size:.78rem;font-weight:600;padding:5px 10px;border-radius:6px;background:var(--chip);color:var(--ink-soft)}
+      .app.featured .tag{background:var(--board-a);color:var(--accent-ink)}
+      .custom-box{background:linear-gradient(135deg,color-mix(in srgb, var(--board-a) 10%, var(--bg-raise)),color-mix(in srgb, var(--board-c) 10%, var(--bg-raise)));border:1px solid var(--line);border-radius:16px;padding:28px}
+      .custom-box h2{font-family:"Archivo Expanded","Archivo",sans-s
