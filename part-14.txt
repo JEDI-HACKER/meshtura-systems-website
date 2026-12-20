@@ -37,7 +37,7 @@
           <a href="mailto:meshturasystems@gmail.com">meshturasystems@gmail.com</a><br />
           <a href="quiet.html">NA-NU, NA-NU</a><br />
           <a href="stash.html">H&#8710;CK TH3 WORLD</a><br />
-          <a href="duo800/">800</a> &middot; <a href="bb/">BB</a> &middot; <a href="dm32/">DM32</a> &middot; <a href="remote/">Remote</a>
+          <a href="duo800/">800</a> &middot; <a href="bb/">BB</a> &middot; <a href="dm32/">DM32</a> &middot; <a href="remote/">Remote</a> &middot; <a href="tdh3/">TDH3</a>
         </div>
       </div>
     </footer>
