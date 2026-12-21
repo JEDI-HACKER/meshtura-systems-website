@@ -1,27 +1,38 @@
-rightness(1.05)}
-
-      /* ---------- sections ---------- */
-      section{padding:56px 0 8px}
-      .sec-head{max-width:44em; margin-bottom:28px}
-      .sec-head h2{
-        font-family:"Archivo Expanded","Archivo",sans-serif; font-weight:800;
-        font-size:clamp(1.55rem, 3.6vw, 2.2rem); line-height:1.12; margin:0 0 10px;
+-space:normal}
+        td{border-bottom:none; padding:3px 0}
+        td::before{content:attr(data-label); display:block; font-family:"JetBrains Mono",monospace; font-size:.74rem; color:var(--ink-faint); margin-bottom:1px}
+        td[colspan]::before{content:none}
       }
-      .sec-head p{color:var(--ink-soft); margin:0; font-size:1.05rem}
 
-      /* ---------- product cards ---------- */
-      .products{display:grid; grid-template-columns:1fr 1fr; gap:22px}
-      @media (max-width:820px){ .products{grid-template-columns:1fr} }
-      .product{
-        background:var(--bg-raise); border:1px solid var(--line); border-radius:16px; overflow:hidden;
-        display:flex; flex-direction:column;
+      /* ---------- architecture ---------- */
+      .arch{display:grid; grid-template-columns:repeat(4,1fr); gap:14px}
+      @media (max-width:900px){ .arch{grid-template-columns:1fr 1fr} }
+      @media (max-width:520px){ .arch{grid-template-columns:1fr} }
+      .arch .cell{background:var(--bg-raise); border:1px solid var(--line); border-radius:12px; padding:18px}
+      .arch .cell .n{font-family:"JetBrains Mono",monospace; font-size:.8rem; color:var(--accent); font-weight:600}
+      .arch .cell h3{margin:6px 0 6px; font-size:1.05rem}
+      .arch .cell p{margin:0; font-size:.93rem; color:var(--ink-soft)}
+
+      /* ---------- extras ---------- */
+      .extra{
+        display:grid; grid-template-columns:1.05fr 1fr; gap:28px; align-items:start;
+        background:var(--bg-raise); border:1px solid var(--line); border-radius:16px; padding:28px; margin-bottom:22px;
       }
-      .product img{width:100%; height:auto; display:block; aspect-ratio:16/10; object-fit:cover}
-      .img-note{font-size:.82rem; color:var(--ink-faint); padding:10px 24px 0; font-style:italic}
-      .product .body{padding:24px 24px 26px; display:flex; flex-direction:column; gap:14px; flex:1}
-      .product h3{font-family:"Archivo Expanded","Archivo",sans-serif; font-size:1.45rem; font-weight:800; margin:0}
-      .product .tag{display:inline-block; align-self:flex-start; font-family:"JetBrains Mono",monospace; font-size:.78rem; font-weight:600; padding:5px 10px; border-radius:6px; background:var(--board-soft); color:var(--board)}
-      .product p{margin:0; color:var(--ink-soft)}
-      .spec{list-style:none; margin:4px 0 0; padding:0; border-top:1px solid var(--line)}
-      .spec li{display:flex; justify-content:space-between; gap:16px; padding:9px 0; border-bottom:1px solid var(--line); font-size:.95rem}
-      .spec li span:first-child{colo
+      @media (max-width:820px){ .extra{grid-template-columns:1fr} }
+      .extra h3{font-family:"Archivo Expanded","Archivo",sans-serif; font-size:1.35rem; margin:0 0 8px}
+      .extra p{color:var(--ink-soft); margin:0 0 12px}
+      .extra .tag{display:inline-block; font-family:"JetBrains Mono",monospace; font-size:.78rem; font-weight:600; padding:5px 10px; border-radius:6px; background:var(--chip); color:var(--ink-soft); margin-bottom:12px}
+      .facts{list-style:none; margin:0; padding:0}
+      .facts li{padding:10px 0; border-bottom:1px solid var(--line); font-size:.97rem}
+      .facts li:last-child{border-bottom:none}
+      .facts b{font-family:"JetBrains Mono",monospace; font-weight:600}
+      .extra figure{margin:0}
+      .extra figure img{width:100%; height:auto; border-radius:10px; border:1px solid var(--line); display:block}
+      .drawing{border:1px solid var(--line); border-radius:10px; padding:14px; background:var(--bg)}
+      .drawing svg{width:100%; height:auto; display:block}
+      .drawing .cap{font-size:.85rem; color:var(--ink-faint); margin-top:8px}
+
+
+      /* ---------- pager figure + 3d viewer ---------- */
+      section#pager figure{margin:0}
+      section#pager figure img{width:100%; height:auto; display:block; border-r

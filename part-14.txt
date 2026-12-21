@@ -1,4 +1,22 @@
-touch</h2>
+tob(b64);
+              const bytes = new Uint8Array(bin.length);
+              for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+              document.getElementById('pager-tints').src =
+                URL.createObjectURL(new Blob([bytes], {type: 'image/webp'}));
+            } catch (e) {}
+          })();
+          </script>
+          <script src="three.min.js"></script>
+          <script src="OrbitControls.js"></script>
+          <script src="pager-viewer.js"></script>
+        </div>
+      </section>
+
+      <!-- ================= CONTACT ================= -->
+      <section id="contact">
+        <div class="wrap">
+          <div class="contact-box">
+            <h2>Get in touch</h2>
             <p>Meshtura Systems has its own domains — <strong>meshtura.co.uk</strong> and
                <strong>meshtura.com</strong>, both registered on 1 December 2026. For all
                enquiries please use the company's one email

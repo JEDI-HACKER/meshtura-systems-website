@@ -1,22 +1,4 @@
-tura Systems is a UK design outfit working on LoRa communications. Its current project is the Meshtura Pager, a flip-up LoRa communicator now in design.",
-          "address": {
-            "@type": "PostalAddress",
-            "addressLocality": "Crawley",
-            "addressRegion": "West Sussex",
-            "addressCountry": "GB"
-          },
-          "contactPoint": {
-            "@type": "ContactPoint",
-            "email": "meshturasystems@gmail.com",
-            "contactType": "sales",
-            "areaServed": "GB",
-            "availableLanguage": "en-GB"
-          },
-          "sameAs": [
-            "https://www.youtube.com/@MeshturaSystems"
-          ]
-        },
-        {
+   {
           "@type": "WebSite",
           "@id": "https://meshtura.co.uk/#website",
           "name": "Meshtura Systems",
@@ -35,4 +17,31 @@ tura Systems is a UK design outfit working on LoRa communications. Its current p
     <meta property="og:url" content="https://meshtura.co.uk/" />
     <meta property="og:image" content="https://meshtura.co.uk/og-image.svg" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content
+    <meta name="twitter:title" content="Meshtura Systems — the Meshtura Pager" />
+    <meta name="twitter:description" content="Meshtura Systems — the Meshtura Pager, a flip-up LoRa communicator now in design. A screen in the lid, a keyboard in the base, for off-grid messaging over LoRa. Enquiries by email." />
+    <meta name="twitter:image" content="https://meshtura.co.uk/og-image.svg" />
+    <meta name="theme-color" content="#000000" />
+    <link rel="icon" href="data:," />
+    <title>Meshtura Systems — the Meshtura Pager, a flip-up LoRa communicator in design</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800&family=Archivo+Expanded:wght@700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+    <style>
+      :root{
+        color-scheme: dark;
+        --bg:#000000;
+        --bg-raise:#22252a;
+        --ink:#ffffff;
+        --ink-soft:#d8dade;
+        --ink-faint:#9ba1a8;
+        --line:#3a3e45;
+        --accent:#ffd21a;
+        --accent-ink:#141414;
+        --board:#ffd21a;
+        --board-a:#ffd21a; --board-b:#ffd21a; --board-c:#ffd21a; --board-c-amber:#ffd21a;
+        --board-soft:#26292f;
+        --amber:#ffd21a;
+        --chip:#26292f;
+        --video-bg:#000000;
+      }
+      @media (prefe

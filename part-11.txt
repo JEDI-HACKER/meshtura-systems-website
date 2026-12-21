@@ -1,19 +1,42 @@
-;align-self:flex-start}
-      .video-card img{width:100%;height:auto;display:block;aspect-ratio:16/9;object-fit:cover}
-      .video-card .vbody a{color:var(--accent);font-weight:700}
-      .video-card video.f43{aspect-ratio:4/3}
-      .video-card.portrait video{aspect-ratio:9/16}
-      .group-title{font-family:"Archivo Expanded","Archivo",sans-serif;font-size:1.3rem;margin:32px 0 14px;color:var(--ink)}
-      .shorts-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:16px}
-      .shorts-grid .vbody{padding:10px 12px 12px}
-      .shorts-grid h3{font-size:.95rem}
-      .apps{display:grid;grid-template-columns:1fr 1fr 1fr;gap:22px}
-      @media (max-width:900px){ .apps{grid-template-columns:1fr} }
-      .app{background:var(--bg-raise);border:1px solid var(--line);border-radius:16px;padding:24px;display:flex;flex-direction:column;gap:12px}
-      .app h3{font-family:"Archivo Expanded","Archivo",sans-serif;font-size:1.3rem;margin:0}
-      .app p{margin:0;color:var(--ink-soft)}
-      .app.featured{border:2px solid var(--board-a);box-shadow:0 10px 34px color-mix(in srgb, var(--board-a) 18%, transparent)}
-      .app .tag{display:inline-block;align-self:flex-start;font-family:"JetBrains Mono",monospace;font-size:.78rem;font-weight:600;padding:5px 10px;border-radius:6px;background:var(--chip);color:var(--ink-soft)}
-      .app.featured .tag{background:var(--board-a);color:var(--accent-ink)}
-      .custom-box{background:linear-gradient(135deg,color-mix(in srgb, var(--board-a) 10%, var(--bg-raise)),color-mix(in srgb, var(--board-c) 10%, var(--bg-raise)));border:1px solid var(--line);border-radius:16px;padding:28px}
-      .custom-box h2{font-family:"Archivo Expanded","Archivo",sans-s
+d="pager">
+        <div class="wrap">
+          <div class="sec-head">
+            <h2>Now in design: the Meshtura Pager</h2>
+            <p>One project, done properly.</p>
+          </div>
+          <div class="extra">
+            <div>
+              <span class="tag">Design stage · in development</span>
+              <h3>A communicator that flips open</h3>
+              <p>The Meshtura Pager is a handheld LoRa communicator in a flip-up layout:
+                 open the lid and the screen is in front of you, with a proper keyboard
+                 underneath it in the base — made for reading and typing messages where
+                 there is no phone signal and no broadband.</p>
+              <p>It is a design-stage project. There is no finished unit yet, no
+                 specification sheet and no date to promise — anything firmer than that
+                 would be made up, and we would rather show you the real thing when it
+                 exists. When there is something real to show, it will be shown here
+                 first.</p>
+              <p>Questions about the Pager are welcome — write to
+                 <a href="mailto:meshturasystems@gmail.com">meshturasystems@gmail.com</a>.</p>
+            </div>
+            <div>
+              <ul class="facts">
+                <li>Layout <b>Flip-up — screen in the lid, keyboard in the base</b></li>
+                <li>Radio <b>LoRa</b></li>
+                <li>Case <b>Clear resin in five tints &middot; solid plastic in Black or Natural Grey</b></li>
+                <li>Stage <b>In design</b></li>
+                <li>On sale <b>Not yet — enquiries by email</b></li>
+              </ul>
+            </div>
+          </div>
+          <div class="viewer-card">
+            <div class="viewer-head">
+              <div class="vtitle">Try it in 3D</div>
+              <p class="vsub">An interactive design model &mdash; a render you can spin, not a
+                 photograph of a finished unit. Open and close the lid, and try every case
+                 colour. The antenna is inside the case, so there is nothing sticking out.</p>
+              <div class="view-btns" role="group" aria-label="Camera views">
+                <button class="pv-chip pv-view active" data-view="hero">&frac34; View</button>
+                <button class="pv-chip pv-view" data-view="front">Front</button>
+                <button class="pv-chip pv-view" da

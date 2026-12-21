@@ -1,44 +1,33 @@
-erif;font-size:1.6rem;margin:0 0 10px}
-      .custom-box p{color:var(--ink-soft);max-width:46em}
-    </style>
-  </head>
-  <body>
-
-    <div class="topnav">
-      <div class="wrap">
-        <a class="brand" href="#top"><span class="dot" aria-hidden="true"></span>Meshtura Systems</a>
-        <nav aria-label="Site">
-          <a href="#pager">Meshtura Pager</a>
-          <a href="flasher/">Flasher</a>
-          <a href="#contact">Contact</a>
-        </nav>
-      </div>
-    </div>
-
-    <main id="top">
-      <!-- ================= HERO ================= -->
-      <div class="wrap hero">
-        <h1>The Meshtura Pager. <span class="hl">A flip-up LoRa communicator, now in design.</span></h1>
-        <p class="lede">
-          Meshtura Systems is a small UK design outfit working on LoRa communications.
-          Our one current project is the Meshtura Pager — a handheld communicator that flips
-          open, with a screen in the lid and a keyboard in the base, for typing and reading
-          messages off-grid over LoRa. It is in design now, and this page is where it will
-          land when there is more to show.
-        </p>
-        <ul class="chips">
-          <li><b>LoRa</b> · off-grid messaging</li>
-          <li><b>Flip-up</b> · screen &amp; keyboard</li>
-          <li><b>In design</b> · not yet on sale</li>
-          <li>Designed in the <b>UK</b></li>
-        </ul>
-        <div class="cta-row">
-          <a class="btn primary" href="mailto:meshturasystems@gmail.com?subject=Meshtura%20Pager%20enquiry">Enquire by email</a>
-        </div>
-      </div>
-
-      <!-- ================= PAGER ================= -->
-      <section id="pager">
-        <div class="wrap">
-          <div class="sec-head">
-      
+ta-view="top">Top</button>
+                <button class="pv-chip pv-view" data-view="inside">Inside</button>
+              </div>
+            </div>
+            <div id="pv-stage">
+              <div class="pv-pill" id="pv-angle">Lid 72&deg;</div>
+              <div class="pv-hint" id="pv-hint">Drag to spin &middot; pinch or scroll to zoom</div>
+              <div class="pv-fallback" id="pv-fallback" hidden></div>
+            </div>
+            <div class="pv-controls">
+              <div class="pv-ctrl">
+                <span class="pv-lab" id="pv-open-lab">Open / close the lid</span>
+                <div class="pv-row">
+                  <button class="pv-chip" id="pv-close">Closed</button>
+                  <button class="pv-chip" id="pv-half">Half open</button>
+                  <button class="pv-chip" id="pv-open-btn">Fully open</button>
+                </div>
+                <input type="range" id="pv-open" min="0" max="105" step="1" value="72" aria-labelledby="pv-open-lab" />
+                <div class="pv-range-labels"><span>0&deg; closed</span><span>105&deg; open</span></div>
+                <div class="pv-row">
+                  <button class="pv-chip" id="pv-spin" aria-pressed="false">Auto-rotate: Off</button>
+                </div>
+              </div>
+              <div class="pv-ctrl">
+                <span class="pv-lab">Case colour</span>
+                <div class="pv-swatches" role="group" aria-label="Case colour">
+                  <button class="pv-swatch" data-colour="clear" style="background:linear-gradient(135deg, rgba(255,255,255,.95), rgba(205,222,232,.5))" aria-label="Clear"></button>
+                  <button class="pv-swatch" data-colour="green" style="background:rgba(105,200,107,.55)" aria-label="Clear Green"></button>
+                  <button class="pv-swatch" data-colour="blue" style="background:rgba(91,143,214,.55)" aria-label="Clear Blue"></button>
+                  <button class="pv-swatch" data-colour="red" style="background:rgba(214,91,91,.55)" aria-label="Clear Red"></button>
+                  <button class="pv-swatch" data-colour="smoke" style="background:rgba(38,40,46,.88)" aria-label="Clear Black (smoke)"></button>
+                  <button class="pv-swatch active" data-colour="black" style="background:#17181c" aria-label="Black"></button>
+                  <button class="pv-swatch" data-colour="grey" style="background:#8b8e93" aria-

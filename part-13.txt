@@ -1,30 +1,19 @@
-      <h2>Now in design: the Meshtura Pager</h2>
-            <p>One project, done properly.</p>
-          </div>
-          <div class="extra">
-            <div>
-              <span class="tag">Design stage · in development</span>
-              <h3>A communicator that flips open</h3>
-              <p>The Meshtura Pager is a handheld LoRa communicator in a flip-up layout:
-                 open the lid and the screen is in front of you, with a proper keyboard
-                 underneath it in the base — made for reading and typing messages where
-                 there is no phone signal and no broadband.</p>
-              <p>It is a design-stage project. There is no finished unit yet, no
-                 specification sheet and no date to promise — anything firmer than that
-                 would be made up, and we would rather show you the real thing when it
-                 exists. When there is something real to show, it will be shown here
-                 first.</p>
-              <p>Questions about the Pager are welcome — write to
-                 <a href="mailto:meshturasystems@gmail.com">meshturasystems@gmail.com</a>.</p>
-            </div>
-            <div>
-              <ul class="facts">
-                <li>Layout <b>Flip-up — screen in the lid, keyboard in the base</b></li>
-                <li>Radio <b>LoRa</b></li>
-                <li>Case <b>Clear resin in five tints &middot; solid plastic in Black or Natural Grey</b></li>
-                <li>Stage <b>In design</b></li>
-                <li>On sale <b>Not yet — enquiries by email</b></li>
-              </ul>
+label="Natural Grey"></button>
+                </div>
+                <div class="pv-swatch-name" id="pv-colour-name">Black &mdash; solid plastic (MJF nylon)</div>
+                <span class="pv-lab" style="margin-top:18px">LED colour &mdash; the message light</span>
+                <div class="pv-leds" role="group" aria-label="LED colour">
+                  <button class="pv-led" data-led="#ff2d2d" style="background:#ff2d2d" aria-label="Red LED"></button>
+                  <button class="pv-led" data-led="#2eff6a" style="background:#2eff6a" aria-label="Green LED"></button>
+                  <button class="pv-led active" data-led="#3b82f6" style="background:#3b82f6" aria-label="Blue LED"></button>
+                  <button class="pv-led" data-led="#c44dff" style="background:#c44dff" aria-label="Purple LED"></button>
+                  <button class="pv-led" data-led="#ffb020" style="background:#ffb020" aria-label="Amber LED"></button>
+                  <button class="pv-led" data-led="#ffffff" style="background:#ffffff" aria-label="White LED"></button>
+                </div>
+                <p class="pv-note">Red while charging, green when full by default &mdash; any colour
+                   can be set for messages sent and received. Watch the little window at the
+                   top corner of the lid.</p>
+              </div>
             </div>
           </div>
           <figure>
@@ -44,19 +33,4 @@
                 const r = await fetch('pager-tints.b64-' + i + '.txt');
                 b64 += (await r.text()).trim();
               }
-              const bin = atob(b64);
-              const bytes = new Uint8Array(bin.length);
-              for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-              document.getElementById('pager-tints').src =
-                URL.createObjectURL(new Blob([bytes], {type: 'image/webp'}));
-            } catch (e) {}
-          })();
-          </script>
-        </div>
-      </section>
-
-      <!-- ================= CONTACT ================= -->
-      <section id="contact">
-        <div class="wrap">
-          <div class="contact-box">
-            <h2>Get in 
+              const bin = a

@@ -24,4 +24,22 @@
           "url": "https://meshtura.co.uk/",
           "logo": "https://meshtura.co.uk/og-image.svg",
           "email": "meshturasystems@gmail.com",
-          "description": "Mesh
+          "description": "Meshtura Systems is a UK design outfit working on LoRa communications. Its current project is the Meshtura Pager, a flip-up LoRa communicator now in design.",
+          "address": {
+            "@type": "PostalAddress",
+            "addressLocality": "Crawley",
+            "addressRegion": "West Sussex",
+            "addressCountry": "GB"
+          },
+          "contactPoint": {
+            "@type": "ContactPoint",
+            "email": "meshturasystems@gmail.com",
+            "contactType": "sales",
+            "areaServed": "GB",
+            "availableLanguage": "en-GB"
+          },
+          "sameAs": [
+            "https://www.youtube.com/@MeshturaSystems"
+          ]
+        },
+     
