@@ -21,11 +21,37 @@
               <ul class="facts">
                 <li>Layout <b>Flip-up — screen in the lid, keyboard in the base</b></li>
                 <li>Radio <b>LoRa</b></li>
+                <li>Case <b>Clear resin in five tints &middot; solid plastic in Black or Natural Grey</b></li>
                 <li>Stage <b>In design</b></li>
                 <li>On sale <b>Not yet — enquiries by email</b></li>
               </ul>
             </div>
           </div>
+          <figure>
+            <img id="pager-tints" alt="Design render of five Meshtura Pager units in the five clear resin case tints: Clear, Clear Green, Clear Blue, Clear Red and Clear Black (smoke)" />
+            <figcaption>Design render &mdash; not a photograph. The Meshtura Pager in the five
+               clear resin case tints: Clear, Clear Green, Clear Blue, Clear Red and Clear Black
+               (smoke), with the black circuit board showing through the case.</figcaption>
+          </figure>
+          <p><strong>Case colours.</strong> Clear resin &mdash; Clear, Clear Green, Clear Blue,
+             Clear Red and Clear Black (smoke). Solid plastic (MJF nylon) &mdash; Black and
+             Natural Grey.</p>
+          <script>
+          (async () => {
+            try {
+              let b64 = '';
+              for (let i = 1; i <= 2; i++) {
+                const r = await fetch('pager-tints.b64-' + i + '.txt');
+                b64 += (await r.text()).trim();
+              }
+              const bin = atob(b64);
+              const bytes = new Uint8Array(bin.length);
+              for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+              document.getElementById('pager-tints').src =
+                URL.createObjectURL(new Blob([bytes], {type: 'image/webp'}));
+            } catch (e) {}
+          })();
+          </script>
         </div>
       </section>
 
