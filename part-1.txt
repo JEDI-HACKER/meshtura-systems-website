@@ -29,17 +29,4 @@
             "@type": "PostalAddress",
             "addressLocality": "Crawley",
             "addressRegion": "West Sussex",
-            "addressCountry": "GB"
-          },
-          "contactPoint": {
-            "@type": "ContactPoint",
-            "email": "meshturasystems@gmail.com",
-            "contactType": "sales",
-            "areaServed": "GB",
-            "availableLanguage": "en-GB"
-          },
-          "sameAs": [
-            "https://www.youtube.com/@MeshturaSystems"
-          ]
-        },
-     
+            "

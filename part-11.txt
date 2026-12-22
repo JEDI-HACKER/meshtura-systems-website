@@ -1,4 +1,20 @@
-d="pager">
+reading
+          messages off-grid over LoRa. It is in design now, and this page is where it will
+          land when there is more to show.
+        </p>
+        <ul class="chips">
+          <li><b>LoRa</b> · off-grid messaging</li>
+          <li><b>Flip-up</b> · screen &amp; keyboard</li>
+          <li><b>In design</b> · not yet on sale</li>
+          <li>Designed in the <b>UK</b></li>
+        </ul>
+        <div class="cta-row">
+          <a class="btn primary" href="mailto:meshturasystems@gmail.com?subject=Meshtura%20Pager%20enquiry">Enquire by email</a>
+        </div>
+      </div>
+
+      <!-- ================= PAGER ================= -->
+      <section id="pager">
         <div class="wrap">
           <div class="sec-head">
             <h2>Now in design: the Meshtura Pager</h2>
@@ -22,21 +38,4 @@ d="pager">
             </div>
             <div>
               <ul class="facts">
-                <li>Layout <b>Flip-up — screen in the lid, keyboard in the base</b></li>
-                <li>Radio <b>LoRa</b></li>
-                <li>Case <b>Clear resin in five tints &middot; solid plastic in Black or Natural Grey</b></li>
-                <li>Stage <b>In design</b></li>
-                <li>On sale <b>Not yet — enquiries by email</b></li>
-              </ul>
-            </div>
-          </div>
-          <div class="viewer-card">
-            <div class="viewer-head">
-              <div class="vtitle">Try it in 3D</div>
-              <p class="vsub">An interactive design model &mdash; a render you can spin, not a
-                 photograph of a finished unit. Open and close the lid, and try every case
-                 colour. The antenna is inside the case, so there is nothing sticking out.</p>
-              <div class="view-btns" role="group" aria-label="Camera views">
-                <button class="pv-chip pv-view active" data-view="hero">&frac34; View</button>
-                <button class="pv-chip pv-view" data-view="front">Front</button>
-                <button class="pv-chip pv-view" da
+                <li>Layout <b>Flip-up — screen in the lid, keyboard in the base</b><

@@ -1,4 +1,6 @@
-em;margin:0}
+    @media (max-width:900px){ .apps{grid-template-columns:1fr} }
+      .app{background:var(--bg-raise);border:1px solid var(--line);border-radius:16px;padding:24px;display:flex;flex-direction:column;gap:12px}
+      .app h3{font-family:"Archivo Expanded","Archivo",sans-serif;font-size:1.3rem;margin:0}
       .app p{margin:0;color:var(--ink-soft)}
       .app.featured{border:2px solid var(--board-a);box-shadow:0 10px 34px color-mix(in srgb, var(--board-a) 18%, transparent)}
       .app .tag{display:inline-block;align-self:flex-start;font-family:"JetBrains Mono",monospace;font-size:.78rem;font-weight:600;padding:5px 10px;border-radius:6px;background:var(--chip);color:var(--ink-soft)}
@@ -28,20 +30,4 @@ em;margin:0}
         <p class="lede">
           Meshtura Systems is a small UK design outfit working on LoRa communications.
           Our one current project is the Meshtura Pager — a handheld communicator that flips
-          open, with a screen in the lid and a keyboard in the base, for typing and reading
-          messages off-grid over LoRa. It is in design now, and this page is where it will
-          land when there is more to show.
-        </p>
-        <ul class="chips">
-          <li><b>LoRa</b> · off-grid messaging</li>
-          <li><b>Flip-up</b> · screen &amp; keyboard</li>
-          <li><b>In design</b> · not yet on sale</li>
-          <li>Designed in the <b>UK</b></li>
-        </ul>
-        <div class="cta-row">
-          <a class="btn primary" href="mailto:meshturasystems@gmail.com?subject=Meshtura%20Pager%20enquiry">Enquire by email</a>
-        </div>
-      </div>
-
-      <!-- ================= PAGER ================= -->
-      <section i
+          open, with a screen in the lid and a keyboard in the base, for typing and 

@@ -1,23 +1,4 @@
-label="Natural Grey"></button>
-                </div>
-                <div class="pv-swatch-name" id="pv-colour-name">Black &mdash; solid plastic (MJF nylon)</div>
-                <span class="pv-lab" style="margin-top:18px">LED colour &mdash; the message light</span>
-                <div class="pv-leds" role="group" aria-label="LED colour">
-                  <button class="pv-led" data-led="#ff2d2d" style="background:#ff2d2d" aria-label="Red LED"></button>
-                  <button class="pv-led" data-led="#2eff6a" style="background:#2eff6a" aria-label="Green LED"></button>
-                  <button class="pv-led active" data-led="#3b82f6" style="background:#3b82f6" aria-label="Blue LED"></button>
-                  <button class="pv-led" data-led="#c44dff" style="background:#c44dff" aria-label="Purple LED"></button>
-                  <button class="pv-led" data-led="#ffb020" style="background:#ffb020" aria-label="Amber LED"></button>
-                  <button class="pv-led" data-led="#ffffff" style="background:#ffffff" aria-label="White LED"></button>
-                </div>
-                <p class="pv-note">Red while charging, green when full by default &mdash; any colour
-                   can be set for messages sent and received. Watch the little window at the
-                   top corner of the lid.</p>
-              </div>
-            </div>
-          </div>
-          <figure>
-            <img id="pager-tints" alt="Design render of five Meshtura Pager units in the five clear resin case tints: Clear, Clear Green, Clear Blue, Clear Red and Clear Black (smoke)" />
+ts: Clear, Clear Green, Clear Blue, Clear Red and Clear Black (smoke)" />
             <figcaption>Design render &mdash; not a photograph. The Meshtura Pager in the five
                clear resin case tints: Clear, Clear Green, Clear Blue, Clear Red and Clear Black
                (smoke), with the black circuit board showing through the case.</figcaption>
@@ -33,4 +14,31 @@ label="Natural Grey"></button>
                 const r = await fetch('pager-tints.b64-' + i + '.txt');
                 b64 += (await r.text()).trim();
               }
-              const bin = a
+              const bin = atob(b64);
+              const bytes = new Uint8Array(bin.length);
+              for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+              document.getElementById('pager-tints').src =
+                URL.createObjectURL(new Blob([bytes], {type: 'image/webp'}));
+            } catch (e) {}
+          })();
+          </script>
+          <script>
+          (async () => {
+            const pics = [
+              ['pager-clear-open', 3],
+              ['pager-black-open', 2],
+              ['pager-clear-closed', 1],
+              ['pager-black-closed', 1]
+            ];
+            for (const [id, n] of pics) {
+              try {
+                let b64 = '';
+                for (let i = 1; i <= n; i++) {
+                  const r = await fetch(id + '.b64-' + i + '.txt');
+                  b64 += (await r.text()).trim();
+                }
+                const bin = atob(b64);
+                const bytes = new Uint8Array(bin.length);
+                for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+                document.getElementById(id).src =
+                  URL.createObjectURL(new Blob([

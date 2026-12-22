@@ -1,33 +1,31 @@
-ta-view="top">Top</button>
-                <button class="pv-chip pv-view" data-view="inside">Inside</button>
-              </div>
+/li>
+                <li>Radio <b>LoRa</b></li>
+                <li>Case <b>Clear resin in five tints &middot; solid plastic in Black or Natural Grey</b></li>
+                <li>Stage <b>In design</b></li>
+                <li>On sale <b>Not yet — enquiries by email</b></li>
+              </ul>
             </div>
-            <div id="pv-stage">
-              <div class="pv-pill" id="pv-angle">Lid 72&deg;</div>
-              <div class="pv-hint" id="pv-hint">Drag to spin &middot; pinch or scroll to zoom</div>
-              <div class="pv-fallback" id="pv-fallback" hidden></div>
-            </div>
-            <div class="pv-controls">
-              <div class="pv-ctrl">
-                <span class="pv-lab" id="pv-open-lab">Open / close the lid</span>
-                <div class="pv-row">
-                  <button class="pv-chip" id="pv-close">Closed</button>
-                  <button class="pv-chip" id="pv-half">Half open</button>
-                  <button class="pv-chip" id="pv-open-btn">Fully open</button>
-                </div>
-                <input type="range" id="pv-open" min="0" max="105" step="1" value="72" aria-labelledby="pv-open-lab" />
-                <div class="pv-range-labels"><span>0&deg; closed</span><span>105&deg; open</span></div>
-                <div class="pv-row">
-                  <button class="pv-chip" id="pv-spin" aria-pressed="false">Auto-rotate: Off</button>
-                </div>
-              </div>
-              <div class="pv-ctrl">
-                <span class="pv-lab">Case colour</span>
-                <div class="pv-swatches" role="group" aria-label="Case colour">
-                  <button class="pv-swatch" data-colour="clear" style="background:linear-gradient(135deg, rgba(255,255,255,.95), rgba(205,222,232,.5))" aria-label="Clear"></button>
-                  <button class="pv-swatch" data-colour="green" style="background:rgba(105,200,107,.55)" aria-label="Clear Green"></button>
-                  <button class="pv-swatch" data-colour="blue" style="background:rgba(91,143,214,.55)" aria-label="Clear Blue"></button>
-                  <button class="pv-swatch" data-colour="red" style="background:rgba(214,91,91,.55)" aria-label="Clear Red"></button>
-                  <button class="pv-swatch" data-colour="smoke" style="background:rgba(38,40,46,.88)" aria-label="Clear Black (smoke)"></button>
-                  <button class="pv-swatch active" data-colour="black" style="background:#17181c" aria-label="Black"></button>
-                  <button class="pv-swatch" data-colour="grey" style="background:#8b8e93" aria-
+          </div>
+          <figure>
+            <img id="pager-clear-open" alt="Design render of the Meshtura Pager open in the clear case: screen in the lid, keyboard in the base, the speaker fitted in the lid beside the screen, and the circuit board and battery showing through the clear case" />
+            <figcaption>Design render &mdash; not a photograph. The Pager open in the clear
+               case. The speaker sits in the lid beside the screen, and the circuit board,
+               battery and keyboard show through the case.</figcaption>
+          </figure>
+          <figure>
+            <img id="pager-black-open" alt="Design render of the Meshtura Pager open in the solid black case, with the screen in the lid and the keyboard in the base" />
+            <figcaption>Design render &mdash; not a photograph. The Pager open in the solid
+               black case.</figcaption>
+          </figure>
+          <figure>
+            <img id="pager-clear-closed" alt="Design render of the Meshtura Pager closed in the clear case, with the circuit board showing through the case" />
+            <figcaption>Design render &mdash; not a photograph. The Pager closed in the clear
+               case.</figcaption>
+          </figure>
+          <figure>
+            <img id="pager-black-closed" alt="Design render of the Meshtura Pager closed in the solid black case, with the message light glowing in the lid" />
+            <figcaption>Design render &mdash; not a photograph. The Pager closed in black,
+               with the message light glowing.</figcaption>
+          </figure>
+          <figure>
+            <img id="pager-tints" alt="Design render of five Meshtura Pager units in the five clear resin case tin

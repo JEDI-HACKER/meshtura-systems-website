@@ -1,15 +1,12 @@
-; gap:10px; flex-wrap:wrap}
-      .pv-swatch{width:46px; height:46px; border-radius:50%; border:2px solid var(--line); cursor:pointer; padding:0; min-height:0}
-      .pv-swatch.active{border-color:var(--accent); box-shadow:0 0 0 3px color-mix(in srgb, var(--accent) 30%, transparent)}
-      .pv-swatch-name{margin-top:10px; font-weight:600; font-size:.97rem}
-      .pv-leds{display:flex; gap:9px; flex-wrap:wrap}
-      .pv-led{width:34px; height:34px; border-radius:50%; border:2px solid var(--line); cursor:pointer; padding:0; min-height:0}
-      .pv-led.active{border-color:var(--accent); box-shadow:0 0 0 3px color-mix(in srgb, var(--accent) 30%, transparent)}
-      .pv-note{color:var(--ink-faint); font-size:.88rem; line-height:1.5; margin:10px 0 0}
+rem; color:var(--ink-faint); margin-top:8px}
+
+
+      /* ---------- pager figures ---------- */
+      section#pager figure{margin:0 0 22px}
+      section#pager figcaption{font-size:.9rem; color:var(--ink-faint); line-height:1.55; margin-top:10px}
+      section#pager figure img{width:100%; height:auto; display:block; border-radius:14px; border:1px solid var(--line)}
       @media (max-width:640px){
         section#pager .extra{padding:20px 18px}
-        .viewer-head{padding:18px 18px 0}
-        .pv-controls{padding:18px}
         .facts li{font-size:1rem}
       }
       /* ---------- shop ---------- */
@@ -30,4 +27,5 @@
       .badge{flex:none; font-family:"JetBrains Mono",monospace; font-size:.75rem; font-weight:600; padding:5px 9px; border-radius:6px; margin-top:2px}
       .badge.done{background:color-mix(in srgb, var(--accent) 16%, transparent); color:var(--accent)}
       .badge.doing{background:color-mix(in srgb, var(--amber) 18%, transparent); color:var(--amber)}
-    
+      .status-list h3{margin:0 0 4px; font-size:1.02rem}
+      .status-list p{margin:0; font

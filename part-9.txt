@@ -1,5 +1,4 @@
-  .status-list h3{margin:0 0 4px; font-size:1.02rem}
-      .status-list p{margin:0; font-size:.94rem; color:var(--ink-soft)}
+-size:.94rem; color:var(--ink-soft)}
 
       /* ---------- contact / footer ---------- */
       .contact-box{background:var(--bg-raise); border:1px solid var(--line); border-radius:16px; padding:28px}
@@ -24,6 +23,4 @@
       .shorts-grid .vbody{padding:10px 12px 12px}
       .shorts-grid h3{font-size:.95rem}
       .apps{display:grid;grid-template-columns:1fr 1fr 1fr;gap:22px}
-      @media (max-width:900px){ .apps{grid-template-columns:1fr} }
-      .app{background:var(--bg-raise);border:1px solid var(--line);border-radius:16px;padding:24px;display:flex;flex-direction:column;gap:12px}
-      .app h3{font-family:"Archivo Expanded","Archivo",sans-serif;font-size:1.3r
+  
