@@ -26,8 +26,8 @@ ts: Clear, Clear Green, Clear Blue, Clear Red and Clear Black (smoke)" />
           (async () => {
             const pics = [
               ['pager-clear-open', 3],
-              ['pager-black-open', 2],
-              ['pager-clear-closed', 1],
+              ['pager-black-open', 3],
+              ['pager-clear-closed', 2],
               ['pager-black-closed', 1]
             ];
             for (const [id, n] of pics) {
