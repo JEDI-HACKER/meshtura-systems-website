@@ -105,13 +105,29 @@ voice with no scrambling, so it can be used on any channel — the amateur bands
 included, where scrambling is not allowed. PRN 2 and PRN 555 cannot hear each
 other; pick the one that fits the channel.</p>
 <p>
-<a class="btn" href="wavex-dm32-1.6-prn1-installer.html">Open the PRN 555 installer</a>
+<label for="prnver"><strong>Version:</strong></label>
+<select id="prnver">
+<option value="wavex-dm32-1.6-prn1-installer.html" selected>PRN</option>
+<option value="wavex-dm32-1.6-prn1-installer-remix.html">PRN Remix</option>
+</select>
 </p>
+<p>
+<a class="btn" id="prninstall" href="wavex-dm32-1.6-prn1-installer.html">Open the PRN 555 installer</a>
+</p>
+<p id="prnremixnote" style="display:none"><strong>PRN Remix</strong> is the newer
+build of the same firmware. The home screen carries a live spectrum and waterfall
+under the big frequency, the menu is a carousel of pictures with the name under
+each one — turn the knob to browse, press OK to open — and the boot wordmark
+fills the screen and cycles through colours while the robot voice speaks, the
+words “hack the world” appearing under it one at a time in time with the voice.
+Everything on the radio’s screens that said WaveX now says PRN 555. Everything
+else — every mode, APRS, the games, the Spec app and the Stage 2 channel write —
+is the same as PRN, and your channels and settings carry over.</p>
 <p>The installer opens in Chrome or Edge, like the WaveX one: radio into update mode
 (<strong>PTT + SK1 held while turning on</strong>, until the green light), pick the plain
 <strong>01.049</strong> stock file when it asks — that codec is for the radio's other digital
 modes; PRN 555 itself needs none — and flash. The version on the radio reads
-<strong>1.6-prn13</strong>. The boot has a voice now: a synthesised robot says “PRN 555 — hack the world” as the PRN555 logo grows in, brighter and calmer than before, with light effects timed to the words. There is no beat any more — just the voice. This build also unlocks dPMR transmit, as it sits on our
+<strong id="prnvernum">1.6-prn13</strong>. The boot has a voice now: a synthesised robot says “PRN 555 — hack the world” as the PRN555 logo grows in, brighter and calmer than before, with light effects timed to the words. There is no beat any more — just the voice. This build also unlocks dPMR transmit, as it sits on our
 dPMR build — and dPMR transmit now works right across the radio's whole range,
 VHF and UHF. It also adds a PRN theme for the radio: Settings › Display & sound ›
 Theme › PRN turns the menus combat red — the text itself is white now, so it reads clearly. New in this build: the games have been swapped for a fresh set — Pac-Man, Breakout, Driver, Asteroids and Pong stay, and twelve new ones join them: Light Cycles, Stacker, Meteor Dodge, Tank Duel, Sub Hunt, Maze Runner, Dice Roll, High or Low, Reflex Grid, Slider, Bug Squash and Stop Clock; seventeen games in all, in a scrolling menu. There is a new theme too: Settings › Display & sound › Theme › Silhouette turns the screens black with pink outlines, and whatever is selected turns yellow. New in this build: the Pager app sends POCSAG pages as well as receiving them — press SK1 in the Pager, type the capcode, pick 512, 1200 or 2400 baud and the message, and it goes out on the frequency the Pager is sitting on, DAPNET’s 439.9875 included. New in this build: five more apps — DSC listens on marine channel 70 (156.525) and shows the calls it decodes (receive only: the radio will not transmit there), SONDE tracks Vaisala RS41 radiosondes on 400–406 MHz and shows where the sonde is, how high and how fast, ACARS listens on 131.725 and shows the aircraft messages it can decode, SELCALL hears and sends five-tone selcall (CCIR, ZVEI and EEA — sending only on the business channels), and PEAK beeps faster as a signal gets stronger, for peaking an aerial by ear. New in this build: the radio talks — give the Speak action a key (Settings › key actions) and it reads out the channel, frequency, mode, battery and signal in the boot’s robot voice, and Tools › Voice & remote can read new pager messages aloud as they land. That same place sets the remote code: with one set, another radio can run this one by DTMF — repeater on or off, channel up or down, a find-me beep and flash, and the battery or status reported back in counted beeps. The remote stays off until a code is set. New in this build: the games are thirty now — five new driving games (Rally Rush, Slalom, Night Drive, Hill Jump and Pursuit) and five new shooters (Star Raider, Worm Blaster, Sky Shield, Flak Gun and Swoop) join the returning classics: Pac-Man and Invaders head the menu, with Breakout, Asteroids, Snake, Tetris, Pong, Crosser, Lander, Flappy, 2048, Light Cycles, Minesweeper, Simon, Reaction, Maze Runner, Stacker, Driver, Tank Duel and Sub Hunt — thirty in all, in the same scrolling menu. New in this build: the ACARS app plots the aircraft it hears — a list sorted by distance and a plot around your position, with altitude, speed and heading where the messages carry them (it plots only aircraft whose own messages carry a position; it is not ADS-B). New in this build: the Pager has a “My number” setting — put your own pager number in and pages sent to it are marked (you) in the list and get their own beep. New in this build: transmit power is ten steps, PWR 1 to PWR 10, in place of Low, Medium and High — step 10 is the old High, and channels written with High still get full power. And the keypad types @ now (tap the 1 key), so an email address can be typed into an APRS message for the EMAIL-2 gateway. New in this build: transmit power is a true ten steps everywhere now — the channel setting and the TX-power key run 1 to 10 just like the radio setting, the spoken readout says “TX power” and the number, and the step is coloured by level wherever it shows: red at step 1, through orange and yellow, to green at step 10. New in this build: the games shelf has been swapped again — the driving games, 2048, Simon, Maze Runner, Reaction and Stacker have come out, and eleven new ones have gone in: Meteor Dodge, Star Catch, Vault, Tunnel, Turret, Gold Rush, Parachute, Whack, Pairs, Sky Jump and Treasure — thirty in all — and Flak Gun’s sky draws properly now. New in this build: the Business channels are PRN 555 digital scrambled — the ten Simple UK channels carry it with transmit set, the two Gatwick ground-operations channels stay listen-only, and all twelve sit together in a new Business Digital zone as well. New in this build: a Spec app — a spectrum scope with a scrolling waterfall. It sweeps the band around where the radio is sitting, draws the live trace across the top and lays every sweep down as a new row of the waterfall under it, the colours running from red for the weakest through yellow to green for the strongest; the strongest signal in the sweep is named with its frequency and its level, and OK takes the radio there to listen. It only ever receives. New in this build: the Spec app’s colours are a plain three-colour strength scale — red for the weakest signal, yellow in the middle and green for the strongest, the same treatment as the transmit-power steps — across the trace, the waterfall and the readout alike, with a pink marker. The Repeater app is still there, recording an FM over, up to 15 seconds, and playing it back once it ends. Baofeng stock firmware can always go back on the same way.
@@ -128,4 +144,13 @@ Meshtura Systems · Crawley, West Sussex · <a href="mailto:meshturasystems@gmai
 <a href="../">Home</a> · <a href="../flasher/">Meshtura flasher</a>
 </footer>
 </div>
+<script>
+var pv = document.getElementById('prnver');
+pv.onchange = function () {
+  var remix = pv.value.indexOf('remix') >= 0;
+  document.getElementById('prninstall').href = pv.value;
+  document.getElementById('prnvernum').textContent = remix ? '1.6-prn14' : '1.6-prn13';
+  document.getElementById('prnremixnote').style.display = remix ? '' : 'none';
+};
+</script>
 </body></html>
