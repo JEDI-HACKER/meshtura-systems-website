@@ -115,14 +115,24 @@ other; pick the one that fits the channel.</p>
 <a class="btn" id="prninstall" href="wavex-dm32-1.6-prn1-installer.html">Open the PRN 555 installer</a>
 </p>
 <p id="prnremixnote" style="display:none"><strong>PRN Remix</strong> is the newer
-build of the same firmware. The home screen carries a live spectrum and waterfall
-under the big frequency, the menu is a carousel of pictures with the name under
-each one — turn the knob to browse, press OK to open — and the boot wordmark
-fills the screen and cycles through colours while the robot voice speaks, the
-words “hack the world” appearing under it one at a time in time with the voice.
-Everything on the radio’s screens that said WaveX now says PRN 555. Everything
-else — every mode, APRS, the games, the Spec app and the Stage 2 channel write —
-is the same as PRN, and your channels and settings carry over.</p>
+build of the same firmware. The home screen is neon now: the frequency in big
+green seven-segment digits like a calculator’s, the clock at the top, the second
+channel in its own outlined box along the bottom, the battery percentage inside
+the battery icon, and the signal bar restyled in its usual colours — the live
+spectrum that sat under the frequency in the first Remix has come back out (the
+Spec app still has it). The menu is a carousel of pictures in neon colours —
+turn the knob to browse, press OK to open — and Settings › Display &amp; sound ›
+Menu style can swap it for a phone-style layout instead: pages of tiles with a
+favourites dock along the bottom (Phone, Pager, Spectrum, Text, Settings). New
+in this build: a Packet app — AX.25 connected packet radio on the APRS
+frequency. Call another packet station from the radio itself, or set the cable
+to Packet (Settings › Cable) and type to the other end from a laptop, small
+files included. The boot wordmark fills the screen and cycles through colours
+while the robot voice speaks, the words “hack the world” appearing under it one
+at a time in time with the voice. Everything on the radio’s screens that said
+WaveX now says PRN 555. Everything else — every mode, APRS, the games, the Spec
+app and the Stage 2 channel write — is the same as PRN, and your channels and
+settings carry over.</p>
 <p>The installer opens in Chrome or Edge, like the WaveX one: radio into update mode
 (<strong>PTT + SK1 held while turning on</strong>, until the green light), pick the plain
 <strong>01.049</strong> stock file when it asks — that codec is for the radio's other digital
@@ -149,7 +159,7 @@ var pv = document.getElementById('prnver');
 pv.onchange = function () {
   var remix = pv.value.indexOf('remix') >= 0;
   document.getElementById('prninstall').href = pv.value;
-  document.getElementById('prnvernum').textContent = remix ? '1.6-prn14' : '1.6-prn13';
+  document.getElementById('prnvernum').textContent = remix ? '1.6-prn15' : '1.6-prn13';
   document.getElementById('prnremixnote').style.display = remix ? '' : 'none';
 };
 </script>
