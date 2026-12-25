@@ -123,14 +123,19 @@ spectrum that sat under the frequency in the first Remix has come back out (the
 Spec app still has it). The menu is a carousel of pictures in neon colours —
 turn the knob to browse, press OK to open — and Settings › Display &amp; sound ›
 Menu style can swap it for a phone-style layout instead: pages of tiles with a
-favourites dock along the bottom (Phone, Pager, Spectrum, Text, Settings). New
-in this build: a Packet app — AX.25 connected packet radio on the APRS
+favourites dock along the bottom (Phone, Pager, Spectrum, Text, Settings). This
+build adds a third shape to that same setting: List — one app to a row, a small
+neon icon and the name, the chosen row ringed in its own neon colour. The Packet
+app is here too — AX.25 connected packet radio on the APRS
 frequency. Call another packet station from the radio itself, or set the cable
 to Packet (Settings › Cable) and type to the other end from a laptop, small
-files included. The boot wordmark fills the screen and cycles through colours
+files included. The games have all changed: the old thirty are gone, and in
+their place are ten shoot-’em-ups — Star Siege, Sky Strike, Sidewind, Rockfall,
+Last Battery, Dive Squadron, Arena, Rescue Run, Dreadnought and the timed Range
+Master. The boot wordmark fills the screen and cycles through colours
 while the robot voice speaks, the words “hack the world” appearing under it one
 at a time in time with the voice. Everything on the radio’s screens that said
-WaveX now says PRN 555. Everything else — every mode, APRS, the games, the Spec
+WaveX now says PRN 555. Everything else — every mode, APRS, the Spec
 app and the Stage 2 channel write — is the same as PRN, and your channels and
 settings carry over.</p>
 <p>The installer opens in Chrome or Edge, like the WaveX one: radio into update mode
@@ -159,7 +164,7 @@ var pv = document.getElementById('prnver');
 pv.onchange = function () {
   var remix = pv.value.indexOf('remix') >= 0;
   document.getElementById('prninstall').href = pv.value;
-  document.getElementById('prnvernum').textContent = remix ? '1.6-prn15' : '1.6-prn13';
+  document.getElementById('prnvernum').textContent = remix ? '1.6-prn16' : '1.6-prn13';
   document.getElementById('prnremixnote').style.display = remix ? '' : 'none';
 };
 </script>
