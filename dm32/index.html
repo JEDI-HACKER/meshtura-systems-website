@@ -28,8 +28,21 @@ footer{border-top:1px solid var(--line);margin-top:40px;padding:18px 0 30px;colo
 .small{font-size:.88rem;color:var(--faint)}
 ol,ul{padding-left:1.3em}
 
-/* ---- the installer tool, in this page ---- */.tool * { box-sizing:border-box; }.tool { max-width:720px; margin:0 auto; }.tool h2 { font-size:17px; margin:0 0 8px; }.tool .card { background:var(--card); border-radius:16px; padding:18px; margin:0 0 14px; }.tool ol { margin:0 0 12px; padding-left:22px; }.tool li { margin:3px 0; }.tool .row { display:flex; gap:10px; flex-wrap:wrap; align-items:center; }.tool button { font:inherit; font-weight:600; border:0; border-radius:12px; padding:11px 18px; cursor:pointer; background:var(--blue); color:#20093a; }.tool button.alt { background:var(--group); color:var(--text); }.tool button:disabled { opacity:.4; cursor:not-allowed; }.tool button:focus-visible, .tool input:focus-visible { outline:3px solid var(--cyan); outline-offset:2px; }.tool label.choice { display:flex; gap:12px; align-items:flex-start; background:var(--group); border-radius:12px; padding:12px; margin:8px 0; cursor:pointer; }.tool label.choice input { margin-top:5px; accent-color:var(--blue); }.tool .betabox { border:2px solid #ff3b30; background:rgba(255,59,48,.14); color:#ffe1de; border-radius:12px; padding:12px 14px; margin:0 0 14px; }.tool .betabox b.t { color:#ff6b61; font-size:1.05em; }.tool .betabox label { display:flex; gap:10px; align-items:flex-start; font-weight:700; color:#fff; margin-top:10px; cursor:pointer; }.tool .betabox input { flex:none; width:20px; height:20px; accent-color:#ff3b30; }.tool label.agree { display:flex; gap:10px; align-items:flex-start; font-weight:600; margin:10px 0 0; }.tool label.agree input { width:20px; height:20px; accent-color:var(--blue); }.tool .small { color:var(--dim); font-size:14px; }.tool .status { margin:12px 0 0; min-height:1.5em; font-weight:600; }.tool .status.ok { color:var(--green); }.tool .status.bad { color:var(--red); }.tool .status.ask { background:var(--group); border-left:4px solid var(--orange); border-radius:10px; padding:10px 12px; }.tool .bar { height:10px; background:var(--group); border-radius:999px; overflow:hidden; margin-top:12px; }.tool .bar > div { height:100%; width:0; background:linear-gradient(90deg,var(--green),var(--cyan)); transition:width .2s; }.tool .stage { margin-top:16px; background:#1a0b2e; border:1px solid var(--sep); border-radius:14px; padding:14px 12px 12px; }.tool .wordmark { font-family:"Arial Black","Archivo Black",Arial,sans-serif; font-weight:900; font-size:34px; letter-spacing:3px; color:var(--combat); text-align:center; text-shadow:0 0 18px rgba(199,125,255,.35); transition:transform .06s; }.tool .wordmark.hit { transform:scale(1.05); }.tool .wordmark.done { color:#e599f7; text-shadow:0 0 26px rgba(199,125,255,.75); }.tool .wordmark img { width:min(430px,86%); height:auto; display:block; margin:0 auto; border-radius:6px; animation:msflicker 1.5s steps(1,end) 1 both; }.tool .wordmark.done img { filter:drop-shadow(0 0 14px rgba(199,125,255,.85)); }.tool @keyframes msflicker { 0% { opacity:.04; } 7% { opacity:.85; } 11% { opacity:.08; } 19% { opacity:1; } 24% { opacity:.18; } 33% { opacity:.9; } 39% { opacity:.3; } 51% { opacity:1; } 57% { opacity:.45; } 68% { opacity:1; } 74% { opacity:.6; } 100% { opacity:1; } }
-  .beatgrid { margin-top:12px; }.tool .beatrow { display:grid; grid-template-columns:repeat(32,1fr); gap:2px; margin-top:2px; }.tool .beatrow i { height:9px; border-radius:2px; background:#1e0b33; display:block; }.tool .beatrow i.hasK { background:#4b2a63; }.tool .beatrow i.hasS { background:#3a1c5c; }.tool .beatrow i.hasH { background:#2e1a47; height:6px; }.tool .beatrow i.now { outline:1px solid rgba(229,153,247,.55); outline-offset:0; }.tool .beatrow i.fireK { background:#e599f7; box-shadow:0 0 7px #e599f7; }.tool .beatrow i.fireS { background:#c77dff; box-shadow:0 0 7px #c77dff; }.tool .beatrow i.fireH { background:#f3d9fa; box-shadow:0 0 5px #f3d9fa; }.tool .legend { color:var(--dim); font-size:12px; text-align:center; margin-top:8px; }.tool .legend b.k { color:#e599f7; }.tool .legend b.s { color:#c77dff; }.tool .legend b.h { color:#f3d9fa; }.tool pre { background:#1a0b2e; border-radius:12px; padding:12px; font:12px/1.45 ui-monospace, Consolas, monospace; max-height:260px; overflow:auto; white-space:pre-wrap; margin:10px 0 0; color:#e9def7; }.tool .warn { background:#2b1d10; border-radius:12px; padding:12px 14px; margin:0 0 12px; }.tool .warn b { color:var(--orange); }.tool .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(200px,1fr)); gap:8px 12px; }.tool .grid label { display:flex; flex-direction:column; font-size:14px; color:var(--dim); }.tool input, .tool select { font:inherit; background:var(--group); color:var(--text); border:1px solid var(--sep); border-radius:8px; padding:6px 8px; }.tool table { border-collapse:collapse; font-size:13px; }.tool th { color:var(--dim); text-align:left; font-weight:600; padding:4px; position:sticky; top:0; background:var(--card); }.tool .rm { display:grid; grid-template-columns:minmax(240px,300px) 1fr; gap:16px; align-items:start; }@media (max-width:640px) {.tool .rm { grid-template-columns:1fr; } }.tool .phone { background:#000; border:2px solid var(--sep); border-radius:28px; padding:14px; }.tool .phone .face { background:var(--card); border-radius:16px; padding:12px 14px; }.tool .phone .nm { font-weight:700; }.tool .phone .fq { font-size:34px; font-weight:700; letter-spacing:.5px; line-height:1.1; }.tool .phone .fq.tx { color:var(--red); }.tool .pill { display:inline-block; border-radius:999px; padding:2px 10px; font-weight:700; font-size:13px; margin:6px 4px 0 0; }.tool .meter { display:flex; gap:3px; margin:10px 0 2px; }.tool .meter i { flex:1; height:9px; border-radius:3px; background:var(--group); }.tool .phone .who { margin-top:8px; font-weight:600; min-height:1.4em; }.tool .phone .foot { color:var(--dim); font-size:13px; margin-top:6px; }.tool .keys { display:grid; grid-template-columns:repeat(4,1fr); gap:6px; margin-top:12px; }.tool .keys button { padding:9px 0; border-radius:10px; background:var(--group); font-size:15px; }.tool .keys button.ok { background:var(--blue); }.tool .keys button.ptt { background:var(--red); grid-column:span 4; }.tool .msgs { background:#1a0b2e; border-radius:12px; padding:10px; height:180px; overflow:auto; font-size:14px; }.tool .msgs div { margin:4px 0; padding:6px 10px; border-radius:14px; max-width:85%; }.tool .msgs .in { background:var(--group); }.tool .msgs .out { background:var(--blue); margin-left:auto; }.tool td { padding:2px; }.tool td input { width:100%; min-width:64px; padding:4px 6px; }.tool td:first-child { color:var(--dim); padding-right:6px; }.tool #unsupported { display:none; color:var(--red); font-weight:600; }
+/* ---- the installer tool, in this page ---- */.tool * { box-sizing:border-box; }.tool { max-width:720px; margin:0 auto; }.tool h2 { font-size:17px; margin:0 0 8px; }.tool .card { background:var(--card); border-radius:16px; padding:18px; margin:0 0 14px; }.tool ol { margin:0 0 12px; padding-left:22px; }.tool li { margin:3px 0; }.tool .row { display:flex; gap:10px; flex-wrap:wrap; align-items:center; }.tool button { font:inherit; font-weight:600; border:0; border-radius:12px; padding:11px 18px; cursor:pointer; background:var(--blue); color:#20093a; }.tool button.alt { background:var(--group); color:var(--text); }.tool button:disabled { opacity:.4; cursor:not-allowed; }.tool button:focus-visible, .tool input:focus-visible { outline:3px solid var(--cyan); outline-offset:2px; }.tool label.choice { display:flex; gap:12px; align-items:flex-start; background:var(--group); border-radius:12px; padding:12px; margin:8px 0; cursor:pointer; }.tool label.choice input { margin-top:5px; accent-color:var(--blue); }.tool .betabox { border:2px solid #ff3b30; background:rgba(255,59,48,.14); color:#ffe1de; border-radius:12px; padding:12px 14px; margin:0 0 14px; }.tool .betabox b.t { color:#ff6b61; font-size:1.05em; }.tool .betabox label { display:flex; gap:10px; align-items:flex-start; font-weight:700; color:#fff; margin-top:10px; cursor:pointer; }.tool .betabox input { flex:none; width:20px; height:20px; accent-color:#ff3b30; }.tool label.agree { display:flex; gap:10px; align-items:flex-start; font-weight:600; margin:10px 0 0; }.tool label.agree input { width:20px; height:20px; accent-color:var(--blue); }.tool .small { color:var(--dim); font-size:14px; }.tool .status { margin:12px 0 0; min-height:1.5em; font-weight:600; }.tool .status.ok { color:var(--green); }.tool .status.bad { color:var(--red); }.tool .status.ask { background:var(--group); border-left:4px solid var(--orange); border-radius:10px; padding:10px 12px; }.tool .bar { height:10px; background:var(--group); border-radius:999px; overflow:hidden; margin-top:12px; }.tool .bar > div { height:100%; width:0; background:linear-gradient(90deg,var(--green),var(--cyan)); transition:width .2s; }.tool .stagelog { margin-top:14px; }
+.tool .srow { display:flex; align-items:center; gap:10px; margin:7px 0; }
+.tool .srow .slab { font-weight:600; color:var(--dim); }
+.tool .srow.run .slab { color:var(--ink); }
+.tool .ring { position:relative; width:34px; height:34px; flex:none; }
+.tool .ring svg { display:block; width:34px; height:34px; }
+.tool .ring .trk { fill:none; stroke:var(--group); stroke-width:4; }
+.tool .ring .arc { fill:none; stroke:var(--accent); stroke-width:4; stroke-linecap:round; stroke-dasharray:25 76; transform-origin:20px 20px; }
+.tool .srow.run .ring .arc { animation:sspin .9s linear infinite; }
+.tool .srow.done .ring .arc { stroke:var(--green); stroke-dasharray:101 101; }
+.tool .srow.fail .ring .arc { stroke:var(--red); stroke-dasharray:101 101; }
+.tool .ring .glyph { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size:15px; font-weight:800; }
+.tool .srow.done .ring .glyph { color:var(--green); }
+.tool .srow.fail .ring .glyph { color:var(--red); }
+@keyframes sspin { to { transform:rotate(360deg); } }.tool pre { background:#1a0b2e; border-radius:12px; padding:12px; font:12px/1.45 ui-monospace, Consolas, monospace; max-height:260px; overflow:auto; white-space:pre-wrap; margin:10px 0 0; color:#e9def7; }.tool .warn { background:#2b1d10; border-radius:12px; padding:12px 14px; margin:0 0 12px; }.tool .warn b { color:var(--orange); }.tool .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(200px,1fr)); gap:8px 12px; }.tool .grid label { display:flex; flex-direction:column; font-size:14px; color:var(--dim); }.tool input, .tool select { font:inherit; background:var(--group); color:var(--text); border:1px solid var(--sep); border-radius:8px; padding:6px 8px; }.tool table { border-collapse:collapse; font-size:13px; }.tool th { color:var(--dim); text-align:left; font-weight:600; padding:4px; position:sticky; top:0; background:var(--card); }.tool .rm { display:grid; grid-template-columns:minmax(240px,300px) 1fr; gap:16px; align-items:start; }@media (max-width:640px) {.tool .rm { grid-template-columns:1fr; } }.tool .phone { background:#000; border:2px solid var(--sep); border-radius:28px; padding:14px; }.tool .phone .face { background:var(--card); border-radius:16px; padding:12px 14px; }.tool .phone .nm { font-weight:700; }.tool .phone .fq { font-size:34px; font-weight:700; letter-spacing:.5px; line-height:1.1; }.tool .phone .fq.tx { color:var(--red); }.tool .pill { display:inline-block; border-radius:999px; padding:2px 10px; font-weight:700; font-size:13px; margin:6px 4px 0 0; }.tool .meter { display:flex; gap:3px; margin:10px 0 2px; }.tool .meter i { flex:1; height:9px; border-radius:3px; background:var(--group); }.tool .phone .who { margin-top:8px; font-weight:600; min-height:1.4em; }.tool .phone .foot { color:var(--dim); font-size:13px; margin-top:6px; }.tool .keys { display:grid; grid-template-columns:repeat(4,1fr); gap:6px; margin-top:12px; }.tool .keys button { padding:9px 0; border-radius:10px; background:var(--group); font-size:15px; }.tool .keys button.ok { background:var(--blue); }.tool .keys button.ptt { background:var(--red); grid-column:span 4; }.tool .msgs { background:#1a0b2e; border-radius:12px; padding:10px; height:180px; overflow:auto; font-size:14px; }.tool .msgs div { margin:4px 0; padding:6px 10px; border-radius:14px; max-width:85%; }.tool .msgs .in { background:var(--group); }.tool .msgs .out { background:var(--blue); margin-left:auto; }.tool td { padding:2px; }.tool td input { width:100%; min-width:64px; padding:4px 6px; }.tool td:first-child { color:var(--dim); padding-right:6px; }.tool #unsupported { display:none; color:var(--red); font-weight:600; }
 
 </style></head>
 <body><div class="wrap">
@@ -178,12 +191,7 @@ changes are published under GPL-3.0 too — email
       <button id="btnGo" disabled>Connect and install</button>
       <button id="btnSim" class="alt">Practice without a radio</button>
     </div>
-    <div class="stage" id="msStage">
-      <div class="wordmark" id="msWord"><img id="msLogo" alt="PRN 555" src="data:image/webp;base64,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"></div>
-      <div class="beatgrid" id="msGrid" aria-hidden="true"></div>
-      <div class="legend"><b class="k">■</b> kick&nbsp; <b class="s">■</b> snare&nbsp; <b class="h">■</b> hat — the Amen beat, made by this page while it installs. Full pattern when it's done.</div>
-      <div class="row" style="margin-top:10px;justify-content:center"><button id="msMute" class="alt" type="button">Sound: on</button></div>
-    </div>
+    <div class="stagelog" id="stageLog"></div>
     <div class="bar"><div id="fill"></div></div>
     <p class="status" id="st" role="status"></p>
   </div>
@@ -474,6 +482,7 @@ async function hello(link) {
 }
 
 async function install(link, img, name) {
+  Stages.next("Finding the radio");
   status("Looking for the radio in update mode…");
   if (!await hello(link)) throw new Error("NO_LOADER");
   if (!await expect(link, [0x4D, 0, 0, 0, 1], [0x4D, 1, 9], 1500, "mode")) throw new Error("LOADER_ODD");
@@ -486,6 +495,7 @@ async function install(link, img, name) {
   const h = new Uint8Array(128); const meta = new TextEncoder().encode(name + "\0" + img.length);
   h.set(meta.slice(0, 128));
   const c = crc16(h);
+  Stages.next("Erasing");
   status("Erasing the old firmware (up to 15 seconds)…", "ask");
   link.drop();
   await link.write(Uint8Array.from([0x00, 0xFF, ...h, c >> 8, c & 255]));
@@ -493,6 +503,7 @@ async function install(link, img, name) {
   log("erase -> " + hex(er));
   if (er[0] !== 0x06) throw new Error("ERASE_FAILED");
   const n = Math.ceil(img.length / BLOCK);
+  Stages.next("Writing");
   status("Installing… don't unplug the cable.", "ask");
   for (let k = 0; k < n; k++) {
     const blk = new Uint8Array(BLOCK); blk.set(img.subarray(k * BLOCK, (k + 1) * BLOCK));
@@ -512,6 +523,7 @@ async function install(link, img, name) {
   link.drop();
   await link.write(Uint8Array.of(0x04));
   log("done, " + n + " blocks; the radio restarts");
+  Stages.complete();
 }
 
 let fileImg = null, fileName = "";
@@ -923,19 +935,22 @@ const NoKeys = (() => {
   // stream: { buf, take(n), clear(), write(bytes) } on the cable at 115200. img: what the update mode would get (it goes
   // to 0x0300C000 on). on: { log, status, progress(fraction), signal, timeout }. Resolves { written, same }
   async function install(stream, img, on = {}) {
-    const log = on.log || (() => {}), status = on.status || (() => {}), progress = on.progress || (() => {});
+    const log = on.log || (() => {}), status = on.status || (() => {}), progress = on.progress || (() => {}), stage = on.stage || (() => {});
     const stub = new Stub(stream, log), univ = await stubImage();
     // the whole application area, blank after the firmware: Baofeng's update mode erases all of it before writing
     // (the codec slot included), so a radio installed this way ends up exactly as the update mode would leave it
     if (!img.length || img.length > APP_END - APP_START) throw new NkError("the firmware is too big for the radio");
     const data = new Uint8Array(APP_END - APP_START).fill(0xFF); data.set(img);
+    stage("Waiting for the radio");
     status("Now switch the radio on, normally, no keys (if it's on, switch it off and on again).", "ask");
     // the answer goes out every 30 ms from before the radio is on (RadioFoundry's web flasher always does this): the
     // boot ROM takes it only within about 48 ms of its greeting, too tight for many cables otherwise
     const r = await stub.waitForRom(on.timeout || 90000, { signal: on.signal, repeat: ROM_REPEAT });
+    stage("Loading the installer");
     status("The radio answered. Loading the installer into it...", "ask");
     await stub.loadThroughRom(univ, LOAD, (i, n) => progress(0.05 * i / n), { answered: r.answered });
     await stub.configure(BOARD);
+    stage("Checking it's a DM-32");
     status("Checking it's a DM-32...", "ask");
     if (!await stub.model()) {	// another radio on the same chip: nothing is written, it starts its own firmware again
       log("no " + MODEL + " in the bootloader: not a DM-32, nothing written");
@@ -943,8 +958,10 @@ const NoKeys = (() => {
       throw new NkError("this radio's bootloader doesn't name it a DM-32", "not-dm32");
     }
     const boot = await stub.bootSums();
+    stage("Writing");
     status("Writing the firmware. Don't switch the radio off.", "ask");
     const res = await stub.writeProgram(data, APP_START, (i, n) => progress(0.05 + 0.95 * i / n));
+    stage("Final check");
     if (await stub.bootSums() !== boot) throw new NkError("the bootloader area reads differently after the install");
     log("written " + res.written + " sectors, " + res.same + " already the same, all checked by CRC; bootloader unchanged; restarting the radio");
     await stub.resetChip();
@@ -971,7 +988,6 @@ const NKM = { "rom-none": "The radio didn't answer. Switch it off, click Connect
   "rom-block": "The radio didn't take the installer through the cable. Try again, or use update mode (PTT + SK1). Nothing was written.",
   "not-dm32": "This radio's bootloader doesn't say it's a DM-32 (BFUV32-V2), so nothing was written: it restarts into its own firmware. Is it the right radio for this page?" };
 async function run(sim) {
-  MS.prime();
   const sel = $("prnver").value;	// "prn" | "remix" | "stock", from the Version list in the PRN 555 section
   let img, name, kind;
   if (fileImg) { img = fileImg; name = fileName; kind = "file"; }
@@ -988,23 +1004,23 @@ async function run(sim) {
       log("with the voice codec from your Baofeng file (" + codecSlot.length + " bytes at 0x030E8000)");
     } }
   $("btnGo").disabled = $("btnSim").disabled = true; $("fill").style.width = "0";
-  MS.start();
+  Stages.reset();
   let link;
   try {
     link = sim ? new SimLink() : new Link(await pickPort());
     for (let i = 0; ; i++) { try { await link.open(); break; } catch (e) { if (sim || !(e && e.name === "NetworkError") || i >= 7) { link = null; throw e; } if (i === 0 && typeof pcBC !== "undefined" && pcBC) pcBC.postMessage("release"); await sleep(500); link = new Link(link.port); } }	// Windows: the port busy for a moment
     if (!sim && HOW() === "nokeys") {	// 1.2 (beta): through the radio's boot ROM, no keys
       log("port open, installing " + name + " (" + img.length + " bytes) without the keys, through the radio's boot ROM");
-      await NoKeys.install(nkStream(link), img, { log, status, progress: f => { $("fill").style.width = (f * 100).toFixed(1) + "%"; } });
+      await NoKeys.install(nkStream(link), img, { log, status, stage: s => Stages.next(s), progress: f => { $("fill").style.width = (f * 100).toFixed(1) + "%"; } });
     } else {
       log((sim ? "practice loader" : "port open") + ", installing " + name + " (" + img.length + " bytes)");
       await install(link, img, name);
     }
     status(sim ? "Practice run finished: with your radio it now restarts into " + (kind === "wavex" ? "Meshtura PRN 555." : kind === "stock" ? "Baofeng's stock firmware." : "the new firmware.")
                : "Installed. The radio restarts by itself" + (kind === "wavex" ? " into Meshtura PRN 555. If the screen stays dark, take the battery off and on." : kind === "stock" ? " into Baofeng's stock firmware." : "."), "ok");
-    MS.finish();
+    Stages.finish();
   } catch (e) {
-    MS.fail();
+    Stages.fail();
     const m = String(e && e.message || e);
     // 1.2: the no-keys way's own failures. Past the loader, a stop leaves the application area part written: the
     // bootloader and the boot ROM aren't touched, so either way installs again
@@ -1019,152 +1035,32 @@ async function run(sim) {
     $("btnSim").disabled = false; goGate();
   }
 }
-// ---- Meshtura PRN 555 show: the Amen beat, synthesised by this page (no audio files, no samples) ----
-// The pattern is the Amen break (The Winstons, "Amen Brother", 1969; drums: Gregory Coleman) written as a
-// 4-bar grid of 16th notes at 136 BPM: X = hit, x = ghost note, . = rest. Rows: K kick, S snare, H ride/hat.
-// Bar 1: the opening — kick on 1 and the "e" of 3, backbeat snares, ride 8ths with the skip note.
-// Bar 2: an extra kick on the "and" of 2, and the ride runs on over the bar line.
-// Bar 3: the snare answers itself — a ghost into beat 2 and a push on the "and" of 4.
-// Bar 4: the turnaround — the beat-4 snare, then two more snares crowding the bar line back to bar 1.
-const MS_BPM = 136;
-const MS_PAT = {
-  K: "X.........X....." + "X.....X...X....." + "X.........X....." + "X.........X.....",
-  S: "....X.......X..x" + "....X.......X..." + "...xX.......X.X." + "....X.......X.XX",
-  H: "X.X.X.XX.X.X.X.." + "X.X.X.X.X.X.X.XX" + "X.X.X.XX.X.X.X.." + "X.X.X.X.X.X.X.X."
-};
-const MS_STEPS = 64, MS_STEPDUR = 60 / MS_BPM / 4;
-const MS = (() => {
-  let ctx = null, master = null, noiseBuf = null, timer = null;
-  let step = 0, nextT = 0, playing = false, finaleArmed = false, finalePass = false, introPass = false, muted = false;
-  const cells = { K: [], S: [], H: [] };
-  const grid = $("msGrid");	// the beat display: two halves of 32 steps, one row per drum per half
-  for (let half = 0; half < 2; half++) for (const r of ["K", "S", "H"]) {
-    const row = document.createElement("div"); row.className = "beatrow";
-    for (let i = 0; i < 32; i++) {
-      const s = half * 32 + i, c = document.createElement("i");
-      if (MS_PAT[r][s] !== ".") c.className = "has" + r;
-      row.appendChild(c); cells[r][s] = c;
-    }
-    grid.appendChild(row);
+// ---- Install stages: one ring per stage, appearing in order in the Install card. A stage's ring
+// spins while that stage is running, and is ticked when the stage completes; if the install stops,
+// the ring of the stage it stopped in is crossed. The stages are the install's own: the two install
+// paths call Stages.next (or pass their stage names in) at the same points they set their status
+// line, and the bar below remains the overall progress for the whole install.
+const Stages = (() => {
+  let cur = null;	// the row of the stage running now
+  function row(label, cls) {
+    const r = document.createElement("div"); r.className = "srow " + cls;
+    const ring = document.createElement("span"); ring.className = "ring";
+    ring.innerHTML = "<svg viewBox=\"0 0 40 40\" aria-hidden=\"true\"><circle class=\"trk\" cx=\"20\" cy=\"20\" r=\"16\"></circle><circle class=\"arc\" cx=\"20\" cy=\"20\" r=\"16\"></circle></svg><span class=\"glyph\"></span>";
+    const lab = document.createElement("span"); lab.className = "slab"; lab.textContent = label;
+    r.appendChild(ring); r.appendChild(lab);
+    $("stageLog").appendChild(r);
+    return r;
   }
-  function prime() {	// called from the install click itself, so the browser lets the page make sound
-    if (!ctx) {
-      try {
-        ctx = new (window.AudioContext || window.webkitAudioContext)();
-        master = ctx.createGain(); master.gain.value = 0.45; master.connect(ctx.destination);
-        noiseBuf = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
-        const d = noiseBuf.getChannelData(0);
-        for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
-      } catch (e) { ctx = null; }
-    }
-    if (ctx && ctx.state === "suspended") ctx.resume();
-  }
-  function kick(t, v) {
-    const o = ctx.createOscillator(), g = ctx.createGain();
-    o.type = "sine";
-    o.frequency.setValueAtTime(155, t); o.frequency.exponentialRampToValueAtTime(47, t + 0.11);
-    g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.24);
-    o.connect(g); g.connect(master); o.start(t); o.stop(t + 0.26);
-  }
-  function snare(t, v) {
-    const n = ctx.createBufferSource(); n.buffer = noiseBuf;
-    const f = ctx.createBiquadFilter(); f.type = "bandpass"; f.frequency.value = 1900; f.Q.value = 0.8;
-    const g = ctx.createGain();
-    g.gain.setValueAtTime(v * 0.85, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.13);
-    n.connect(f); f.connect(g); g.connect(master); n.start(t, Math.random() * 0.5); n.stop(t + 0.15);
-    const o = ctx.createOscillator(), g2 = ctx.createGain();
-    o.type = "triangle"; o.frequency.value = 186;
-    g2.gain.setValueAtTime(v * 0.45, t); g2.gain.exponentialRampToValueAtTime(0.001, t + 0.08);
-    o.connect(g2); g2.connect(master); o.start(t); o.stop(t + 0.09);
-  }
-  function hat(t, v, open) {
-    const n = ctx.createBufferSource(); n.buffer = noiseBuf;
-    const f = ctx.createBiquadFilter(); f.type = "highpass"; f.frequency.value = 7600;
-    const g = ctx.createGain(), d = open ? 0.3 : 0.045;
-    g.gain.setValueAtTime(v * 0.45, t); g.gain.exponentialRampToValueAtTime(0.001, t + d);
-    n.connect(f); f.connect(g); g.connect(master); n.start(t, Math.random() * 0.5); n.stop(t + d + 0.02);
-  }
-  function light(s) {
-    for (const r of ["K", "S", "H"]) {
-      cells[r][(s + MS_STEPS - 1) % MS_STEPS].classList.remove("now", "fireK", "fireS", "fireH");
-      const c = cells[r][s];
-      c.classList.add("now");
-      if (MS_PAT[r][s] !== ".") c.classList.add("fire" + r);
-    }
-    if (MS_PAT.K[s] !== ".") { const w = $("msWord"); w.classList.add("hit"); setTimeout(() => w.classList.remove("hit"), 70); }
-  }
-  function clearLights() { for (const r of ["K", "S", "H"]) for (const c of cells[r]) c.classList.remove("now", "fireK", "fireS", "fireH"); }
-  function schedule(s, t) {
-    const k = MS_PAT.K[s], sn = MS_PAT.S[s], h = MS_PAT.H[s];
-    if (k !== ".") kick(t, 1);
-    if (sn !== ".") snare(t, sn === "x" ? 0.3 : 1);
-    if (h !== ".") hat(t, s % 16 === 0 ? 0.95 : 0.6, s % 16 === 14);
-    setTimeout(() => light(s), Math.max(0, (t - ctx.currentTime) * 1000));
-  }
-  function tick() {
-    while (nextT < ctx.currentTime + 0.12) {
-      schedule(step, nextT);
-      nextT += MS_STEPDUR; step++;
-      if (step >= MS_STEPS) {
-        step = 0;
-        if (finaleArmed && !finalePass) { finalePass = true; if (master) master.gain.setTargetAtTime(muted ? 0 : 0.9, ctx.currentTime, 0.05); }
-        else if (finalePass) { stopAll(true); return; }
-        else if (introPass) { stopAll(false); return; }
-      }
-    }
-  }
-  function stopAll(done) {
-    if (timer) { clearInterval(timer); timer = null; }
-    playing = false; finaleArmed = false; finalePass = false; introPass = false;
-    if (master && ctx) master.gain.setTargetAtTime(0, ctx.currentTime, 0.05);
-    if (done) { $("msWord").classList.add("done"); setTimeout(clearLights, MS_STEPDUR * 1000 + 80); }
-    else clearLights();
-  }
-  function start() {
-    prime();
-    $("msWord").classList.remove("done");
-    if (!ctx) return;
-    if (playing) {	// the opening beat is playing: the install takes the loop over where it stands
-      if (introPass) { introPass = false; master.gain.setTargetAtTime(muted ? 0 : 0.45, ctx.currentTime, 0.03); }
-      return;
-    }
-    playing = true; finaleArmed = false; finalePass = false; step = 0;
-    master.gain.setTargetAtTime(muted ? 0 : 0.45, ctx.currentTime, 0.03);
-    nextT = ctx.currentTime + 0.08;
-    timer = setInterval(tick, 25);
-  }
-  function finish() {	// install done: the loop finishes its bar, then one full pass at full volume
-    prime();
-    if (!ctx) { $("msWord").classList.add("done"); return; }
-    if (!playing) {	// the install was quicker than a bar: play the pattern once, full
-      playing = true; step = 0; finalePass = true;
-      master.gain.setTargetAtTime(muted ? 0 : 0.9, ctx.currentTime, 0.03);
-      nextT = ctx.currentTime + 0.08;
-      timer = setInterval(tick, 25);
-      return;
-    }
-    finaleArmed = true;
-  }
-  function fail() { if (playing) stopAll(false); }
-  function intro() {	// the page-opening treatment: the logo flickers on (CSS) and the beat plays once
-    prime();
-    if (!ctx || playing) return;
-    playing = true; introPass = true; finaleArmed = false; finalePass = false; step = 0;
-    master.gain.setTargetAtTime(muted ? 0 : 0.85, ctx.currentTime, 0.03);
-    nextT = ctx.currentTime + 0.08;
-    timer = setInterval(tick, 25);
-  }
-  $("msMute").onclick = () => {
-    muted = !muted;
-    $("msMute").textContent = muted ? "Sound: off" : "Sound: on";
-    if (master && ctx) master.gain.setTargetAtTime(muted ? 0 : (finalePass ? 0.9 : 0.45), ctx.currentTime, 0.02);
+  function mark(r, cls, glyph) { r.classList.remove("run"); r.classList.add(cls); r.querySelector(".glyph").textContent = glyph; }
+  function complete() { if (cur) { mark(cur, "done", "\u2713"); cur = null; } }
+  return {
+    reset() { cur = null; $("stageLog").innerHTML = ""; },
+    next(label) { complete(); cur = row(label, "run"); },
+    complete,
+    finish() { complete(); mark(row("Done", "done"), "done", "\u2713"); },
+    fail() { if (cur) { mark(cur, "fail", "\u2717"); cur = null; } }
   };
-  return { prime, start, finish, fail, intro };
 })();
-// A page can't make sound before the first touch (browser rule), so the opening beat starts on the
-// first click or tap anywhere on the page; the Connect and install press starts it at the latest.
-let msIntroDone = false;
-document.addEventListener("pointerdown", () => { if (!msIntroDone) { msIntroDone = true; MS.intro(); } });
 // ---- WaveX PC link (a radio running WaveX; src/port.c): AB CD cmd len(LE) payload sum8 -> AB CD cmd|80 ... ----
 const L = {"size":2144,"mem":40,"memsz":28,"nmem":64,"call":1832,"ssid":1842,"beacon":1843,"dmr_id":1844,"nxdn_id":1856,"nxdn_tg":1858,"nxdn_ran":1860,"x":1884,"m_rx":12,"m_tx":16,"m_rxt":20,"m_txt":22,"m_wide":24,"m_used":25};
 let pc = null, pcBuf = null, pcBusy = false;
@@ -1621,7 +1517,6 @@ async function ch2Write() {
   for (let s = 0; s < 48; s++) if (ch2Crc(CH2_IMG, s * 4096) !== CH2_CRCS[s]) throw new Error("the channel data in this page is damaged (sector " + s + "): download the page again");
   ch2St("Connecting to the radio\u2026");
   await ch2Link();
-  try { MS.start(); } catch (e) {}
   const order = []; for (let s = 1; s < 48; s++) order.push(s); order.push(0);
   let done = 0;
   for (const s of order) {
@@ -1639,12 +1534,11 @@ async function ch2Write() {
   for (let s = 0; s < 48; s++) { const v = (h[2 + 4 * s] | h[3 + 4 * s] << 8 | h[4 + 4 * s] << 16 | h[5 + 4 * s] << 24) >>> 0; if (v !== CH2_CRCS[s]) throw new Error("sector " + s + " didn't land right: press the button again"); }
   const n = await pcCmd("N");
   if (n[11] !== CH2_NZONE) throw new Error("the radio sees " + n[11] + " zones, not " + CH2_NZONE + ": press the button again");
-  try { MS.finish(); } catch (e) {}
   ch2St("Done \u2014 " + CH2_NREC + " channels in " + CH2_NZONE + " zones written and checked. Turn the radio off and on once to start clean.", "ok");
 }
 $("ch2Go").onclick = () => guard(async () => {
   try { await ch2Write(); }
-  catch (e) { try { MS.fail(); } catch (_) {} ch2St(String(e.message || e), "bad"); log("channels: " + e); }
+  catch (e) { ch2St(String(e.message || e), "bad"); log("channels: " + e); }
 });
 </script>
 </body></html>
