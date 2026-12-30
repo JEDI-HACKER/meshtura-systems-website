@@ -1,0 +1,5306 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Meshtura BT8200 / BJ-8300 — Programmer and Firmware Flasher</title>
+<meta name="description" content="Meshtura programmer and firmware flasher for the BinTolk BT8200 and Bajeton BJ-8300, including the BT8200 PRN 555 build. Channels, banks, settings, boot logo and roger beeps over the programming cable.">
+<style>
+  :root{
+    --bg:#000000; --panel:#141414; --panel2:#1f1f1f; --panel3:#2a2a2a;
+    --line:#3d3d3d; --text:#f4f4f4; --dim:#ababab; --faint:#7c7c7c;
+    --yellow:#ffd400; --yellow-dark:#8a7300; --black:#000000;
+  }
+  *{box-sizing:border-box}
+  html{background:var(--bg)}
+  body{margin:0;background:var(--bg);color:var(--text);
+    font-family:"Segoe UI",system-ui,-apple-system,Arial,sans-serif;font-size:16px;line-height:1.45}
+  a{color:var(--yellow)}
+  header{border-bottom:3px solid var(--yellow);background:var(--panel);padding:18px 20px 14px}
+  .wordmark{font-size:34px;font-weight:800;letter-spacing:4px;color:var(--yellow);line-height:1}
+  .subtitle{margin-top:6px;font-size:18px;color:var(--text)}
+  .buildname{color:var(--dim);font-size:14px;margin-top:2px}
+  main{max-width:1180px;margin:0 auto;padding:16px 16px 40px}
+  #connbar{position:sticky;top:0;z-index:20;background:var(--panel2);border:1px solid var(--line);
+    border-radius:10px;padding:12px 14px;margin-bottom:14px}
+  #connbar .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+  #status{font-weight:600}
+  #status .dot{display:inline-block;width:12px;height:12px;border-radius:50%;background:#555;
+    margin-right:8px;vertical-align:-1px;border:1px solid var(--line)}
+  #status.ready .dot{background:var(--yellow)}
+  #radioInfo{color:var(--dim);font-size:14px}
+  button{background:var(--panel3);color:var(--text);border:1px solid var(--line);border-radius:8px;
+    padding:10px 16px;font-size:16px;cursor:pointer}
+  button:hover:not(:disabled){border-color:var(--yellow)}
+  button:disabled{opacity:.42;cursor:not-allowed}
+  button.primary{background:var(--yellow);color:var(--black);border-color:var(--yellow);font-weight:700}
+  button.primary:hover:not(:disabled){background:#ffe14d}
+  #barWrap{display:none;margin-top:12px;background:#0a0a0a;border:1px solid var(--line);
+    border-radius:8px;height:26px;position:relative;overflow:hidden}
+  #bar{height:100%;width:0%;background:repeating-linear-gradient(45deg,var(--yellow) 0 14px,#e6bf00 14px 28px);
+    transition:width .25s ease}
+  #barLabel{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+    font-size:14px;font-weight:700;color:var(--text);text-shadow:0 1px 3px #000,0 0 6px #000}
+  nav.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+  nav.tabs button{border-radius:999px;padding:9px 18px}
+  nav.tabs button.active{background:var(--yellow);color:var(--black);border-color:var(--yellow);font-weight:700}
+  section.tab{display:none;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px}
+  section.tab.active{display:block}
+  h2{margin:0 0 10px;font-size:22px;color:var(--yellow)}
+  h3{margin:18px 0 8px;font-size:17px;color:var(--text)}
+  p{margin:8px 0}
+  ol.steps{margin:10px 0;padding-left:24px}
+  ol.steps li{margin:7px 0}
+  .warn{border:2px solid var(--yellow);background:#1a1700;border-radius:10px;padding:12px 16px;margin:14px 0}
+  .warn strong{color:var(--yellow)}
+  .note{color:var(--dim);font-size:14px}
+  .msg{margin:10px 0;padding:10px 14px;border-left:5px solid var(--yellow);background:var(--panel2);
+    border-radius:0 8px 8px 0;display:none;white-space:pre-wrap}
+  .msg.show{display:block}
+  .msg.bad{border-left-color:#ffffff;background:#262626;font-weight:600}
+  input[type="text"],input[type="search"],select,textarea{background:#0a0a0a;color:var(--text);
+    border:1px solid var(--line);border-radius:7px;padding:8px 10px;font-size:15px}
+  input:focus,select:focus,textarea:focus{outline:2px solid var(--yellow);outline-offset:1px}
+  label{font-size:14px;color:var(--dim)}
+  .toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:12px 0}
+  .filepick{display:inline-block}
+  .filepick input{display:none}
+  .filepick span{display:inline-block;background:var(--panel3);border:1px solid var(--line);
+    border-radius:8px;padding:10px 16px;cursor:pointer;font-size:16px;color:var(--text)}
+  .filepick span:hover{border-color:var(--yellow)}
+  .grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(300px,1fr);gap:16px}
+  @media (max-width:860px){.grid{grid-template-columns:1fr}}
+  .tablewrap{max-height:560px;overflow:auto;border:1px solid var(--line);border-radius:10px;background:#0a0a0a}
+  table{border-collapse:collapse;width:100%;font-size:14px}
+  th{position:sticky;top:0;background:var(--panel3);color:var(--yellow);text-align:left;
+    padding:8px 10px;border-bottom:2px solid var(--yellow-dark);z-index:2}
+  td{padding:6px 10px;border-bottom:1px solid #262626;white-space:nowrap}
+  tbody tr{cursor:pointer;color:var(--dim)}
+  tbody tr.saved{color:var(--text)}
+  tbody tr:hover{background:#1c1c1c}
+  tbody tr.selected{background:#2e2a00;color:var(--text);box-shadow:inset 4px 0 0 var(--yellow)}
+  .editor{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:14px}
+  .editor h3{margin-top:0;color:var(--yellow)}
+  .fields{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .fields .wide{grid-column:1/-1}
+  .fields label{display:block;margin-bottom:3px}
+  .fields input,.fields select{width:100%}
+  .checks{display:flex;flex-wrap:wrap;gap:8px 14px;margin:8px 0}
+  .checks label{color:var(--text);font-size:15px;display:flex;gap:6px;align-items:center}
+  input[type="checkbox"],input[type="radio"]{accent-color:var(--yellow);width:18px;height:18px}
+  .bankrow{display:grid;grid-template-columns:52px 1fr auto auto auto;gap:12px;align-items:center;
+    padding:8px 10px;border-bottom:1px solid #262626}
+  .bankrow .num{font-weight:700;color:var(--yellow)}
+  .bankrow .count{color:var(--dim);font-size:14px;min-width:110px}
+  @media (max-width:700px){.bankrow{grid-template-columns:40px 1fr}.bankrow .count{display:none}}
+  details.folder{border:1px solid var(--line);border-radius:10px;margin:10px 0;background:var(--panel2)}
+  details.folder summary{cursor:pointer;padding:12px 16px;font-weight:700;color:var(--yellow);
+    letter-spacing:1px;list-style:none}
+  details.folder summary::-webkit-details-marker{display:none}
+  details.folder summary::before{content:"▸ ";color:var(--dim)}
+  details.folder[open] summary::before{content:"▾ "}
+  .setgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px 18px;padding:6px 16px 16px}
+  .setgrid label{display:block;margin-bottom:3px}
+  .setgrid select,.setgrid input{width:100%}
+  #logoCanvas{width:320px;height:276px;image-rendering:pixelated;background:#000;
+    border:2px solid var(--line);border-radius:8px;display:block}
+  .roger{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:14px;margin:12px 0}
+  .roger h3{margin-top:0;color:var(--yellow)}
+  .roger textarea{width:100%;min-height:56px;font-family:Consolas,monospace}
+  #logPanel{margin-top:16px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 18px}
+  #logPanel h2{font-size:17px}
+  #log{font-family:Consolas,"Courier New",monospace;font-size:13.5px;max-height:240px;overflow:auto;
+    background:#050505;border:1px solid #262626;border-radius:8px;padding:10px 12px;white-space:pre-wrap}
+  footer{border-top:1px solid var(--line);color:var(--dim);font-size:14px;
+    padding:18px 20px 30px;text-align:center}
+  .kbd{background:var(--panel3);border:1px solid var(--line);border-bottom-width:3px;border-radius:6px;
+    padding:1px 8px;font-family:Consolas,monospace;font-size:14px;color:var(--yellow)}
+</style>
+</head>
+<body>
+<header>
+  <div class="wordmark">MESHTURA</div>
+  <div class="subtitle">BT8200 / BJ-8300 programmer and firmware flasher</div>
+  <div class="buildname">For the BinTolk BT8200 and Bajeton BJ-8300, including the BT8200 PRN 555 build. Works over the programming cable, straight from this page — nothing to install.</div>
+</header>
+<main>
+  <div id="connbar">
+    <div class="row">
+      <span id="status"><span class="dot"></span><span id="statusText">No cable chosen yet</span></span>
+      <button id="chooseBtn" class="primary">1. Choose cable</button>
+      <button id="readBtn" disabled>2. Read from radio</button>
+      <button id="writeBtn" disabled>3. Write to radio</button>
+      <span id="radioInfo"></span>
+    </div>
+    <div id="barWrap"><div id="bar"></div><div id="barLabel"></div></div>
+  </div>
+  <div id="topMsg" class="msg"></div>
+
+  <nav class="tabs" id="tabs">
+    <button data-tab="firmware" class="active">Firmware</button>
+    <button data-tab="channels">Channels</button>
+    <button data-tab="banks">Banks</button>
+    <button data-tab="settings">Settings</button>
+    <button data-tab="logo">Boot logo</button>
+    <button data-tab="roger">Roger beeps</button>
+    <button data-tab="backup">Backup</button>
+  </nav>
+
+  <section class="tab active" id="tab-firmware">
+    <h2>Firmware flasher</h2>
+    <p>This puts a firmware file (<span class="kbd">.anc</span>) onto the radio over the cable. Your channels, banks, settings, boot logo and roger beeps live in a separate part of the radio and are <strong>not</strong> touched by flashing.</p>
+    <ol class="steps">
+      <li>Charge the radio battery first.</li>
+      <li>Plug the programming cable into the radio and the computer.</li>
+      <li>Pick the firmware file below. This page checks it properly first — a wrong or damaged file is refused before anything is sent.</li>
+      <li>Put the radio in UPDATE mode: switch it <strong>off</strong>, hold <strong>both side PTT keys</strong> down, and switch it on while still holding them.</li>
+      <li>Press <strong>Flash firmware</strong> and pick the cable when the browser asks.</li>
+      <li>Wait for “Finished”. The first part is slow (about half a minute) — that is normal. The whole job takes a few minutes.</li>
+      <li>When it says finished, switch the radio off and back on normally.</li>
+    </ol>
+    <div class="warn">
+      <strong>While it is flashing:</strong> do not close this tab, do not unplug the cable, and do not switch the radio off. If the cable does come out, put the radio back in UPDATE mode and flash again — the part that accepts firmware is never overwritten.
+    </div>
+    <div class="toolbar">
+      <label class="filepick"><input type="file" id="fwFile" accept=".anc"><span>Pick firmware file (.anc)</span></label>
+      <button id="checkCableBtn">Check cable only</button>
+      <button id="flashBtn" class="primary" disabled>Flash firmware</button>
+      <button id="cancelFlashBtn" disabled>Cancel</button>
+    </div>
+    <div id="fwInfo" class="msg"></div>
+    <p class="note">“Check cable only” just proves this browser can open your cable at the slow speed the radio starts at. It sends nothing to the radio. Worth doing once before your first flash. Cancel only works before the radio answers — after that, stopping could leave it without firmware, so the button locks.</p>
+    <p class="note">First time with this page? Flash the same firmware that is already on the radio first, with a backup saved (Backup tab) — that proves the whole route before you change anything.</p>
+  </section>
+
+  <section class="tab" id="tab-channels">
+    <h2>Channels</h2>
+    <p>960 channels. Read from the radio first (button at the top), then edit here or import a channel file, then <strong>Write to radio</strong>.</p>
+    <div class="toolbar">
+      <input type="search" id="chSearch" placeholder="Search name or frequency" size="26">
+      <label class="checks" style="margin:0"><label><input type="checkbox" id="chSavedOnly" checked> Saved channels only</label></label>
+      <label class="filepick"><input type="file" id="csvFile" accept=".csv,text/csv"><span>Import channels (CSV)</span></label>
+      <button id="csvExportBtn">Export channels (CSV)</button>
+      <span id="chCount" class="note"></span>
+    </div>
+    <div id="chMsg" class="msg"></div>
+    <div class="grid">
+      <div class="tablewrap">
+        <table>
+          <thead><tr><th>#</th><th>Name</th><th>Receive</th><th>Transmit</th><th>Tones</th><th>Power</th><th>Mode</th><th>Banks</th></tr></thead>
+          <tbody id="chBody"></tbody>
+        </table>
+      </div>
+      <div class="editor" id="editor">
+        <h3 id="edTitle">Pick a channel</h3>
+        <div class="fields">
+          <div class="wide"><label for="edName">Name (up to 12 characters)</label><input type="text" id="edName" maxlength="12"></div>
+          <div><label for="edRx">Receive MHz</label><input type="text" id="edRx" inputmode="decimal" placeholder="446.00625"></div>
+          <div><label for="edTxMode">Transmit</label>
+            <select id="edTxMode"><option value="same">Same as receive</option><option value="diff">Different frequency</option><option value="off">No transmit</option></select></div>
+          <div id="edTxWrap"><label for="edTx">Transmit MHz</label><input type="text" id="edTx" inputmode="decimal"></div>
+          <div><label for="edMode">Mode</label>
+            <select id="edMode"><option value="FM">FM</option><option value="NFM">NFM (narrow FM)</option><option value="AM">AM</option><option value="NAM">NAM (narrow AM)</option></select></div>
+          <div><label for="edToneTx">Transmit tone</label><select id="edToneTx"></select></div>
+          <div><label for="edToneRx">Receive tone</label><select id="edToneRx"></select></div>
+          <div><label for="edPower">Power</label>
+            <select id="edPower"><option>High</option><option>Mid</option><option>Low</option></select></div>
+          <div><label for="edScramble">Scramble</label><select id="edScramble"></select></div>
+          <div><label for="edEncrypt">Encrypt</label><select id="edEncrypt"></select></div>
+          <div><label for="edDtmf">DTMF group</label><select id="edDtmf"></select></div>
+          <div><label for="edPtt">PTT-ID</label>
+            <select id="edPtt"><option value="0">OFF</option><option value="1">BOT (start)</option><option value="2">EOT (end)</option><option value="3">BOTH</option></select></div>
+        </div>
+        <div class="checks">
+          <label><input type="checkbox" id="edScan"> In scan</label>
+          <label><input type="checkbox" id="edBcl"> Busy lock (BCL)</label>
+        </div>
+        <label>Banks this channel is in</label>
+        <div class="checks" id="edBanks"></div>
+        <div class="toolbar">
+          <button id="edSave" class="primary">Save channel</button>
+          <button id="edDelete">Delete channel</button>
+        </div>
+        <div id="edMsg" class="msg"></div>
+        <p class="note">Saving here only changes this page. Nothing reaches the radio until you press <strong>Write to radio</strong> at the top.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="tab" id="tab-banks">
+    <h2>Banks</h2>
+    <p>16 banks. Name them, and tick which banks each watch (A, B and C) can use. Put channels into banks from the Channels tab.</p>
+    <div class="toolbar">
+      <label for="selBank">Bank selected on the radio</label>
+      <select id="selBank"></select>
+    </div>
+    <div id="bankRows"></div>
+  </section>
+
+  <section class="tab" id="tab-settings">
+    <h2>Settings</h2>
+    <p>Every radio menu setting, in the same folders as the radio. Changes here only reach the radio when you press <strong>Write to radio</strong>.</p>
+    <div class="warn"><strong>CALIBRATION folder:</strong> leave it alone unless you know exactly what a setting does — wrong values there can put the radio off frequency or upset its levels.</div>
+    <div id="settingsWrap"></div>
+  </section>
+
+  <section class="tab" id="tab-logo">
+    <h2>Boot logo</h2>
+    <p>The picture shown when the radio switches on: 160 × 138. Pick any picture — this page sizes it for you. On the radio, set <span class="kbd">DISPLAY → POWER-ON MSG → LOGO</span> so it shows.</p>
+    <canvas id="logoCanvas" width="160" height="138"></canvas>
+    <div class="toolbar">
+      <label class="filepick"><input type="file" id="logoFile" accept="image/*"><span>Pick a picture</span></label>
+      <span class="checks" style="margin:0">
+        <label><input type="radio" name="logoFit" value="whole" checked> Whole picture (black bars)</label>
+        <label><input type="radio" name="logoFit" value="fill"> Fill the screen (crop)</label>
+      </span>
+    </div>
+    <div class="toolbar">
+      <button id="logoReadBtn">Read logo from radio</button>
+      <button id="logoWriteBtn" class="primary" disabled>Write logo to radio</button>
+    </div>
+    <div id="logoMsg" class="msg"></div>
+    <p class="note">Writing the logo checks itself: the page reads it straight back and tells you if the radio did not keep it.</p>
+  </section>
+
+  <section class="tab" id="tab-roger">
+    <h2>Roger beeps</h2>
+    <p>Your own end-of-transmission beeps for CUSTOM 1, 2 and 3. On the radio pick them with <span class="kbd">MENU → TX → ROGER</span>. Read from the radio first, edit here, then <strong>Write to radio</strong>.</p>
+    <p class="note">Write notes as <span class="kbd">Hz/ms</span> separated by commas — for example <span class="kbd">1175/120, 1568/180</span>. 0 Hz is a pause. Tones 300–3000 Hz, each note 10–1000 ms, up to 32 notes and 3 seconds in total. Or load a MIDI file and this page turns it into a beep.</p>
+    <div id="rogerWrap"></div>
+  </section>
+
+  <section class="tab" id="tab-backup">
+    <h2>Backup</h2>
+    <p>Save everything read from the radio — channels, banks, settings and roger beeps — into one file on your computer. Open a backup here to look at it, change it, or write it back to the radio.</p>
+    <ol class="steps">
+      <li>Press <strong>Read from radio</strong> at the top.</li>
+      <li>Press <strong>Save backup</strong> and keep the file somewhere safe.</li>
+      <li>To restore: open the backup file here, then press <strong>Write to radio</strong>.</li>
+    </ol>
+    <div class="toolbar">
+      <button id="backupSaveBtn" class="primary" disabled>Save backup</button>
+      <label class="filepick"><input type="file" id="backupFile" accept=".meshtura-backup,.bin,application/octet-stream"><span>Open backup</span></label>
+    </div>
+    <div id="backupMsg" class="msg"></div>
+    <p class="note">Backups made by the old desktop program open here too, and backups saved here open in it.</p>
+  </section>
+
+  <div id="logPanel">
+    <h2>Log</h2>
+    <div id="log"></div>
+  </div>
+</main>
+<footer>
+  Meshtura Systems — BT8200 PRN 555 build programmer and flasher.<br>
+  Questions: <a href="mailto:meshturasystems@gmail.com">meshturasystems@gmail.com</a><br>
+  <span class="note">Use Chrome or Edge on a computer. The cable cannot be opened from a phone browser.</span>
+</footer>
+<script>
+/* Meshtura 8200 — core logic (no page/DOM code in this script).
+   Protocol logic ported from the MIT-licensed BajetonBJ8300 project
+   (https://github.com/tempraturbo/BajetonBJ8300), files GravadorBJ.pas,
+   CaboBJ.pas, BJ8300.pas, Csv.pas, Ajustes.pas, Logo.pas, Melodia.pas.
+
+   MIT License
+   Copyright (c) 2026 tempraturbo (https://github.com/tempraturbo/BajetonBJ8300)
+   Permission is hereby granted, free of charge, to any person obtaining a copy
+   of this software and associated documentation files (the "Software"), to deal
+   in the Software without restriction, including without limitation the rights
+   to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+   copies of the Software, and to permit persons to whom the Software is
+   furnished to do so, subject to the following conditions:
+   The above copyright notice and this permission notice shall be included in all
+   copies or substantial portions of the Software.
+   THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+   IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+   FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+   AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+   LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+   OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+   SOFTWARE. */
+'use strict';
+const M8200 = (() => {
+
+// ---------- small helpers ----------
+const u8 = (a) => (a instanceof Uint8Array ? a : new Uint8Array(a));
+const le16 = (b, p) => b[p] | (b[p + 1] << 8);
+const le32 = (b, p) => (b[p] | (b[p + 1] << 8) | (b[p + 2] << 16) | (b[p + 3] << 24)) >>> 0;
+const put16 = (b, p, v) => { b[p] = v & 0xff; b[p + 1] = (v >> 8) & 0xff; };
+const put32 = (b, p, v) => { b[p] = v & 0xff; b[p + 1] = (v >> 8) & 0xff; b[p + 2] = (v >> 16) & 0xff; b[p + 3] = (v >> 24) & 0xff; };
+const ascii = (b, p, n) => { let s = ''; for (let i = p; i < p + n && i < b.length; i++) { if (!b[i]) break; s += String.fromCharCode(b[i]); } return s; };
+const bytesOf = (s) => Uint8Array.from(s, (c) => c.charCodeAt(0) & 0xff);
+const eqBytes = (a, b, n) => { const m = n === undefined ? Math.min(a.length, b.length) : n; if (a.length < m || b.length < m) return false; for (let i = 0; i < m; i++) if (a[i] !== b[i]) return false; return true; };
+const hex = (v, n) => v.toString(16).toUpperCase().padStart(n, '0');
+
+// ---------- CRC-16/XMODEM ----------
+function crc16(b, start = 0, n = b.length - start) {
+  let c = 0;
+  for (let i = start; i < start + n; i++) {
+    c ^= b[i] << 8;
+    for (let j = 0; j < 8; j++) c = (c & 0x8000) ? ((c << 1) ^ 0x1021) & 0xffff : (c << 1) & 0xffff;
+  }
+  return c;
+}
+// CRC-32 (IEEE), for backup files
+const CRC32_TABLE = (() => { const t = new Uint32Array(256); for (let i = 0; i < 256; i++) { let c = i; for (let j = 0; j < 8; j++) c = (c & 1) ? (0xedb88320 ^ (c >>> 1)) : (c >>> 1); t[i] = c >>> 0; } return t; })();
+function crc32(b) { let c = 0xffffffff; for (let i = 0; i < b.length; i++) c = CRC32_TABLE[(c ^ b[i]) & 0xff] ^ (c >>> 8); return (c ^ 0xffffffff) >>> 0; }
+
+// ---------- firmware file (.anc): KDH layer + full pre-check ----------
+const ANC_SIZE = 4063840, ANC_STEP = 6 * 4096, ANC_MAX_STEPS = 53, HF123D_SIZE = 4088384;
+const FACTORY_FILES = [
+  { radio: 'BJ-8300', version: 'V0.12', size: ANC_SIZE, versionPos: 0x5fc10 },
+  { radio: 'KSUN HF123D', version: 'V0.09', size: HF123D_SIZE, versionPos: 0x5e012 },
+];
+function ancSizeValid(n) {
+  return n === HF123D_SIZE ||
+    (n >= ANC_SIZE && n <= ANC_SIZE + ANC_MAX_STEPS * ANC_STEP && (n - ANC_SIZE) % ANC_STEP === 0);
+}
+// KDH layer: 1 KB blocks, first two and last two untouched; block b mod 3 = 1
+// XORs with KDHT, = 2 with RBGI, skipping 0x00/0xFF/key/inverse bytes. The key
+// position advances per byte in ciphered blocks and does not reset per block.
+// Same function strips and applies (involution). Works in place.
+function kdh(b) {
+  const keys = [null, bytesOf('KDHT'), bytesOf('RBGI')];
+  const blocks = Math.ceil(b.length / 1024);
+  let k = 0;
+  for (let block = 2; block <= blocks - 3; block++) {
+    if (block % 3 === 0) continue;
+    const key = keys[block % 3];
+    const end = Math.min(block * 1024 + 1024, b.length);
+    for (let i = block * 1024; i < end; i++) {
+      const v = b[i], c = key[k];
+      if (v !== 0 && v !== 0xff && v !== c && v !== (c ^ 0xff)) b[i] = v ^ c;
+      k = (k + 1) & 3;
+    }
+  }
+  return b;
+}
+function nextKey(v) { return (v & 0x8000) ? ((v << 1) ^ 0x1021) & 0xffff : (v << 1) & 0xffff; }
+function enc(b, start, n, key) {
+  const r = new Uint8Array(n);
+  for (let i = 0; i < n; i++) { r[i] = b[start + i] ^ (key & 0xff); key = nextKey(key); }
+  return r;
+}
+function sfc(b, start, n, key, base) {
+  const r = new Uint8Array(n);
+  let i = 0;
+  while (i < n) {
+    const a = base + i, block = a & ~31;
+    let k = key ^ ((block >> 2) & 0xffff);
+    for (let j = 0; j < a - block; j++) k = nextKey(k);
+    let j = a - block;
+    while (j < 32 && i < n) { r[i] = b[start + i] ^ (k & 0xff); k = nextKey(k); i++; j++; }
+  }
+  return r;
+}
+function jlfs(e) {
+  return { ok: crc16(e, 2, 30) === le16(e, 0), crcData: le16(e, 2), offset: le32(e, 4), size: le32(e, 8), name: ascii(e, 16, 16) };
+}
+function dirApp(img) {
+  for (let pos = 0; 0x20 + pos + 32 <= img.length; pos += 32) {
+    const e = jlfs(enc(img, 0x20 + pos, 32, 0xffff));
+    if (!e.ok) return -1;
+    if (e.name === 'app_dir_head') return e.offset;
+  }
+  return -1;
+}
+function chipKey(img, base) {
+  if (base < 0 || base + 32 > img.length) return -1;
+  for (let k = 0; k <= 0xffff; k++) {
+    const e = jlfs(enc(img, base, 32, k));
+    if (e.ok && e.name === 'app_area_head') return k;
+  }
+  return -1;
+}
+function appBin(img, base, key) {
+  for (let pos = 0; base + pos + 32 <= img.length; pos += 32) {
+    const e = jlfs(sfc(img, base + pos, 32, key, pos));
+    if (!e.ok) return null;
+    if (e.name === 'app.bin') {
+      if (!e.size || base + e.offset + e.size > img.length) return null;
+      const app = sfc(img, base + e.offset, e.size, key, e.offset);
+      return crc16(app) === e.crcData ? app : null;
+    }
+  }
+  return null;
+}
+function containsBytes(b, s) {
+  const t = bytesOf(s);
+  outer: for (let i = 0; i + t.length <= b.length; i++) {
+    for (let j = 0; j < t.length; j++) if (b[i + j] !== t[j]) continue outer;
+    return true;
+  }
+  return false;
+}
+// Full pre-check of a firmware file before anything is sent to the radio.
+// Returns {ok:true, clear, version, radio, factory} or {ok:false, error}.
+function checkAnc(dataIn) {
+  const data = u8(dataIn);
+  const fail = (error) => ({ ok: false, error });
+  if (!ancSizeValid(data.length))
+    return fail(`This is not a firmware file for this radio: it has ${data.length} bytes, and the right file has ${ANC_SIZE}, or more in steps of ${ANC_STEP} up to ${ANC_SIZE + ANC_MAX_STEPS * ANC_STEP}.`);
+  const clear = kdh(Uint8Array.from(data));
+  const head = enc(clear, 0, 0x40, 0xffff);
+  if (crc16(head, 2, 0x3e) !== le16(head, 0)) return fail('The file is damaged: the header check does not match.');
+  const chip = ascii(head, 0x10, 16);
+  if (chip !== 'AC695X') return fail(`This is not a firmware file for this radio: the chip inside it is "${chip}".`);
+  const n = le16(head, 8);
+  if (n < 1 || n > 32 || 0x40 + n * 0x50 > clear.length) return fail('The file is damaged: its entry table does not fit in it.');
+  if (crc16(clear, 0x40, n * 0x50) !== le16(head, 2)) return fail('The file is damaged: the entry table check does not match.');
+  const IMAGES = [0x00, 0x20, 0x21, 0x22, 0x23, 0x24];
+  let key = -1, app = null, images = 0;
+  const entries = [];
+  for (let i = 0; i < n; i++) {
+    const e = enc(clear, 0x40 + i * 0x50, 0x50, 0xffff);
+    const entry = { type: e[0], crc: le16(e, 4), offset: le32(e, 8), size: le32(e, 12), name: ascii(e, 0x40, 16) };
+    entries.push(entry);
+    if (entry.offset + entry.size > clear.length) return fail('The file is damaged: an entry runs past its end.');
+    if (IMAGES.includes(entry.type)) {
+      images++;
+      if (key < 0 && entry.type === 0) {
+        const img = clear.subarray(entry.offset, entry.offset + entry.size);
+        key = chipKey(img, dirApp(img));
+        if (key >= 0) {
+          app = appBin(img, dirApp(img), key);
+          if (!app) return fail('The file is damaged: the main program inside it does not check out.');
+        }
+      }
+    }
+  }
+  if (images !== 6) return fail(`This is not a firmware file for this radio: it has ${images} flash images, and the right one has 6.`);
+  if (key < 0) return fail('The file is damaged: the chip key inside it could not be found.');
+  for (const e of entries) {
+    if (!e.size) continue;
+    const plainOk = crc16(clear, e.offset, e.size) === e.crc;
+    if (!plainOk && (IMAGES.includes(e.type) || crc16(sfc(clear, e.offset, e.size, key, e.offset)) !== e.crc))
+      return fail(`The file is damaged: the check on "${e.name}" does not match.`);
+  }
+  if (!containsBytes(app, 'V01T32')) return fail('This is not a firmware file for this radio: the hardware mark inside it is missing.');
+  const which = data.length === HF123D_SIZE ? 1 : 0;
+  const version = app.length > FACTORY_FILES[which].versionPos + 6 ? ascii(app, FACTORY_FILES[which].versionPos, 6) : '';
+  const factory = version === FACTORY_FILES[which].version;
+  if (which === 1 && !factory)
+    return fail(`This file has the size of the ${FACTORY_FILES[1].radio} factory firmware, but it is not its ${FACTORY_FILES[1].version}.`);
+  return { ok: true, clear, version, radio: FACTORY_FILES[which].radio, factory };
+}
+
+// ---------- firmware flashing conversation ----------
+// Packet both ways: AA 55 len(2 LE) payload crc(2 LE), CRC-16/XMODEM over all before it.
+function flashPacket(payload) {
+  const p = new Uint8Array(payload.length + 6);
+  p[0] = 0xaa; p[1] = 0x55; put16(p, 2, payload.length); p.set(payload, 4);
+  put16(p, payload.length + 4, crc16(p, 0, payload.length + 4));
+  return p;
+}
+// Incremental parser: feed bytes, get back whole valid payloads. Resyncs on AA.
+class FlashPacketParser {
+  constructor() { this.buf = []; }
+  feed(bytes) {
+    const out = [];
+    for (const b of bytes) this.buf.push(b);
+    for (;;) {
+      while (this.buf.length && this.buf[0] !== 0xaa) this.buf.shift();
+      if (this.buf.length < 4) break;
+      if (this.buf[1] !== 0x55) { this.buf.shift(); continue; }
+      const len = this.buf[2] | (this.buf[3] << 8);
+      if (this.buf.length < len + 6) break;
+      const pkt = Uint8Array.from(this.buf.slice(0, len + 6));
+      this.buf.splice(0, len + 6);
+      if (len >= 1 && crc16(pkt, 0, len + 4) === le16(pkt, len + 4)) out.push(pkt.subarray(4, 4 + len));
+    }
+    return out;
+  }
+}
+// io: { send(bytes), nextPayload(timeoutMs)->payload|null, changeBaud(baud, waitBeforeMs, waitAfterMs),
+//       log(msg), progress(percent, stage), now() }
+// The radio drives: it asks for file slices; we serve them. Retries: if no valid
+// packet in 2 s, the last packet goes again, up to 5 times. Cancel is honoured
+// only before the radio first answers.
+class Flasher {
+  constructor(clear, io) {
+    this.clear = clear; this.io = io;
+    this.cancelled = false; this.answered = false; this.warnedCancel = false;
+    this.sent = 0; this.sixth = Math.floor(clear.length / 6); this.lastPercent = -1;
+  }
+  cancel() { this.cancelled = true; }
+  progress() {
+    if (this.sixth <= 0) return;
+    let pc = Math.min(100, Math.floor(this.sent * 100 / this.sixth));
+    if (pc !== this.lastPercent) { this.lastPercent = pc; this.io.progress(pc, this.stage); }
+  }
+  async run() {
+    const io = this.io;
+    let step = 0;
+    this.stage = 'Calling the radio';
+    let payload = Uint8Array.of(6);
+    let packet = flashPacket(payload);
+    await io.send(packet);
+    let retries = 5;
+    const deadline = io.now() + 15 * 60 * 1000;
+    for (;;) {
+      if (this.cancelled && !this.answered) throw new Error('Cancelled.');
+      if (this.cancelled && !this.warnedCancel) {
+        this.warnedCancel = true;
+        io.log('The radio is already flashing: stopping now could leave it without firmware, so flashing carries on to the end.');
+      }
+      if (io.now() > deadline)
+        throw new Error('Flashing went past 15 minutes without finishing. Turn the radio off, put it in UPDATE mode again and flash again.');
+      const rx = await io.nextPayload(2000);
+      if (rx === null) {
+        if (retries <= 0) {
+          if (this.answered)
+            throw new Error('The radio stopped answering in the middle of flashing. Turn it off, put it in UPDATE mode again and flash again.');
+          throw new Error('The radio did not answer. Is it in UPDATE mode, with UPDATE on the screen? Is the cable the right one, plugged in firmly?');
+        }
+        retries--;
+        await io.send(packet);
+        io.log(`The radio did not answer: trying again (${5 - retries} of 5).`);
+        continue;
+      }
+      retries = 5;
+      this.answered = true;
+      const cmd = rx[0];
+      if (cmd === 1) {
+        if (step === 0) {
+          this.stage = 'Getting ready';
+          io.log('The radio answered. Getting ready to flash: do not turn the radio off or pull the cable.');
+          payload = Uint8Array.of(1, 10000 & 0xff, (10000 >> 8) & 0xff, 0, 0);
+          packet = flashPacket(payload);
+          await io.send(packet);
+          await io.changeBaud(10000, 0, 20);
+          step = 1;
+        } else if (step === 1) {
+          this.stage = 'Sending the flashing program';
+          io.log('Sending the radio the program that flashes the firmware (takes about 30 seconds)...');
+          payload = Uint8Array.of(1, 10000 & 0xff, (10000 >> 8) & 0xff, 0, 0);
+          packet = flashPacket(payload);
+          await io.send(packet);
+          step = 2;
+        } else if (step === 2) {
+          this.stage = 'Flashing the firmware';
+          io.log('Flashing the firmware to the radio. Do not turn the radio off or pull the cable until it finishes.');
+          payload = new Uint8Array(5); payload[0] = 1; put32(payload, 1, 115200);
+          packet = flashPacket(payload);
+          await io.send(packet);
+          await io.changeBaud(115200, 20, 10);
+          step = 3;
+        } else if (step === 3) {
+          this.progress();
+          packet = flashPacket(payload);
+          await io.send(packet);
+        }
+      } else if (cmd === 2 && rx.length >= 9) {
+        const address = le32(rx, 1), asked = le32(rx, 5);
+        if (asked > 65535 - 9) throw new Error(`The radio asked for ${asked} bytes at once, more than a packet holds.`);
+        payload = new Uint8Array(9 + asked);
+        let n = 0;
+        if (address < this.clear.length) {
+          n = Math.min(this.clear.length - address, asked);
+          payload.set(this.clear.subarray(address, address + n), 9);
+        }
+        payload[0] = 2; put32(payload, 1, address); put32(payload, 5, n);
+        packet = flashPacket(payload);
+        await io.send(packet);
+        this.sent += n;
+        this.progress();
+      } else if (cmd === 4) {
+        payload = Uint8Array.of(3);
+        packet = flashPacket(payload);
+        await io.send(packet);
+      } else if (cmd === 3) {
+        io.progress(100, 'Finished');
+        io.log('The radio finished flashing.');
+        return;
+      }
+      // unknown valid packet: keep waiting; the retry timer will resend
+    }
+  }
+}
+
+// ---------- cable programming protocol ----------
+// Session at 460800, falling back to 115200 then 57600 (older firmware):
+//   "PROGRAMBT11U" -> ACK; 'F' -> 16 identification bytes;
+//   "SEND " 01 01 + 18 zeros -> ACK (cipher on);
+//   'R' addr(2 BE) size -> echo + 64 bytes; 'W' addr size + 64 bytes -> ACK; 'E' -> ACK.
+// Below 0xF000 data is ciphered with "CO 7". Addresses >= 0x10000 use the
+// extended form: size byte = 0x80 + top address byte, block always 64, raw.
+// io: { write(bytes), read(n, timeoutMs)->bytes (may be short), flushInput(),
+//       setBaud(baud), getBaud(), log(msg), progress(done,total) }
+const CABLE_BAUDS = [460800, 115200, 57600];
+const BLOCK = 64;
+const cipherKey = bytesOf('CO 7');
+function cipher(bIn) {
+  const b = Uint8Array.from(bIn);
+  for (let i = 0; i < b.length; i++) {
+    const k = cipherKey[i % 4];
+    if (k !== 32 && b[i] !== 0 && b[i] !== 0xff && b[i] !== k && b[i] !== (k ^ 0xff)) b[i] ^= k;
+  }
+  return b;
+}
+const isExtended = (address) => address >= 0x10000;
+function cablePacket(letter, address) {
+  return Uint8Array.of(letter.charCodeAt(0), (address >> 8) & 0xff, address & 0xff,
+    isExtended(address) ? 0x80 | ((address >> 16) & 0xff) : BLOCK);
+}
+function compareVersions(a, b) {
+  const nums = (v) => v.trim().replace(/^[vV]/, '').replace(/[Tt]+$/, '').split('.').map((s) => parseInt(s, 10) || 0);
+  const x = nums(a), y = nums(b);
+  for (let i = 0; i <= x.length + y.length; i++) {
+    const vx = i < x.length ? x[i] : 0, vy = i < y.length ? y[i] : 0;
+    if (vx !== vy) return vx - vy;
+  }
+  return 0;
+}
+class Cable {
+  constructor(io) {
+    this.io = io; this.inside = false; this.rest = new Uint8Array(0);
+    this.identification = ''; this.version = ''; this.identity = ''; this.factory = false;
+    this.baud = 0; this.done = 0; this.total = 0; this.cancelled = false;
+  }
+  async receive(n, timeoutMs = 1500) {
+    let out = this.rest;
+    const end = Date.now() + timeoutMs;
+    while (out.length < n && Date.now() < end) {
+      const chunk = await this.io.read(n - out.length, Math.max(1, end - Date.now()));
+      if (chunk.length) { const m = new Uint8Array(out.length + chunk.length); m.set(out); m.set(chunk, out.length); out = m; }
+    }
+    this.rest = out.subarray(Math.min(n, out.length));
+    return out.subarray(0, Math.min(n, out.length));
+  }
+  async send(b) {
+    if (this.cancelled) throw new Error('Cancelled.');
+    await this.io.write(b);
+  }
+  async enter() {
+    const io = this.io;
+    io.flushInput(); this.rest = new Uint8Array(0); this.baud = 0;
+    await io.write(bytesOf('PROGRAMBT11U'));
+    let r = await this.receive(1);
+    for (let k = 1; k < CABLE_BAUDS.length && r.length === 0; k++) {
+      if (io.getBaud() > CABLE_BAUDS[k]) {
+        await io.setBaud(CABLE_BAUDS[k]);
+        for (let i = 0; i < 2 && r.length === 0; i++) {
+          io.flushInput(); this.rest = new Uint8Array(0);
+          await io.write(bytesOf('PROGRAMBT11U'));
+          r = await this.receive(1);
+        }
+      }
+    }
+    if (r.length === 0)
+      throw new Error('The radio did not answer. Check that it is on (normal screen, not UPDATE), with the cable firmly plugged in, and that you picked the cable. If the radio was used over Bluetooth since it was turned on, turn it off and on: sometimes it stops listening to the cable after Bluetooth.');
+    this.baud = io.getBaud();
+    if (r[0] !== 0x06)
+      throw new Error(`The radio answered ${hex(r[0], 2)} instead of entering programming mode. Turn the radio off and on and try again.`);
+    this.inside = true;
+    await io.write(bytesOf('F'));
+    r = await this.receive(16);
+    this.identification = Array.from(r, (b) => hex(b, 2)).join('');
+    io.log('Identification: ' + this.identification);
+    if (r.length !== 16 || r[0] !== 1 || r[8] !== 2)
+      throw new Error('The radio did not identify as a BJ-8300 / BT8200.');
+    const sendCmd = new Uint8Array(24); sendCmd.set(bytesOf('SEND ')); sendCmd[5] = 1; sendCmd[6] = 1;
+    await io.write(sendCmd);
+    r = await this.receive(1);
+    if (r.length === 0 || r[0] !== 0x06) throw new Error('The radio did not accept the protocol cipher.');
+    // Extended test read: custom firmware answers 64 bytes; factory answers the size it got.
+    await io.write(cablePacket('R', 0xc1000));
+    r = await this.receive(4);
+    if (r.length !== 4 || r[0] !== 0x52) throw new Error('The radio did not answer the test read.');
+    if (r[3] !== BLOCK) {
+      await this.receive(r[3]);
+      this.factory = true;
+      throw new Error('This radio is running the factory firmware. Flash the Meshtura firmware first (Firmware section), then read it again.');
+    }
+    if ((await this.receive(BLOCK)).length !== BLOCK) throw new Error('The radio did not answer the test read.');
+    // Version read: "<identity> <version>". Accept the current identity and the
+    // future Meshtura one; warn, never refuse, on an unexpected version.
+    await io.write(cablePacket('R', 0x3f0000));
+    r = await this.receive(4 + BLOCK);
+    if (r.length !== 4 + BLOCK || r[0] !== 0x52 || r[3] !== BLOCK)
+      throw new Error('The radio did not answer the version read.');
+    const text = ascii(r, 4, BLOCK);
+    const m = text.match(/^([A-Za-z]+) ([ -~]+)$/);
+    if (m) { this.identity = m[1]; this.version = m[2].trim(); }
+    if (!this.version) {
+      io.log('Firmware: custom build, without reporting its version. Carrying on — if anything looks wrong, read the radio again.');
+    } else {
+      io.log(`Firmware version: ${this.version}.`);
+      if (compareVersions(this.version, 'V3.8T') < 0 || compareVersions(this.version, 'V4.7T') > 0)
+        io.log(`Warning: firmware ${this.version} is outside the range this page was checked against (V3.8T to V4.7T). Carrying on, but check the result on the radio.`);
+    }
+  }
+  async leave() {
+    try { await this.io.write(bytesOf('E')); await this.receive(1, 300); } catch (e) { /* session over anyway */ }
+  }
+  async session(body) {
+    try {
+      await this.enter();
+      return await body(this);
+    } finally {
+      if (this.inside) { this.inside = false; await this.leave(); }
+    }
+  }
+  advance() { this.done++; if (this.io.progress) this.io.progress(this.done, this.total); }
+  async readBlock(address) {
+    const p = cablePacket('R', address);
+    await this.send(p);
+    const r = await this.receive(4 + BLOCK);
+    if (r.length !== 4 + BLOCK || r[0] !== p[0] || r[1] !== p[1] || r[2] !== p[2] || r[3] !== BLOCK)
+      throw new Error(`The radio did not answer the read of ${hex(address, 6)} properly.`);
+    let data = Uint8Array.from(r.subarray(4));
+    if (address < 0xf000) data = cipher(data);
+    this.advance();
+    return data;
+  }
+  async writeBlock(address, dataIn) {
+    if (dataIn.length !== BLOCK) throw new Error(`block of ${dataIn.length} bytes (must be ${BLOCK})`);
+    let data = dataIn;
+    if (address < 0xf000) data = cipher(data);
+    const pkt = new Uint8Array(4 + BLOCK); pkt.set(cablePacket('W', address)); pkt.set(data, 4);
+    await this.send(pkt);
+    const r = await this.receive(1);
+    if (r.length === 0 || r[0] !== 0x06)
+      throw new Error(`The radio did not confirm the write of ${hex(address, 6)}.`);
+    this.advance();
+  }
+  async read(address, size) {
+    const out = new Uint8Array(Math.ceil(size / BLOCK) * BLOCK);
+    for (let a = 0; a < size; a += BLOCK) out.set(await this.readBlock(address + a), a);
+    return out.subarray(0, size);
+  }
+}
+
+// ---------- settings menu description (embedded further down) ----------
+function parseMenu(text) {
+  const menu = { records: [], vfos: {}, texts: [], folders: [] };
+  let folder = null, item = null;
+  for (const line of text.split('\n')) {
+    if (!line.trim()) continue;
+    const c = line.replace(/\r$/, '').split('\t');
+    if (c[0] === 'R') menu.records.push({ address: parseInt(c[1], 16), magic: c[2], size: parseInt(c[3], 10) });
+    else if (c[0] === 'F') menu.vfos[c[1]] = parseInt(c[2], 16);
+    else if (c[0] === 'T') menu.texts.push({ name: c[1], record: parseInt(c[2], 16), sizePos: +c[3], start: +c[4], max: +c[5] });
+    else if (c[0] === 'P') { folder = { name: c[1], items: [] }; menu.folders.push(folder); }
+    else if (c[0] === 'I') {
+      item = { name: c[1], side: c[2], outside: c.length > 3 && c[3] !== '' ? parseInt(c[3], 10) : -1, values: [], folder: folder.name };
+      folder.items.push(item);
+    } else if (c[0] === 'V') {
+      const bytes = c[2].split(',').map((part) => {
+        const nums = part.split(/[/=]/);
+        return { address: parseInt(nums[0], 16), mask: parseInt(nums[1], 16), value: parseInt(nums[2], 16) };
+      });
+      item.values.push({ text: c[1], bytes });
+    }
+  }
+  return menu;
+}
+function menuItemValue(item, readByte) {
+  let best = -1, bestHits = -1;
+  for (let v = 0; v < item.values.length; v++) {
+    let hits = 0;
+    for (const b of item.values[v].bytes) if ((readByte(b.address) & b.mask) === b.value) hits++;
+    if (hits === item.values[v].bytes.length) return v;
+    if (hits > bestHits) { bestHits = hits; best = v; }
+  }
+  return item.outside >= 0 ? item.outside : best;
+}
+
+// ---------- tones ----------
+const DCS_CODES = [23,25,26,31,32,36,43,47,51,53,54,65,71,72,73,74,114,115,116,122,125,131,132,134,143,145,152,155,156,162,165,172,174,205,212,223,225,226,243,244,245,246,251,252,255,261,263,265,266,271,274,306,311,315,325,331,332,343,346,351,356,364,365,371,411,412,413,423,431,432,445,446,452,454,455,462,464,465,466,503,506,516,523,526,532,546,565,606,612,624,627,631,632,645,654,662,664,703,712,723,731,732,734,743,754];
+const CTCSS_CODES = [670,693,719,744,770,797,825,854,885,915,948,974,1000,1035,1072,1109,1148,1188,1230,1273,1318,1365,1413,1462,1514,1567,1598,1622,1655,1679,1713,1738,1773,1799,1835,1862,1899,1928,1966,1995,2035,2065,2107,2181,2257,2291,2336,2418,2503,2541];
+const SCRAMBLE_VALUES = [0, 3, 4, 2, 5, 6, 7, 8, 1];
+function toneText(t) {
+  if (t >= 600) return `${Math.floor(t / 10)}.${t % 10}`;
+  if (t < 1 || t > 2 * DCS_CODES.length) return 'OFF';
+  return 'D' + String(DCS_CODES[(t - 1) % DCS_CODES.length]).padStart(3, '0') + (t <= DCS_CODES.length ? 'N' : 'I');
+}
+function toneFromText(s) {
+  const u = String(s).trim().toUpperCase().replace(',', '.');
+  if (u === '' || u === 'OFF') return 0;
+  const m = u.match(/^D(\d+)([NIR])$/);
+  if (m) {
+    const k = DCS_CODES.indexOf(parseInt(m[1], 10));
+    if (k < 0) return null;
+    return k + 1 + (m[2] === 'N' ? 0 : DCS_CODES.length);
+  }
+  const v = parseFloat(u);
+  if (!Number.isNaN(v)) {
+    const k = CTCSS_CODES.indexOf(Math.round(v * 10));
+    if (k >= 0) return CTCSS_CODES[k];
+  }
+  return null;
+}
+const freqText = (f) => `${Math.floor(f / 100000)}.${String(f % 100000).padStart(5, '0')}`;
+const freqInRange = (f) => f >= 1800000 && f < 100000000; // 18 to 1000 MHz, in 10 Hz
+function validName(s) {
+  let r = '';
+  for (const ch of String(s)) if (r.length < 12 && ((ch >= ' ' && ch <= '_') || (ch >= 'a' && ch <= 'z'))) r += ch;
+  return r;
+}
+function textToFreq(s) {
+  const t = String(s).trim().replace(',', '.');
+  const p = t.indexOf('.');
+  const whole = p < 0 ? t : t.slice(0, p), frac = p < 0 ? '' : t.slice(p + 1);
+  if (!whole || whole.length > 4 || frac.length > 5 || !/^\d+$/.test(whole) || (frac && !/^\d+$/.test(frac))) return null;
+  return parseInt(whole, 10) * 100000 + parseInt((frac + '00000').slice(0, 5), 10);
+}
+
+// ---------- radio memory model ----------
+const CHANNELS = 960, BANKS = 16, BANK_NAME = 12;
+const AREAS = [
+  [0x00000, 0x7800], [0x08000, 0x40], [0x09000, 0x40], [0x0a000, 0x140], [0x0b000, 0x400],
+  [0x0c000, 0x400], [0x0d000, 0x40], [0x0f000, 0x280],
+  [0xc1000, 0xc0], [0xc2000, 0xc0], [0xc3000, 0xc0], [0xc4000, 0xc0], [0xc5000, 0xc0],
+  [0xc6000, 0xc0], [0xc7000, 0xc0], [0xc8000, 0xc0], [0xc9000, 0xc0], [0xca000, 0xc0],
+  [0xcb000, 0xc0], [0xcc000, 0xc0], [0xcd000, 0xc0], [0xce000, 0xc0], [0xcf000, 0xc0],
+  [0xd0000, 0xc0], [0xd1000, 0xc0], [0xd2000, 0x40], [0xd3000, 0x80], [0xd4000, 0x40],
+  [0xd5000, 0x40], [0xda000, 0xc0], [0xdc000, 0x40], [0xdd000, 0xc0], [0xde000, 0xc0],
+].map(([address, size]) => ({ address, size }));
+const A_CHANNELS = 0, A_VFOS = 1, A_SETTINGS = 2, A_DTMF = 3, A_RADIO = 4, A_CAL = 7,
+  A_HEADER = 8, A_BANK1 = 9, A_WATCH = 25, A_VFC = 26, A_ROGER = 29, A_EXTRA = 30,
+  A_ROGER2 = 31, A_ROGER3 = 32;
+const MELODY_AREAS = [A_ROGER, A_ROGER2, A_ROGER3];
+const RADIO_USEFUL = 153, SECTOR = 0x1000;
+const HEADER_SIZE = 16, HEADER_OLD = 10, BANK_SIZE = 4 + BANK_NAME + 120 + 2, MAP_START = 4 + BANK_NAME;
+// record checksum: starts 0x1234, shifts one bit per byte
+function recordSum(b, n) {
+  let r = 0x1234;
+  for (let i = 0; i < n; i++) r = ((r << 1) + b[i]) & 0xffff;
+  return r;
+}
+function bcd(b, i) {
+  let r = 0;
+  for (let k = 3; k >= 0; k--) {
+    if ((b[i + k] >> 4) > 9 || (b[i + k] & 15) > 9) return 0;
+    r = r * 100 + (b[i + k] >> 4) * 10 + (b[i + k] & 15);
+  }
+  return r;
+}
+function putBcd(b, i, v) {
+  for (let k = 0; k < 4; k++) { b[i + k] = (v % 10) | ((Math.floor(v / 10) % 10) << 4); v = Math.floor(v / 100); }
+}
+class RadioMemory {
+  constructor(menu) {
+    this.menu = menu;
+    this.original = AREAS.map(() => null);
+    this.current = AREAS.map(() => null);
+    this.fromFile = false;
+    this.version = '';
+    this.readAt = null;
+    this.calibrationFromRadio = null;
+    this.wroteBanks = false;
+    this.records = AREAS.map(() => null);
+    for (const r of menu.records) {
+      const at = this.where(r.address);
+      if (at) this.records[at.area] = { address: r.address, magic: bytesOf(r.magic), size: r.size };
+    }
+    this.records[A_HEADER] = { address: AREAS[A_HEADER].address, magic: bytesOf('BNK3'), size: HEADER_SIZE };
+    for (let k = 0; k < BANKS; k++)
+      this.records[A_BANK1 + k] = { address: AREAS[A_BANK1 + k].address, magic: bytesOf('BCO1'), size: BANK_SIZE };
+  }
+  get empty() { return this.current[0] === null; }
+  where(address) {
+    for (let i = 0; i < AREAS.length; i++)
+      if (address >= AREAS[i].address && address < AREAS[i].address + AREAS[i].size)
+        return { area: i, offset: address - AREAS[i].address };
+    return null;
+  }
+  recordValid(bytes, rec) {
+    return bytes && bytes.length >= rec.size && eqBytes(bytes, rec.magic, rec.magic.length) &&
+      recordSum(bytes, rec.size - 2) === le16(bytes, rec.size - 2);
+  }
+  // The area as the radio reads it: a record that does not check out counts as
+  // zeroed with its signature (VFO C as a copy of VFO B); old 10-byte bank
+  // header counts with watch A's banks on all three watches.
+  view(state, area) {
+    const rec = this.records[area];
+    if (!rec || this.recordValid(state[area], rec)) return state[area];
+    const r = new Uint8Array(AREAS[area].size).fill(0xff);
+    r.fill(0, 0, rec.size);
+    r.set(rec.magic);
+    if (area === A_HEADER && this.recordValid(state[area], { ...rec, size: HEADER_OLD })) {
+      r.set(state[area].subarray(0, HEADER_OLD));
+      r.set(state[area].subarray(4, 6), 10);
+      r.set(state[area].subarray(4, 6), 12);
+    }
+    if (area === A_VFC) {
+      r.set(state[A_VFOS].subarray(0x20, 0x40), 4);
+      r.set(state[A_VFOS].subarray(0x20, 0x40), 0x24);
+    }
+    put16(r, rec.size - 2, recordSum(r, rec.size - 2));
+    return r;
+  }
+  ensure(area) { if (this.records[area]) this.current[area] = Uint8Array.from(this.view(this.current, area)); }
+  seal(area) {
+    const rec = this.records[area];
+    if (!rec) return;
+    if (area === A_HEADER) put16(this.current[area], 8, recordSum(this.current[area], 8));
+    put16(this.current[area], rec.size - 2, recordSum(this.current[area], rec.size - 2));
+  }
+  readByte(state, address) {
+    const at = this.where(address);
+    if (!at) throw new Error(`address ${hex(address, 6)} outside the memory areas`);
+    return this.view(state, at.area)[at.offset];
+  }
+  putBits(address, mask, value) {
+    const at = this.where(address);
+    if (!at) throw new Error(`address ${hex(address, 6)} outside the memory areas`);
+    this.ensure(at.area);
+    this.current[at.area][at.offset] = (this.current[at.area][at.offset] & ~mask) | (value & mask);
+    this.seal(at.area);
+  }
+  static readBlocks() { return AREAS.reduce((s, a) => s + a.size / BLOCK, 0); }
+  async readFromRadio(cable) {
+    for (let i = 0; i < AREAS.length; i++)
+      this.original[i] = Uint8Array.from(await cable.read(AREAS[i].address, AREAS[i].size));
+    this.version = cable.version || '';
+    this.readAt = new Date();
+    this.current = this.original.map((a) => Uint8Array.from(a));
+    this.fromFile = false;
+  }
+  // ---- channels ----
+  bankMap(k) { return this.view(this.current, A_BANK1 + k); }
+  channel(n) {
+    const c = { number: n, exists: false, name: '', rx: 0, tx: 0, toneRx: 0, toneTx: 0,
+      power: 'High', narrow: false, scan: false, bcl: false, am: false,
+      encrypt: 0, scramble: 0, scode: 0, pttId: 0, banks: 0 };
+    const b = this.current[A_CHANNELS].subarray((n - 1) * 32, n * 32);
+    if (b[0] === 0xff) return c;
+    c.rx = bcd(b, 0);
+    c.exists = c.rx !== 0;
+    if (!c.exists) return c;
+    if (le32(b, 4) !== 0xffffffff) c.tx = bcd(b, 4);
+    c.toneRx = le16(b, 8); c.toneTx = le16(b, 10);
+    if (c.toneRx === 0xffff) c.toneRx = 0;
+    if (c.toneTx === 0xffff) c.toneTx = 0;
+    c.scode = b[12] & 15;
+    c.pttId = b[13] & 3;
+    c.power = ['High', 'Mid', 'Low', 'High'][b[14] & 3];
+    c.scramble = b[14] >> 4;
+    c.am = !!(b[15] & 2); c.scan = !!(b[15] & 4); c.bcl = !!(b[15] & 8);
+    c.encrypt = (b[15] >> 4) & 3; c.narrow = !!(b[15] & 0x40);
+    for (let k = 0; k < BANKS; k++) {
+      const m = this.bankMap(k);
+      if ((m[MAP_START + ((n - 1) >> 3)] >> ((n - 1) & 7)) & 1) c.banks |= 1 << k;
+    }
+    for (let i = 20; i < 32 && b[i] !== 0xff && b[i] !== 0; i++) c.name += String.fromCharCode(b[i]);
+    return c;
+  }
+  setChannel(c) {
+    const area = this.current[A_CHANNELS];
+    const b = Uint8Array.from(area.subarray((c.number - 1) * 32, c.number * 32));
+    if (!this.channel(c.number).exists) { b.fill(0, 0, 16); b.fill(0xff, 16, 32); }
+    putBcd(b, 0, c.rx);
+    if (!c.tx) b.fill(0xff, 4, 8); else putBcd(b, 4, c.tx);
+    put16(b, 8, c.toneRx); put16(b, 10, c.toneTx);
+    b[12] = (b[12] & 0xf0) | (c.scode & 15);
+    b[13] = (b[13] & 0xfc) | (c.pttId & 3);
+    b[14] = (b[14] & 0x0c) | ({ High: 0, Mid: 1, Low: 2 }[c.power] ?? 0) | ((c.scramble & 15) << 4);
+    b[15] = (b[15] & 0x81) | (c.narrow ? 0x40 : 0) | ((c.encrypt & 3) << 4) |
+      (c.bcl ? 8 : 0) | (c.scan ? 4 : 0) | (c.am ? 2 : 0);
+    for (let i = 0; i < 12; i++) b[20 + i] = i < c.name.length ? c.name.charCodeAt(i) & 0xff : 0xff;
+    area.set(b, (c.number - 1) * 32);
+    const pos = MAP_START + ((c.number - 1) >> 3), bit = 1 << ((c.number - 1) & 7);
+    for (let k = 0; k < BANKS; k++) {
+      const has = !!(this.bankMap(k)[pos] & bit), want = !!((c.banks >> k) & 1);
+      if (has !== want) {
+        this.ensure(A_BANK1 + k);
+        this.current[A_BANK1 + k][pos] ^= bit;
+        this.seal(A_BANK1 + k);
+      }
+    }
+  }
+  deleteChannel(n) {
+    const c = this.channel(n);
+    if (c.exists && c.banks) { c.banks = 0; this.setChannel(c); }
+    this.current[A_CHANNELS].fill(0xff, (n - 1) * 32, n * 32);
+  }
+  savedChannels() {
+    let s = 0;
+    if (!this.empty) for (let n = 1; n <= CHANNELS; n++) if (this.channel(n).exists) s++;
+    return s;
+  }
+  // ---- banks ----
+  bankName(k) {
+    const m = this.bankMap(k);
+    let s = '';
+    for (let i = 4; i < 4 + BANK_NAME && m[i] !== 0 && m[i] !== 0xff; i++) s += String.fromCharCode(m[i]);
+    return s.trimEnd();
+  }
+  setBankName(k, name) {
+    this.ensure(A_BANK1 + k);
+    for (let i = 0; i < BANK_NAME; i++)
+      this.current[A_BANK1 + k][4 + i] = i < name.length ? name.charCodeAt(i) & 0xff : 0;
+    this.seal(A_BANK1 + k);
+  }
+  bankActive(k, watch = 0) {
+    const h = this.view(this.current, A_HEADER);
+    const p = watch === 0 ? 4 : 8 + 2 * watch;
+    return !!((le16(h, p) >> k) & 1);
+  }
+  setBankActive(k, active, watch = 0) {
+    this.ensure(A_HEADER);
+    const p = watch === 0 ? 4 : 8 + 2 * watch;
+    let v = le16(this.current[A_HEADER], p);
+    v = active ? v | (1 << k) : v & ~(1 << k);
+    put16(this.current[A_HEADER], p, v);
+    this.seal(A_HEADER);
+  }
+  channelsInBank(k) {
+    const m = this.bankMap(k);
+    let s = 0;
+    for (let n = 1; n <= CHANNELS; n++)
+      if (((m[MAP_START + ((n - 1) >> 3)] >> ((n - 1) & 7)) & 1) && this.channel(n).exists) s++;
+    return s;
+  }
+  // ---- settings, texts, VFOs, DTMF ----
+  settingValue(item) { return menuItemValue(item, (a) => this.readByte(this.current, a)); }
+  setSetting(item, v) { for (const b of item.values[v].bytes) this.putBits(b.address, b.mask, b.value); }
+  digits(address, n) {
+    let r = 0;
+    for (let i = 0; i < n; i++) { const d = this.readByte(this.current, address + i); r = r * 10 + (d > 9 ? 0 : d); }
+    return r;
+  }
+  putDigits(address, n, v) {
+    for (let i = n - 1; i >= 0; i--) { this.putBits(address + i, 0xff, v % 10); v = Math.floor(v / 10); }
+  }
+  vfoFreq(side) { return this.digits(this.menu.vfos[side], 8); }
+  setVfoFreq(side, f) { this.putDigits(this.menu.vfos[side], 8, f); }
+  vfoOffset(side) { return this.digits(this.menu.vfos[side] + 20, 6); }
+  setVfoOffset(side, khz) { this.putDigits(this.menu.vfos[side] + 20, 6, khz); }
+  text(name) {
+    const t = this.menu.texts.find((x) => x.name === name);
+    const n = Math.min(this.readByte(this.current, t.record + t.sizePos), t.max);
+    let s = '';
+    for (let i = 0; i < n; i++) s += String.fromCharCode(this.readByte(this.current, t.record + t.start + i));
+    return s;
+  }
+  setText(name, value) {
+    const t = this.menu.texts.find((x) => x.name === name);
+    this.putBits(t.record + t.sizePos, 0xff, Math.min(value.length, t.max));
+    for (let i = 0; i < t.max; i++)
+      this.putBits(t.record + t.start + i, 0xff, i < value.length ? value.charCodeAt(i) & 0xff : 0);
+  }
+  dtmfGroup(k) {
+    const chars = '0123456789 *#ABCD';
+    let s = '';
+    for (let i = 0; i < 6; i++) {
+      const d = this.current[A_DTMF][0x20 + k * 16 + i];
+      if (d >= chars.length) break;
+      s += chars[d];
+    }
+    return s.replace(/ /g, '');
+  }
+  setDtmfGroup(k, digits) {
+    const chars = '0123456789 *#ABCD';
+    for (let i = 0; i < 6; i++)
+      this.current[A_DTMF][0x20 + k * 16 + i] = i < digits.length ? chars.indexOf(digits[i]) : 0xff;
+  }
+  // ---- roger melodies ----
+  notes(slot = 0) { return notesFromRecord(this.current[MELODY_AREAS[slot]]); }
+  setNotes(notes, slot = 0) {
+    const b = new Uint8Array(AREAS[MELODY_AREAS[slot]].size).fill(0xff);
+    if (notes) b.set(notesRecord(notes));
+    this.current[MELODY_AREAS[slot]] = b;
+  }
+  // ---- writing ----
+  prepareWrite() {
+    if (this.current[A_SETTINGS][0x28] !== 1) this.current[A_SETTINGS][0x28] = 1;
+    if (this.view(this.current, A_WATCH)[4] === 1 && (this.current[A_SETTINGS][4] & 1))
+      this.current[A_SETTINGS][4] &= 0xfe;
+    for (let k = 0; k < BANKS; k++)
+      for (let v = 0; v < 3; v++)
+        if (this.bankActive(k, v) && this.channelsInBank(k) === 0) this.setBankActive(k, false, v);
+  }
+  pieces(all) {
+    const out = [];
+    for (let a = 0; a < AREAS.length; a++) {
+      if (a === A_CAL) continue;
+      if (isExtended(AREAS[a].address)) {
+        if (all || !eqBytes(this.original[a], this.current[a], AREAS[a].size))
+          out.push({ area: a, offset: 0, size: AREAS[a].size });
+      } else if (a === A_RADIO) {
+        let any = false;
+        for (let d = 0; d < 2 * BLOCK; d += BLOCK)
+          if (all || !eqBytes(this.original[a].subarray(d), this.current[a].subarray(d), BLOCK)) {
+            out.push({ area: a, offset: d, size: BLOCK }); any = true;
+          }
+        if (any || !eqBytes(this.original[a].subarray(2 * BLOCK), this.current[a].subarray(2 * BLOCK), RADIO_USEFUL - 2 * BLOCK))
+          out.push({ area: a, offset: 2 * BLOCK, size: BLOCK });
+      } else {
+        for (let d = 0; d < AREAS[a].size; d += SECTOR) {
+          const size = Math.min(SECTOR, AREAS[a].size - d);
+          if (all || !eqBytes(this.original[a].subarray(d), this.current[a].subarray(d), size))
+            out.push({ area: a, offset: d, size });
+        }
+      }
+    }
+    return out;
+  }
+  changes() { return this.pieces(false); }
+  get changed() { return !this.empty && this.changes().length > 0; }
+  get canWrite() { return this.fromFile || this.changed; }
+  banksChanged() { return this.changes().some((g) => g.area >= A_HEADER && g.area < A_BANK1 + BANKS); }
+  async writeToRadio(cable) {
+    const list = this.pieces(this.fromFile);
+    const useful = (g) => (g.area === A_RADIO && g.offset === 2 * BLOCK) ? RADIO_USEFUL - 2 * BLOCK : g.size;
+    this.wroteBanks = false;
+    cable.total = list.reduce((s, g) => s + (g.size / BLOCK) * 3, 0);
+    cable.done = 0;
+    if (this.fromFile) {
+      cable.total += AREAS[A_CAL].size / BLOCK;
+      this.calibrationFromRadio = await cable.read(AREAS[A_CAL].address, AREAS[A_CAL].size);
+    }
+    const toWrite = [];
+    let conflict = '';
+    for (const g of list) {
+      const fresh = this.current[g.area].subarray(g.offset, g.offset + g.size);
+      const onRadio = await cable.read(AREAS[g.area].address + g.offset, g.size);
+      const same = eqBytes(onRadio, fresh, useful(g));
+      if (same && !(g.area === A_RADIO && g.offset === 2 * BLOCK && toWrite.length &&
+          toWrite[toWrite.length - 1].area === A_RADIO)) continue;
+      if (g.area === A_VFC) {
+        const watch = await cable.read(AREAS[A_WATCH].address, AREAS[A_WATCH].size);
+        const state = AREAS.map(() => null); state[A_WATCH] = watch;
+        if (this.view(state, A_WATCH)[8] !== 0)
+          throw new Error(`Watch C is on side B of the radio right now (TRIPLE): there, VFO C belongs to the radio. Change C on the radio, or press A/B on it to move to A, and ${this.fromFile ? 'write again' : 'read again'}.`);
+      }
+      if (same || this.fromFile || eqBytes(onRadio, this.original[g.area].subarray(g.offset), useful(g)))
+        toWrite.push(g);
+      else conflict += ' ' + hex(AREAS[g.area].address + g.offset, 6);
+    }
+    if (conflict)
+      throw new Error(`The radio changed since it was read (at${conflict}). Nothing was written: read the radio again.`);
+    cable.total = cable.done + toWrite.reduce((s, g) =>
+      s + (g.size / BLOCK) * (isExtended(AREAS[g.area].address) ? 2 : 1), 0);
+    for (const g of toWrite) {
+      if (g.area >= A_HEADER && g.area < A_BANK1 + BANKS) this.wroteBanks = true;
+      for (let d = 0; d < g.size; d += BLOCK)
+        await cable.writeBlock(AREAS[g.area].address + g.offset + d,
+          this.current[g.area].subarray(g.offset + d, g.offset + d + BLOCK));
+      if (isExtended(AREAS[g.area].address)) {
+        const back = await cable.read(AREAS[g.area].address, g.size);
+        if (!eqBytes(back, this.current[g.area], g.size)) {
+          if (g.area === A_ROGER)
+            throw new Error('The radio did not keep the CUSTOM 1 roger notes: they need newer firmware.');
+          if (g.area === A_ROGER2 || g.area === A_ROGER3)
+            throw new Error('The radio did not keep the CUSTOM 2 and 3 roger melodies: they need newer firmware.');
+          if (g.area === A_EXTRA)
+            throw new Error('The radio did not keep the SQL folder and scan times: they need newer firmware.');
+          throw new Error(`The radio did not keep what was written at ${hex(AREAS[g.area].address, 6)}: it needs newer firmware.`);
+        }
+      }
+    }
+  }
+  wrote() {
+    if (this.calibrationFromRadio) {
+      this.current[A_CAL] = Uint8Array.from(this.calibrationFromRadio);
+      this.calibrationFromRadio = null;
+    }
+    this.original = this.current.map((a) => Uint8Array.from(a));
+    this.fromFile = false;
+  }
+  // ---- backup file (same internal format as the desktop program, so old
+  // backups open here and these open there; calibration is stored but the
+  // radio's own calibration is never overwritten on restore) ----
+  backupBytes() {
+    const parts = [];
+    const push = (b) => parts.push(u8(b));
+    const pushText = (s) => { const b = new TextEncoder().encode(s); push(Uint8Array.of(b.length)); push(b); };
+    push(Uint8Array.of(84, 69, 77, 80, 82, 65, 0, 1));
+    pushText('BJ-8300');
+    pushText(this.version || '');
+    pushText((this.readAt || new Date()).toISOString());
+    push(Uint8Array.of(AREAS.length));
+    for (let i = 0; i < AREAS.length; i++) {
+      const h = new Uint8Array(8); put32(h, 0, AREAS[i].address); put32(h, 4, AREAS[i].size);
+      push(h); push(this.current[i]);
+    }
+    const body = concatBytes(parts);
+    const out = new Uint8Array(body.length + 4);
+    out.set(body); put32(out, body.length, crc32(body));
+    return out;
+  }
+  loadBackup(dataIn) {
+    const b = u8(dataIn);
+    if (b.length < 12 || !eqBytes(b, Uint8Array.of(84, 69, 77, 80, 82, 65, 0, 1), 8))
+      throw new Error('That is not a backup file for this radio.');
+    if (crc32(b.subarray(0, b.length - 4)) !== le32(b, b.length - 4))
+      throw new Error('The backup file is damaged (its check does not match).');
+    let p = 8;
+    const need = (n) => { if (p + n > b.length - 4) throw new Error('The backup file is cut short.'); };
+    const readText = () => { need(1); const n = b[p]; need(1 + n); const s = new TextDecoder().decode(b.subarray(p + 1, p + 1 + n)); p += 1 + n; return s; };
+    const model = readText();
+    if (model !== 'BJ-8300') throw new Error(`That backup is from another radio (${model}).`);
+    const version = readText();
+    const when = readText();
+    need(1);
+    const count = b[p++];
+    const areas = AREAS.map(() => null);
+    for (let i = 0; i < count; i++) {
+      need(8);
+      const address = le32(b, p), size = le32(b, p + 4); p += 8;
+      need(size);
+      const at = AREAS.findIndex((a) => a.address === address && a.size === size);
+      if (at >= 0) areas[at] = Uint8Array.from(b.subarray(p, p + size));
+      p += size;
+    }
+    for (const a of [A_ROGER, A_EXTRA, A_ROGER2, A_ROGER3])
+      if (!areas[a]) areas[a] = new Uint8Array(AREAS[a].size).fill(0xff);
+    for (let i = 0; i < AREAS.length; i++)
+      if (!areas[i] || areas[i].length !== AREAS[i].size)
+        throw new Error(`The backup file is missing the area at ${hex(AREAS[i].address, 6)}.`);
+    this.original = areas;
+    this.current = areas.map((a) => Uint8Array.from(a));
+    this.fromFile = true;
+    this.version = version;
+    this.readAt = new Date(when);
+  }
+}
+function concatBytes(parts) {
+  const out = new Uint8Array(parts.reduce((s, p) => s + p.length, 0));
+  let at = 0;
+  for (const p of parts) { out.set(p, at); at += p.length; }
+  return out;
+}
+
+// ---------- channels CSV (CHIRP format, same columns as the data pack) ----------
+const CSV_HEADER = 'Location,Name,Frequency,Duplex,Offset,Tone,rToneFreq,cToneFreq,DtcsCode,DtcsPolarity,RxDtcsCode,CrossMode,Mode,TStep,Skip,Power,Comment,URCALL,RPT1CALL,RPT2CALL,DVCODE';
+const mhzText = (f) => `${Math.floor(f / 100000)}.${String((f % 100000) * 10).padStart(6, '0')}`;
+const isCtcss = (t) => t >= 600 && t < 3967;
+const isDcs = (t) => t >= 1 && t <= 2 * DCS_CODES.length;
+const dcsCode = (t) => String(DCS_CODES[(t - 1) % DCS_CODES.length]).padStart(3, '0');
+const dcsPol = (t) => (t > DCS_CODES.length ? 'R' : 'N');
+const csvQuote = (s) => (s.includes(',') || s.includes('"')) ? '"' + s.replace(/"/g, '""') + '"' : s;
+function channelsToCsv(mem) {
+  const lines = [CSV_HEADER];
+  for (let n = 1; n <= CHANNELS; n++) {
+    const c = mem.channel(n);
+    if (!c.exists) continue;
+    let duplex, offset = '0.000000';
+    if (!c.tx) duplex = 'off';
+    else if (c.tx === c.rx) duplex = '';
+    else if (Math.abs(c.tx - c.rx) > 700000) { duplex = 'split'; offset = mhzText(c.tx); }
+    else { duplex = c.tx > c.rx ? '+' : '-'; offset = mhzText(Math.abs(c.tx - c.rx)); }
+    let rTone = '88.5', cTone = '88.5', dtcs = '023', rxDtcs = '023', cross = 'Tone->Tone', tone = '';
+    if (isDcs(c.toneTx)) dtcs = dcsCode(c.toneTx);
+    if (isDcs(c.toneRx)) rxDtcs = dcsCode(c.toneRx);
+    const pol = (isDcs(c.toneTx) ? dcsPol(c.toneTx) : 'N') + (isDcs(c.toneRx) ? dcsPol(c.toneRx) : 'N');
+    if (isCtcss(c.toneTx)) rTone = toneText(c.toneTx);
+    if (isCtcss(c.toneRx)) cTone = toneText(c.toneRx);
+    if (!c.toneTx && !c.toneRx) tone = '';
+    else if (isCtcss(c.toneTx) && !c.toneRx) tone = 'Tone';
+    else if (isCtcss(c.toneTx) && c.toneRx === c.toneTx) tone = 'TSQL';
+    else if (isDcs(c.toneTx) && isDcs(c.toneRx) && dcsCode(c.toneTx) === dcsCode(c.toneRx)) tone = 'DTCS';
+    else {
+      tone = 'Cross';
+      cross = (isCtcss(c.toneTx) ? 'Tone' : isDcs(c.toneTx) ? 'DTCS' : '') + '->' +
+              (isCtcss(c.toneRx) ? 'Tone' : isDcs(c.toneRx) ? 'DTCS' : '');
+      if (isDcs(c.toneTx) && isDcs(c.toneRx)) rxDtcs = dcsCode(c.toneRx);
+    }
+    const mode = c.am ? (c.narrow ? 'NAM' : 'AM') : (c.narrow ? 'NFM' : 'FM');
+    lines.push([n, csvQuote(c.name), mhzText(c.rx), duplex, offset, tone, rTone, cTone, dtcs, pol,
+      rxDtcs, cross, mode, '5.00', c.scan ? '' : 'S', c.power, '', '', '', '', ''].join(','));
+  }
+  return lines.join('\r\n') + '\r\n';
+}
+function csvFields(line) {
+  const out = [];
+  let cur = '', inside = false;
+  for (let i = 0; i < line.length; i++) {
+    const ch = line[i];
+    if (inside) {
+      if (ch === '"') {
+        if (line[i + 1] === '"') { cur += '"'; i++; } else inside = false;
+      } else cur += ch;
+    } else if (ch === '"') inside = true;
+    else if (ch === ',') { out.push(cur); cur = ''; }
+    else cur += ch;
+  }
+  out.push(cur);
+  return out;
+}
+function mhzToFreq(s) {
+  const parts = String(s).trim().replace(',', '.').split('.');
+  if (parts.length < 1 || parts.length > 2 || !/^\d+$/.test(parts[0])) return null;
+  const whole = parseInt(parts[0], 10);
+  if (whole >= 10000) return null;
+  let frac = 0;
+  if (parts.length === 2) {
+    if (parts[1].length > 6 || !/^\d*$/.test(parts[1])) return null;
+    frac = parseInt((parts[1] + '000000').slice(0, 6), 10);
+  }
+  if (frac % 10 !== 0) return null;
+  return whole * 100000 + Math.floor(frac / 10);
+}
+// Returns {channels, errors}; base(n) supplies the channel already there, so
+// fields the CSV has no column for (banks, scramble, ...) stay as they were.
+function csvToChannels(text, base) {
+  const lines = String(text).split(/\r\n|\r|\n/);
+  const channels = [], errors = [];
+  if (!lines.length) return { channels, errors };
+  const head = csvFields(lines[0]);
+  const field = (f, name) => {
+    for (let k = 0; k < head.length; k++)
+      if (head[k].trim().toLowerCase() === name.toLowerCase() && k < f.length) return f[k].trim();
+    return '';
+  };
+  if (!field(head, 'Location') || !field(head, 'Frequency')) {
+    errors.push('line 1: not a channel CSV (the Location and Frequency columns are missing)');
+    return { channels, errors };
+  }
+  const side = (type, ctcss, dcs, pol) => {
+    if (type === 'Tone') return toneFromText(ctcss);
+    if (type === 'DTCS') return toneFromText('D' + dcs + (pol === 'R' ? 'I' : 'N'));
+    return type === '' ? 0 : null;
+  };
+  for (let i = 1; i < lines.length; i++) {
+    if (!lines[i].trim()) continue;
+    const f = csvFields(lines[i]);
+    const err = (s) => errors.push(`line ${i + 1}: ${s}`);
+    const n = parseInt(field(f, 'Location'), 10);
+    if (!Number.isInteger(n) || n < 1 || n > CHANNELS) { err(`the channel number goes from 1 to ${CHANNELS}`); continue; }
+    let c = base(n);
+    if (!c.exists)
+      c = { number: n, exists: true, name: '', rx: 0, tx: 0, toneRx: 0, toneTx: 0, power: 'High',
+        narrow: false, scan: true, bcl: false, am: false, encrypt: 0, scramble: 0, scode: 0, pttId: 0, banks: 0 };
+    c.number = n; c.exists = true;
+    const freq = mhzToFreq(field(f, 'Frequency'));
+    if (freq === null || !freqInRange(freq)) { err("frequency outside the radio's bands"); continue; }
+    c.rx = freq;
+    const off = mhzToFreq(field(f, 'Offset') || '0');
+    let ok = off !== null;
+    const duplex = field(f, 'Duplex');
+    if (duplex === '') c.tx = c.rx;
+    else if (duplex === '+') c.tx = c.rx + off;
+    else if (duplex === '-' && off < c.rx) c.tx = c.rx - off;
+    else if (duplex === 'split') c.tx = off;
+    else if (duplex === 'off') c.tx = 0;
+    else ok = false;
+    if (!ok) { err('the Duplex or the Offset do not fit'); continue; }
+    c.name = validName(field(f, 'Name'));
+    const pol = field(f, 'DtcsPolarity') + 'NN';
+    const tone = field(f, 'Tone');
+    if (tone === '') { c.toneTx = side('', '', '', 'N'); c.toneRx = side('', '', '', 'N'); }
+    else if (tone === 'Tone') { c.toneTx = side('Tone', field(f, 'rToneFreq'), '', 'N'); c.toneRx = 0; }
+    else if (tone === 'TSQL') { c.toneTx = side('Tone', field(f, 'cToneFreq'), '', 'N'); c.toneRx = c.toneTx; }
+    else if (tone === 'DTCS') {
+      c.toneTx = side('DTCS', '', field(f, 'DtcsCode'), pol[0]);
+      c.toneRx = side('DTCS', '', field(f, 'DtcsCode'), pol[1]);
+    } else if (tone === 'Cross') {
+      const cross = (field(f, 'CrossMode') + '->').split('->');
+      c.toneTx = side(cross[0], field(f, 'rToneFreq'), field(f, 'DtcsCode'), pol[0]);
+      c.toneRx = side(cross[1], field(f, 'cToneFreq'), field(f, 'RxDtcsCode'), pol[1]);
+    } else { c.toneTx = null; c.toneRx = null; }
+    if (c.toneTx === null || c.toneRx === null) { err('the tone does not fit'); continue; }
+    const mode = field(f, 'Mode');
+    if (mode === 'AM' || mode === 'NAM') { c.am = true; c.narrow = mode === 'NAM'; }
+    else if (mode === 'FM' || mode === 'NFM') { c.am = false; c.narrow = mode === 'NFM'; }
+    else { err('the mode goes in FM, NFM, AM or NAM'); continue; }
+    c.scan = field(f, 'Skip') !== 'S';
+    const power = field(f, 'Power');
+    if (/^high$/i.test(power)) c.power = 'High';
+    else if (/^mid$/i.test(power)) c.power = 'Mid';
+    else if (/^low$/i.test(power)) c.power = 'Low';
+    else {
+      const watts = parseFloat(power.replace(/[Ww]$/, ''));
+      if (!Number.isNaN(watts)) c.power = watts >= 4 ? 'High' : watts >= 2 ? 'Mid' : 'Low';
+    }
+    channels.push(c);
+  }
+  return { channels, errors };
+}
+
+// ---------- boot logo: 160x138 RGB565, low byte first, top line first ----------
+const LOGO_ADDRESS = 0x10000, LOGO_W = 160, LOGO_H = 138, LOGO_SIZE = LOGO_W * LOGO_H * 2;
+function logoFromRgba(width, height, rgba, whole) {
+  // nearest-neighbour scale into 160x138: whole picture with black bars, or fill and crop
+  const scale = whole ? Math.min(LOGO_W / width, LOGO_H / height) : Math.max(LOGO_W / width, LOGO_H / height);
+  const w = Math.max(1, Math.round(width * scale)), h = Math.max(1, Math.round(height * scale));
+  const x0 = Math.floor((LOGO_W - w) / 2), y0 = Math.floor((LOGO_H - h) / 2);
+  const out = new Uint8Array(LOGO_SIZE);
+  for (let y = 0; y < LOGO_H; y++) {
+    for (let x = 0; x < LOGO_W; x++) {
+      let r = 0, g = 0, b = 0;
+      if (x >= x0 && x < x0 + w && y >= y0 && y < y0 + h) {
+        const sx = Math.min(width - 1, Math.floor((x - x0) / scale));
+        const sy = Math.min(height - 1, Math.floor((y - y0) / scale));
+        const p = (sy * width + sx) * 4;
+        r = rgba[p]; g = rgba[p + 1]; b = rgba[p + 2];
+      }
+      const c = (((r * 31 + 127) / 255 | 0) << 11) | (((g * 63 + 127) / 255 | 0) << 5) | ((b * 31 + 127) / 255 | 0);
+      put16(out, (y * LOGO_W + x) * 2, c);
+    }
+  }
+  return out;
+}
+function logoToRgba(data) {
+  const rgba = new Uint8ClampedArray(LOGO_W * LOGO_H * 4);
+  for (let i = 0; i < LOGO_W * LOGO_H; i++) {
+    const c = le16(data, i * 2);
+    rgba[i * 4] = Math.floor((c >> 11) * 255 / 31);
+    rgba[i * 4 + 1] = Math.floor(((c >> 5) & 63) * 255 / 63);
+    rgba[i * 4 + 2] = Math.floor((c & 31) * 255 / 31);
+    rgba[i * 4 + 3] = 255;
+  }
+  return rgba;
+}
+async function readLogo(cable) {
+  cable.total = LOGO_SIZE / BLOCK; cable.done = 0;
+  return cable.read(LOGO_ADDRESS, LOGO_SIZE);
+}
+async function writeLogo(cable, data) {
+  cable.total = 2 * LOGO_SIZE / BLOCK; cable.done = 0;
+  for (let d = 0; d < LOGO_SIZE; d += BLOCK)
+    await cable.writeBlock(LOGO_ADDRESS + d, data.subarray(d, d + BLOCK));
+  const back = await cable.read(LOGO_ADDRESS, LOGO_SIZE);
+  if (!eqBytes(back, data, LOGO_SIZE))
+    throw new Error('The radio did not keep the logo: this firmware does not write the logo over the cable (only newer firmware does).');
+}
+
+// ---------- roger beep melodies ----------
+const ROGER_NOTES = 32, ROGER_TOTAL_MS = 3000, ROGER_RECORD = 136;
+function notesError(notes) {
+  if (!notes || notes.length < 1 || notes.length > ROGER_NOTES) return `From 1 to ${ROGER_NOTES} notes.`;
+  let total = 0;
+  for (const n of notes) {
+    if (n.hz !== 0 && (n.hz < 300 || n.hz > 3000)) return 'Tones go from 300 to 3000 Hz (0 is a pause).';
+    if (n.ms < 10 || n.ms > 1000) return 'Each note goes from 10 to 1000 ms.';
+    total += n.ms;
+  }
+  if (total > ROGER_TOTAL_MS) return `The beep is longer than ${ROGER_TOTAL_MS} ms (it is ${total}).`;
+  return '';
+}
+function rogerSum(b, n) {
+  let s = 0x1234;
+  for (let k = 0; k < n; k += 2) s = (s + le16(b, k)) & 0xffff;
+  return s;
+}
+function notesRecord(notes) {
+  const r = new Uint8Array(ROGER_RECORD);
+  r.set(bytesOf('BCO1'));
+  r[4] = notes.length;
+  notes.forEach((n, k) => { put16(r, 6 + k * 4, n.hz); put16(r, 8 + k * 4, n.ms); });
+  put16(r, ROGER_RECORD - 2, rogerSum(r, ROGER_RECORD - 2));
+  return r;
+}
+function notesFromRecord(b) {
+  if (!b || b.length < ROGER_RECORD || !eqBytes(b, bytesOf('BCO1'), 4) ||
+      le16(b, ROGER_RECORD - 2) !== rogerSum(b, ROGER_RECORD - 2)) return null;
+  const n = b[4];
+  if (n < 1 || n > ROGER_NOTES) return null;
+  const notes = [];
+  for (let k = 0; k < n; k++) notes.push({ hz: le16(b, 6 + k * 4), ms: le16(b, 8 + k * 4) });
+  return notesError(notes) ? null : notes;
+}
+// MIDI file -> radio notes: highest sounding note at each moment, drums (channel
+// 10) left out, repeated note gets a 10 ms pause before it, whole melody shifted
+// by octaves to fit 300-3000 Hz, first 32 notes, up to 3 s.
+function midiToNotes(dataIn, startMs = 0, durationMs = ROGER_TOTAL_MS) {
+  const data = u8(dataIn);
+  let p = 0;
+  const bad = () => { throw new Error('That MIDI file is damaged or is not MIDI.'); };
+  const rd = () => { if (p >= data.length) bad(); return data[p++]; };
+  const rd32 = () => ((rd() << 24) | (rd() << 16) | (rd() << 8) | rd()) >>> 0;
+  const vlq = () => {
+    let r = 0;
+    for (let i = 0; i < 4; i++) { const x = rd(); r = (r << 7) | (x & 0x7f); if (x < 0x80) return r; }
+    bad();
+  };
+  if (data.length < 14 || ascii(data, 0, 4) !== 'MThd') bad();
+  p = 4;
+  const headSize = rd32();
+  if (headSize < 6) bad();
+  rd(); rd();
+  const tracks = (rd() << 8) | rd();
+  const division = (rd() << 8) | rd();
+  if (!division || ((division & 0x8000) && ((-(division >> 8 << 24 >> 24) <= 0) || !(division & 0xff)))) bad();
+  p = 8 + headSize;
+  const open = Array.from({ length: 16 }, () => new Array(128).fill(-1));
+  const sounds = [], tempos = [];
+  let maxTick = 0, track = 0;
+  const close = (ch, note, at) => {
+    if (open[ch][note] >= 0) { sounds.push({ ini: open[ch][note], fim: at, note }); open[ch][note] = -1; }
+  };
+  while (track < tracks && p + 8 <= data.length) {
+    const id = ascii(data, p, 4); p += 4;
+    const size = rd32();
+    if (size > data.length - p) bad();
+    const end = p + size;
+    if (id !== 'MTrk') { p = end; continue; }
+    track++;
+    let tick = 0, status = 0;
+    while (p < end) {
+      tick += vlq();
+      const b = rd();
+      if (b === 0xff) {
+        const meta = rd(), len = vlq();
+        if (p + len > end) bad();
+        if (meta === 0x51 && len === 3) tempos.push([tick, (data[p] << 16) | (data[p + 1] << 8) | data[p + 2]]);
+        p += len; status = 0; continue;
+      }
+      if (b === 0xf0 || b === 0xf7) { p += vlq(); status = 0; continue; }
+      let d1;
+      if (b >= 0x80) { status = b; d1 = rd(); }
+      else if (!status) bad();
+      else d1 = b;
+      let d2 = 0;
+      if ([8, 9, 0xa, 0xb, 0xe].includes(status >> 4)) d2 = rd();
+      else if (![0xc, 0xd].includes(status >> 4)) bad();
+      if ((status & 0xf) === 9 || d1 > 127) continue;
+      if ((status >> 4) === 9 && d2 > 0) { close(status & 0xf, d1, tick); open[status & 0xf][d1] = tick; }
+      else if ((status >> 4) === 8 || (status >> 4) === 9) close(status & 0xf, d1, tick);
+    }
+    if (p > end) bad();
+    maxTick = Math.max(maxTick, tick);
+  }
+  for (let ch = 0; ch < 16; ch++) for (let n = 0; n < 128; n++) close(ch, n, maxTick);
+  tempos.sort((a, b) => a[0] - b[0]);
+  const tickMs = (x) => {
+    if (division & 0x8000) return x * 1000 / (-(division >> 8 << 24 >> 24) * (division & 0xff));
+    let base = 0, from = 0, tempo = 500000;
+    for (const [tick, t] of tempos) {
+      if (tick > x) break;
+      base += (tick - from) * tempo / division / 1000;
+      from = tick; tempo = t;
+    }
+    return base + (x - from) * tempo / division / 1000;
+  };
+  let t0 = -1;
+  for (const s of sounds) {
+    s.iniMs = tickMs(s.ini); s.fimMs = tickMs(s.fim);
+    if (s.iniMs >= startMs && (t0 < 0 || s.iniMs < t0)) t0 = s.iniMs;
+  }
+  if (t0 < 0) throw new Error(`The MIDI has no note from ${(startMs / 1000).toFixed(1)} s on.`);
+  const until = t0 + durationMs;
+  const points = [];
+  const kept = sounds.filter((s) => s.iniMs >= t0 && s.iniMs < until && s.fimMs > s.iniMs);
+  for (const s of kept) { s.fimMs = Math.min(s.fimMs, until); points.push(s.iniMs, s.fimMs); }
+  points.sort((a, b) => a - b);
+  const stretches = [];
+  for (let i = 0; i + 1 < points.length; i++) {
+    const a = points[i], z = points[i + 1];
+    if (z <= a) continue;
+    let top = -1, attack = false;
+    for (const s of kept) {
+      if (s.iniMs <= a && s.fimMs > a && s.note >= top) {
+        attack = (s.note > top && s.iniMs === a) || (s.note === top && (attack || s.iniMs === a));
+        top = s.note;
+      }
+    }
+    const last = stretches[stretches.length - 1];
+    if (last && last.note === top && (!attack || top < 0)) last.ms += z - a;
+    else {
+      if (last && last.note === top && last.ms > 20) { last.ms -= 10; stretches.push({ note: -1, ms: 10 }); }
+      stretches.push({ note: top, ms: z - a });
+    }
+  }
+  return stretchesToNotes(stretches, durationMs);
+}
+function noteHz(note) { return Math.round(440 * Math.pow(2, (note - 69) / 12)); }
+function stretchesToNotes(stretchesIn, durationMs) {
+  let t = stretchesIn.slice();
+  while (t.length && t[0].note < 0) t.shift();
+  while (t.length && t[t.length - 1].note < 0) t.pop();
+  if (!t.length) throw new Error('No note in that stretch.');
+  let time = 0;
+  for (let k = 0; k < t.length; k++) {
+    if (time + t[k].ms >= durationMs) { t[k] = { ...t[k], ms: durationMs - time }; t = t.slice(0, k + 1); break; }
+    time += t[k].ms;
+  }
+  let best = 0, bestFit = -1;
+  for (const shift of [0, 1, -1, 2, -2, 3, -3, 4, -4, 5, -5]) {
+    let fit = 0;
+    for (const s of t) if (s.note >= 0 && noteHz(s.note + 12 * shift) >= 300 && noteHz(s.note + 12 * shift) <= 3000) fit++;
+    if (fit > bestFit) { bestFit = fit; best = shift; }
+  }
+  for (const s of t) {
+    if (s.note < 0) continue;
+    s.note += 12 * best;
+    while (noteHz(s.note) < 300) s.note += 12;
+    while (noteHz(s.note) > 3000) s.note -= 12;
+  }
+  const out = [];
+  time = 0;
+  for (const s of t) {
+    const end = time + s.ms;
+    let from = Math.round(time / 10) * 10;
+    const to = Math.round(end / 10) * 10;
+    time = end;
+    while (to > from && out.length < ROGER_NOTES) {
+      const ms = Math.min(to - from, 1000);
+      out.push({ hz: s.note < 0 ? 0 : noteHz(s.note), ms });
+      from += ms;
+    }
+  }
+  while (out.length && out[out.length - 1].hz === 0) out.pop();
+  if (!out.length) throw new Error('No note in that stretch.');
+  return out;
+}
+
+// Settings menu description: folders, items, value texts and the memory bits
+// each value sets (generated from the radio menu; embedded so the page is one file).
+const MENU_TEXT = `R	D2000	WTC1	14
+R	D3000	VFC1	70
+R	D4000	MRS1	48
+R	D5000	APR1	64
+R	DC000	XTR1	32
+F	A	8000
+F	B	8020
+F	C	D3004
+T	CALLSIGN	D5000	4	10	6
+T	TO	D5000	5	16	9
+T	APRS MESSAGE	D5000	6	25	37
+T	MORSE MESSAGE	D4000	4	8	37
+P	APRS (SMS)
+I	DECODE	-	0
+V	ON	903F/FF=B0
+V	OFF	903F/FF=B1
+I	PATH	-	0
+V	WIDE1-1	D5008/FF=00
+V	WIDE1-1,WIDE2-1	D5008/FF=01
+V	NONE	D5008/FF=02
+I	SSID	-	0
+V	NONE	D5007/FF=00
+V	-1	D5007/FF=01
+V	-2	D5007/FF=02
+V	-3	D5007/FF=03
+V	-4	D5007/FF=04
+V	-5	D5007/FF=05
+V	-6	D5007/FF=06
+V	-7	D5007/FF=07
+V	-8	D5007/FF=08
+V	-9	D5007/FF=09
+V	-10	D5007/FF=0A
+V	-11	D5007/FF=0B
+V	-12	D5007/FF=0C
+V	-13	D5007/FF=0D
+V	-14	D5007/FF=0E
+V	-15	D5007/FF=0F
+P	AUDIO
+I	DE-EMPHASIS	-	0
+V	ON	9034/F4=C0
+V	OFF	9034/F4=C4
+I	EQ BASS	-	0
+V	DEFAULT	903A/C7=80
+V	-3 DB	903A/C7=81
+V	-2 DB	903A/C7=82
+V	0 DB	903A/C7=83
+V	+1 DB	903A/C7=84
+V	+2 DB	903A/C7=85
+V	+3 DB	903A/C7=86
+V	+4 DB	903A/C7=87
+I	EQ TREBLE	-	0
+V	DEFAULT	903A/F8=80
+V	-1 DB	903A/F8=88
+V	+1 DB	903A/F8=90
+V	+2 DB	903A/F8=98
+V	+3 DB	903A/F8=A0
+V	+4 DB	903A/F8=A8
+I	EXPANDER	-	0
+V	OFF	9034/F3=C0
+V	LOW	9034/F3=C1
+V	MID	9034/F3=C2
+V	HIGH	9034/F3=C3
+I	NOISE GATE	-	2
+V	OFF	9031/FF=E8
+V	LOW	9031/FF=EA
+V	DEFAULT	9031/FF=E9
+V	MID	9031/FF=EB
+V	HIGH	9031/FF=EC
+P	CALIBRATION
+I	CRYSTAL FINE	-	200
+V	-2000 HZ	9037/FF=38,9038/FF=FF
+V	-1990 HZ	9037/FF=39,9038/FF=FF
+V	-1980 HZ	9037/FF=3A,9038/FF=FF
+V	-1970 HZ	9037/FF=3B,9038/FF=FF
+V	-1960 HZ	9037/FF=3C,9038/FF=FF
+V	-1950 HZ	9037/FF=3D,9038/FF=FF
+V	-1940 HZ	9037/FF=3E,9038/FF=FF
+V	-1930 HZ	9037/FF=3F,9038/FF=FF
+V	-1920 HZ	9037/FF=40,9038/FF=FF
+V	-1910 HZ	9037/FF=41,9038/FF=FF
+V	-1900 HZ	9037/FF=42,9038/FF=FF
+V	-1890 HZ	9037/FF=43,9038/FF=FF
+V	-1880 HZ	9037/FF=44,9038/FF=FF
+V	-1870 HZ	9037/FF=45,9038/FF=FF
+V	-1860 HZ	9037/FF=46,9038/FF=FF
+V	-1850 HZ	9037/FF=47,9038/FF=FF
+V	-1840 HZ	9037/FF=48,9038/FF=FF
+V	-1830 HZ	9037/FF=49,9038/FF=FF
+V	-1820 HZ	9037/FF=4A,9038/FF=FF
+V	-1810 HZ	9037/FF=4B,9038/FF=FF
+V	-1800 HZ	9037/FF=4C,9038/FF=FF
+V	-1790 HZ	9037/FF=4D,9038/FF=FF
+V	-1780 HZ	9037/FF=4E,9038/FF=FF
+V	-1770 HZ	9037/FF=4F,9038/FF=FF
+V	-1760 HZ	9037/FF=50,9038/FF=FF
+V	-1750 HZ	9037/FF=51,9038/FF=FF
+V	-1740 HZ	9037/FF=52,9038/FF=FF
+V	-1730 HZ	9037/FF=53,9038/FF=FF
+V	-1720 HZ	9037/FF=54,9038/FF=FF
+V	-1710 HZ	9037/FF=55,9038/FF=FF
+V	-1700 HZ	9037/FF=56,9038/FF=FF
+V	-1690 HZ	9037/FF=57,9038/FF=FF
+V	-1680 HZ	9037/FF=58,9038/FF=FF
+V	-1670 HZ	9037/FF=59,9038/FF=FF
+V	-1660 HZ	9037/FF=5A,9038/FF=FF
+V	-1650 HZ	9037/FF=5B,9038/FF=FF
+V	-1640 HZ	9037/FF=5C,9038/FF=FF
+V	-1630 HZ	9037/FF=5D,9038/FF=FF
+V	-1620 HZ	9037/FF=5E,9038/FF=FF
+V	-1610 HZ	9037/FF=5F,9038/FF=FF
+V	-1600 HZ	9037/FF=60,9038/FF=FF
+V	-1590 HZ	9037/FF=61,9038/FF=FF
+V	-1580 HZ	9037/FF=62,9038/FF=FF
+V	-1570 HZ	9037/FF=63,9038/FF=FF
+V	-1560 HZ	9037/FF=64,9038/FF=FF
+V	-1550 HZ	9037/FF=65,9038/FF=FF
+V	-1540 HZ	9037/FF=66,9038/FF=FF
+V	-1530 HZ	9037/FF=67,9038/FF=FF
+V	-1520 HZ	9037/FF=68,9038/FF=FF
+V	-1510 HZ	9037/FF=69,9038/FF=FF
+V	-1500 HZ	9037/FF=6A,9038/FF=FF
+V	-1490 HZ	9037/FF=6B,9038/FF=FF
+V	-1480 HZ	9037/FF=6C,9038/FF=FF
+V	-1470 HZ	9037/FF=6D,9038/FF=FF
+V	-1460 HZ	9037/FF=6E,9038/FF=FF
+V	-1450 HZ	9037/FF=6F,9038/FF=FF
+V	-1440 HZ	9037/FF=70,9038/FF=FF
+V	-1430 HZ	9037/FF=71,9038/FF=FF
+V	-1420 HZ	9037/FF=72,9038/FF=FF
+V	-1410 HZ	9037/FF=73,9038/FF=FF
+V	-1400 HZ	9037/FF=74,9038/FF=FF
+V	-1390 HZ	9037/FF=75,9038/FF=FF
+V	-1380 HZ	9037/FF=76,9038/FF=FF
+V	-1370 HZ	9037/FF=77,9038/FF=FF
+V	-1360 HZ	9037/FF=78,9038/FF=FF
+V	-1350 HZ	9037/FF=79,9038/FF=FF
+V	-1340 HZ	9037/FF=7A,9038/FF=FF
+V	-1330 HZ	9037/FF=7B,9038/FF=FF
+V	-1320 HZ	9037/FF=7C,9038/FF=FF
+V	-1310 HZ	9037/FF=7D,9038/FF=FF
+V	-1300 HZ	9037/FF=7E,9038/FF=FF
+V	-1290 HZ	9037/FF=7F,9038/FF=FF
+V	-1280 HZ	9037/FF=80,9038/FF=FF
+V	-1270 HZ	9037/FF=81,9038/FF=FF
+V	-1260 HZ	9037/FF=82,9038/FF=FF
+V	-1250 HZ	9037/FF=83,9038/FF=FF
+V	-1240 HZ	9037/FF=84,9038/FF=FF
+V	-1230 HZ	9037/FF=85,9038/FF=FF
+V	-1220 HZ	9037/FF=86,9038/FF=FF
+V	-1210 HZ	9037/FF=87,9038/FF=FF
+V	-1200 HZ	9037/FF=88,9038/FF=FF
+V	-1190 HZ	9037/FF=89,9038/FF=FF
+V	-1180 HZ	9037/FF=8A,9038/FF=FF
+V	-1170 HZ	9037/FF=8B,9038/FF=FF
+V	-1160 HZ	9037/FF=8C,9038/FF=FF
+V	-1150 HZ	9037/FF=8D,9038/FF=FF
+V	-1140 HZ	9037/FF=8E,9038/FF=FF
+V	-1130 HZ	9037/FF=8F,9038/FF=FF
+V	-1120 HZ	9037/FF=90,9038/FF=FF
+V	-1110 HZ	9037/FF=91,9038/FF=FF
+V	-1100 HZ	9037/FF=92,9038/FF=FF
+V	-1090 HZ	9037/FF=93,9038/FF=FF
+V	-1080 HZ	9037/FF=94,9038/FF=FF
+V	-1070 HZ	9037/FF=95,9038/FF=FF
+V	-1060 HZ	9037/FF=96,9038/FF=FF
+V	-1050 HZ	9037/FF=97,9038/FF=FF
+V	-1040 HZ	9037/FF=98,9038/FF=FF
+V	-1030 HZ	9037/FF=99,9038/FF=FF
+V	-1020 HZ	9037/FF=9A,9038/FF=FF
+V	-1010 HZ	9037/FF=9B,9038/FF=FF
+V	-1000 HZ	9037/FF=9C,9038/FF=FF
+V	-990 HZ	9037/FF=9D,9038/FF=FF
+V	-980 HZ	9037/FF=9E,9038/FF=FF
+V	-970 HZ	9037/FF=9F,9038/FF=FF
+V	-960 HZ	9037/FF=A0,9038/FF=FF
+V	-950 HZ	9037/FF=A1,9038/FF=FF
+V	-940 HZ	9037/FF=A2,9038/FF=FF
+V	-930 HZ	9037/FF=A3,9038/FF=FF
+V	-920 HZ	9037/FF=A4,9038/FF=FF
+V	-910 HZ	9037/FF=A5,9038/FF=FF
+V	-900 HZ	9037/FF=A6,9038/FF=FF
+V	-890 HZ	9037/FF=A7,9038/FF=FF
+V	-880 HZ	9037/FF=A8,9038/FF=FF
+V	-870 HZ	9037/FF=A9,9038/FF=FF
+V	-860 HZ	9037/FF=AA,9038/FF=FF
+V	-850 HZ	9037/FF=AB,9038/FF=FF
+V	-840 HZ	9037/FF=AC,9038/FF=FF
+V	-830 HZ	9037/FF=AD,9038/FF=FF
+V	-820 HZ	9037/FF=AE,9038/FF=FF
+V	-810 HZ	9037/FF=AF,9038/FF=FF
+V	-800 HZ	9037/FF=B0,9038/FF=FF
+V	-790 HZ	9037/FF=B1,9038/FF=FF
+V	-780 HZ	9037/FF=B2,9038/FF=FF
+V	-770 HZ	9037/FF=B3,9038/FF=FF
+V	-760 HZ	9037/FF=B4,9038/FF=FF
+V	-750 HZ	9037/FF=B5,9038/FF=FF
+V	-740 HZ	9037/FF=B6,9038/FF=FF
+V	-730 HZ	9037/FF=B7,9038/FF=FF
+V	-720 HZ	9037/FF=B8,9038/FF=FF
+V	-710 HZ	9037/FF=B9,9038/FF=FF
+V	-700 HZ	9037/FF=BA,9038/FF=FF
+V	-690 HZ	9037/FF=BB,9038/FF=FF
+V	-680 HZ	9037/FF=BC,9038/FF=FF
+V	-670 HZ	9037/FF=BD,9038/FF=FF
+V	-660 HZ	9037/FF=BE,9038/FF=FF
+V	-650 HZ	9037/FF=BF,9038/FF=FF
+V	-640 HZ	9037/FF=C0,9038/FF=FF
+V	-630 HZ	9037/FF=C1,9038/FF=FF
+V	-620 HZ	9037/FF=C2,9038/FF=FF
+V	-610 HZ	9037/FF=C3,9038/FF=FF
+V	-600 HZ	9037/FF=C4,9038/FF=FF
+V	-590 HZ	9037/FF=C5,9038/FF=FF
+V	-580 HZ	9037/FF=C6,9038/FF=FF
+V	-570 HZ	9037/FF=C7,9038/FF=FF
+V	-560 HZ	9037/FF=C8,9038/FF=FF
+V	-550 HZ	9037/FF=C9,9038/FF=FF
+V	-540 HZ	9037/FF=CA,9038/FF=FF
+V	-530 HZ	9037/FF=CB,9038/FF=FF
+V	-520 HZ	9037/FF=CC,9038/FF=FF
+V	-510 HZ	9037/FF=CD,9038/FF=FF
+V	-500 HZ	9037/FF=CE,9038/FF=FF
+V	-490 HZ	9037/FF=CF,9038/FF=FF
+V	-480 HZ	9037/FF=D0,9038/FF=FF
+V	-470 HZ	9037/FF=D1,9038/FF=FF
+V	-460 HZ	9037/FF=D2,9038/FF=FF
+V	-450 HZ	9037/FF=D3,9038/FF=FF
+V	-440 HZ	9037/FF=D4,9038/FF=FF
+V	-430 HZ	9037/FF=D5,9038/FF=FF
+V	-420 HZ	9037/FF=D6,9038/FF=FF
+V	-410 HZ	9037/FF=D7,9038/FF=FF
+V	-400 HZ	9037/FF=D8,9038/FF=FF
+V	-390 HZ	9037/FF=D9,9038/FF=FF
+V	-380 HZ	9037/FF=DA,9038/FF=FF
+V	-370 HZ	9037/FF=DB,9038/FF=FF
+V	-360 HZ	9037/FF=DC,9038/FF=FF
+V	-350 HZ	9037/FF=DD,9038/FF=FF
+V	-340 HZ	9037/FF=DE,9038/FF=FF
+V	-330 HZ	9037/FF=DF,9038/FF=FF
+V	-320 HZ	9037/FF=E0,9038/FF=FF
+V	-310 HZ	9037/FF=E1,9038/FF=FF
+V	-300 HZ	9037/FF=E2,9038/FF=FF
+V	-290 HZ	9037/FF=E3,9038/FF=FF
+V	-280 HZ	9037/FF=E4,9038/FF=FF
+V	-270 HZ	9037/FF=E5,9038/FF=FF
+V	-260 HZ	9037/FF=E6,9038/FF=FF
+V	-250 HZ	9037/FF=E7,9038/FF=FF
+V	-240 HZ	9037/FF=E8,9038/FF=FF
+V	-230 HZ	9037/FF=E9,9038/FF=FF
+V	-220 HZ	9037/FF=EA,9038/FF=FF
+V	-210 HZ	9037/FF=EB,9038/FF=FF
+V	-200 HZ	9037/FF=EC,9038/FF=FF
+V	-190 HZ	9037/FF=ED,9038/FF=FF
+V	-180 HZ	9037/FF=EE,9038/FF=FF
+V	-170 HZ	9037/FF=EF,9038/FF=FF
+V	-160 HZ	9037/FF=F0,9038/FF=FF
+V	-150 HZ	9037/FF=F1,9038/FF=FF
+V	-140 HZ	9037/FF=F2,9038/FF=FF
+V	-130 HZ	9037/FF=F3,9038/FF=FF
+V	-120 HZ	9037/FF=F4,9038/FF=FF
+V	-110 HZ	9037/FF=F5,9038/FF=FF
+V	-100 HZ	9037/FF=F6,9038/FF=FF
+V	-90 HZ	9037/FF=F7,9038/FF=FF
+V	-80 HZ	9037/FF=F8,9038/FF=FF
+V	-70 HZ	9037/FF=F9,9038/FF=FF
+V	-60 HZ	9037/FF=FA,9038/FF=FF
+V	-50 HZ	9037/FF=FB,9038/FF=FF
+V	-40 HZ	9037/FF=FC,9038/FF=FF
+V	-30 HZ	9037/FF=FD,9038/FF=FF
+V	-20 HZ	9037/FF=FE,9038/FF=FF
+V	-10 HZ	9037/FF=FF,9038/FF=FF
+V	0 HZ	9037/FF=00,9038/FF=00
+V	+10 HZ	9037/FF=01,9038/FF=00
+V	+20 HZ	9037/FF=02,9038/FF=00
+V	+30 HZ	9037/FF=03,9038/FF=00
+V	+40 HZ	9037/FF=04,9038/FF=00
+V	+50 HZ	9037/FF=05,9038/FF=00
+V	+60 HZ	9037/FF=06,9038/FF=00
+V	+70 HZ	9037/FF=07,9038/FF=00
+V	+80 HZ	9037/FF=08,9038/FF=00
+V	+90 HZ	9037/FF=09,9038/FF=00
+V	+100 HZ	9037/FF=0A,9038/FF=00
+V	+110 HZ	9037/FF=0B,9038/FF=00
+V	+120 HZ	9037/FF=0C,9038/FF=00
+V	+130 HZ	9037/FF=0D,9038/FF=00
+V	+140 HZ	9037/FF=0E,9038/FF=00
+V	+150 HZ	9037/FF=0F,9038/FF=00
+V	+160 HZ	9037/FF=10,9038/FF=00
+V	+170 HZ	9037/FF=11,9038/FF=00
+V	+180 HZ	9037/FF=12,9038/FF=00
+V	+190 HZ	9037/FF=13,9038/FF=00
+V	+200 HZ	9037/FF=14,9038/FF=00
+V	+210 HZ	9037/FF=15,9038/FF=00
+V	+220 HZ	9037/FF=16,9038/FF=00
+V	+230 HZ	9037/FF=17,9038/FF=00
+V	+240 HZ	9037/FF=18,9038/FF=00
+V	+250 HZ	9037/FF=19,9038/FF=00
+V	+260 HZ	9037/FF=1A,9038/FF=00
+V	+270 HZ	9037/FF=1B,9038/FF=00
+V	+280 HZ	9037/FF=1C,9038/FF=00
+V	+290 HZ	9037/FF=1D,9038/FF=00
+V	+300 HZ	9037/FF=1E,9038/FF=00
+V	+310 HZ	9037/FF=1F,9038/FF=00
+V	+320 HZ	9037/FF=20,9038/FF=00
+V	+330 HZ	9037/FF=21,9038/FF=00
+V	+340 HZ	9037/FF=22,9038/FF=00
+V	+350 HZ	9037/FF=23,9038/FF=00
+V	+360 HZ	9037/FF=24,9038/FF=00
+V	+370 HZ	9037/FF=25,9038/FF=00
+V	+380 HZ	9037/FF=26,9038/FF=00
+V	+390 HZ	9037/FF=27,9038/FF=00
+V	+400 HZ	9037/FF=28,9038/FF=00
+V	+410 HZ	9037/FF=29,9038/FF=00
+V	+420 HZ	9037/FF=2A,9038/FF=00
+V	+430 HZ	9037/FF=2B,9038/FF=00
+V	+440 HZ	9037/FF=2C,9038/FF=00
+V	+450 HZ	9037/FF=2D,9038/FF=00
+V	+460 HZ	9037/FF=2E,9038/FF=00
+V	+470 HZ	9037/FF=2F,9038/FF=00
+V	+480 HZ	9037/FF=30,9038/FF=00
+V	+490 HZ	9037/FF=31,9038/FF=00
+V	+500 HZ	9037/FF=32,9038/FF=00
+V	+510 HZ	9037/FF=33,9038/FF=00
+V	+520 HZ	9037/FF=34,9038/FF=00
+V	+530 HZ	9037/FF=35,9038/FF=00
+V	+540 HZ	9037/FF=36,9038/FF=00
+V	+550 HZ	9037/FF=37,9038/FF=00
+V	+560 HZ	9037/FF=38,9038/FF=00
+V	+570 HZ	9037/FF=39,9038/FF=00
+V	+580 HZ	9037/FF=3A,9038/FF=00
+V	+590 HZ	9037/FF=3B,9038/FF=00
+V	+600 HZ	9037/FF=3C,9038/FF=00
+V	+610 HZ	9037/FF=3D,9038/FF=00
+V	+620 HZ	9037/FF=3E,9038/FF=00
+V	+630 HZ	9037/FF=3F,9038/FF=00
+V	+640 HZ	9037/FF=40,9038/FF=00
+V	+650 HZ	9037/FF=41,9038/FF=00
+V	+660 HZ	9037/FF=42,9038/FF=00
+V	+670 HZ	9037/FF=43,9038/FF=00
+V	+680 HZ	9037/FF=44,9038/FF=00
+V	+690 HZ	9037/FF=45,9038/FF=00
+V	+700 HZ	9037/FF=46,9038/FF=00
+V	+710 HZ	9037/FF=47,9038/FF=00
+V	+720 HZ	9037/FF=48,9038/FF=00
+V	+730 HZ	9037/FF=49,9038/FF=00
+V	+740 HZ	9037/FF=4A,9038/FF=00
+V	+750 HZ	9037/FF=4B,9038/FF=00
+V	+760 HZ	9037/FF=4C,9038/FF=00
+V	+770 HZ	9037/FF=4D,9038/FF=00
+V	+780 HZ	9037/FF=4E,9038/FF=00
+V	+790 HZ	9037/FF=4F,9038/FF=00
+V	+800 HZ	9037/FF=50,9038/FF=00
+V	+810 HZ	9037/FF=51,9038/FF=00
+V	+820 HZ	9037/FF=52,9038/FF=00
+V	+830 HZ	9037/FF=53,9038/FF=00
+V	+840 HZ	9037/FF=54,9038/FF=00
+V	+850 HZ	9037/FF=55,9038/FF=00
+V	+860 HZ	9037/FF=56,9038/FF=00
+V	+870 HZ	9037/FF=57,9038/FF=00
+V	+880 HZ	9037/FF=58,9038/FF=00
+V	+890 HZ	9037/FF=59,9038/FF=00
+V	+900 HZ	9037/FF=5A,9038/FF=00
+V	+910 HZ	9037/FF=5B,9038/FF=00
+V	+920 HZ	9037/FF=5C,9038/FF=00
+V	+930 HZ	9037/FF=5D,9038/FF=00
+V	+940 HZ	9037/FF=5E,9038/FF=00
+V	+950 HZ	9037/FF=5F,9038/FF=00
+V	+960 HZ	9037/FF=60,9038/FF=00
+V	+970 HZ	9037/FF=61,9038/FF=00
+V	+980 HZ	9037/FF=62,9038/FF=00
+V	+990 HZ	9037/FF=63,9038/FF=00
+V	+1000 HZ	9037/FF=64,9038/FF=00
+V	+1010 HZ	9037/FF=65,9038/FF=00
+V	+1020 HZ	9037/FF=66,9038/FF=00
+V	+1030 HZ	9037/FF=67,9038/FF=00
+V	+1040 HZ	9037/FF=68,9038/FF=00
+V	+1050 HZ	9037/FF=69,9038/FF=00
+V	+1060 HZ	9037/FF=6A,9038/FF=00
+V	+1070 HZ	9037/FF=6B,9038/FF=00
+V	+1080 HZ	9037/FF=6C,9038/FF=00
+V	+1090 HZ	9037/FF=6D,9038/FF=00
+V	+1100 HZ	9037/FF=6E,9038/FF=00
+V	+1110 HZ	9037/FF=6F,9038/FF=00
+V	+1120 HZ	9037/FF=70,9038/FF=00
+V	+1130 HZ	9037/FF=71,9038/FF=00
+V	+1140 HZ	9037/FF=72,9038/FF=00
+V	+1150 HZ	9037/FF=73,9038/FF=00
+V	+1160 HZ	9037/FF=74,9038/FF=00
+V	+1170 HZ	9037/FF=75,9038/FF=00
+V	+1180 HZ	9037/FF=76,9038/FF=00
+V	+1190 HZ	9037/FF=77,9038/FF=00
+V	+1200 HZ	9037/FF=78,9038/FF=00
+V	+1210 HZ	9037/FF=79,9038/FF=00
+V	+1220 HZ	9037/FF=7A,9038/FF=00
+V	+1230 HZ	9037/FF=7B,9038/FF=00
+V	+1240 HZ	9037/FF=7C,9038/FF=00
+V	+1250 HZ	9037/FF=7D,9038/FF=00
+V	+1260 HZ	9037/FF=7E,9038/FF=00
+V	+1270 HZ	9037/FF=7F,9038/FF=00
+V	+1280 HZ	9037/FF=80,9038/FF=00
+V	+1290 HZ	9037/FF=81,9038/FF=00
+V	+1300 HZ	9037/FF=82,9038/FF=00
+V	+1310 HZ	9037/FF=83,9038/FF=00
+V	+1320 HZ	9037/FF=84,9038/FF=00
+V	+1330 HZ	9037/FF=85,9038/FF=00
+V	+1340 HZ	9037/FF=86,9038/FF=00
+V	+1350 HZ	9037/FF=87,9038/FF=00
+V	+1360 HZ	9037/FF=88,9038/FF=00
+V	+1370 HZ	9037/FF=89,9038/FF=00
+V	+1380 HZ	9037/FF=8A,9038/FF=00
+V	+1390 HZ	9037/FF=8B,9038/FF=00
+V	+1400 HZ	9037/FF=8C,9038/FF=00
+V	+1410 HZ	9037/FF=8D,9038/FF=00
+V	+1420 HZ	9037/FF=8E,9038/FF=00
+V	+1430 HZ	9037/FF=8F,9038/FF=00
+V	+1440 HZ	9037/FF=90,9038/FF=00
+V	+1450 HZ	9037/FF=91,9038/FF=00
+V	+1460 HZ	9037/FF=92,9038/FF=00
+V	+1470 HZ	9037/FF=93,9038/FF=00
+V	+1480 HZ	9037/FF=94,9038/FF=00
+V	+1490 HZ	9037/FF=95,9038/FF=00
+V	+1500 HZ	9037/FF=96,9038/FF=00
+V	+1510 HZ	9037/FF=97,9038/FF=00
+V	+1520 HZ	9037/FF=98,9038/FF=00
+V	+1530 HZ	9037/FF=99,9038/FF=00
+V	+1540 HZ	9037/FF=9A,9038/FF=00
+V	+1550 HZ	9037/FF=9B,9038/FF=00
+V	+1560 HZ	9037/FF=9C,9038/FF=00
+V	+1570 HZ	9037/FF=9D,9038/FF=00
+V	+1580 HZ	9037/FF=9E,9038/FF=00
+V	+1590 HZ	9037/FF=9F,9038/FF=00
+V	+1600 HZ	9037/FF=A0,9038/FF=00
+V	+1610 HZ	9037/FF=A1,9038/FF=00
+V	+1620 HZ	9037/FF=A2,9038/FF=00
+V	+1630 HZ	9037/FF=A3,9038/FF=00
+V	+1640 HZ	9037/FF=A4,9038/FF=00
+V	+1650 HZ	9037/FF=A5,9038/FF=00
+V	+1660 HZ	9037/FF=A6,9038/FF=00
+V	+1670 HZ	9037/FF=A7,9038/FF=00
+V	+1680 HZ	9037/FF=A8,9038/FF=00
+V	+1690 HZ	9037/FF=A9,9038/FF=00
+V	+1700 HZ	9037/FF=AA,9038/FF=00
+V	+1710 HZ	9037/FF=AB,9038/FF=00
+V	+1720 HZ	9037/FF=AC,9038/FF=00
+V	+1730 HZ	9037/FF=AD,9038/FF=00
+V	+1740 HZ	9037/FF=AE,9038/FF=00
+V	+1750 HZ	9037/FF=AF,9038/FF=00
+V	+1760 HZ	9037/FF=B0,9038/FF=00
+V	+1770 HZ	9037/FF=B1,9038/FF=00
+V	+1780 HZ	9037/FF=B2,9038/FF=00
+V	+1790 HZ	9037/FF=B3,9038/FF=00
+V	+1800 HZ	9037/FF=B4,9038/FF=00
+V	+1810 HZ	9037/FF=B5,9038/FF=00
+V	+1820 HZ	9037/FF=B6,9038/FF=00
+V	+1830 HZ	9037/FF=B7,9038/FF=00
+V	+1840 HZ	9037/FF=B8,9038/FF=00
+V	+1850 HZ	9037/FF=B9,9038/FF=00
+V	+1860 HZ	9037/FF=BA,9038/FF=00
+V	+1870 HZ	9037/FF=BB,9038/FF=00
+V	+1880 HZ	9037/FF=BC,9038/FF=00
+V	+1890 HZ	9037/FF=BD,9038/FF=00
+V	+1900 HZ	9037/FF=BE,9038/FF=00
+V	+1910 HZ	9037/FF=BF,9038/FF=00
+V	+1920 HZ	9037/FF=C0,9038/FF=00
+V	+1930 HZ	9037/FF=C1,9038/FF=00
+V	+1940 HZ	9037/FF=C2,9038/FF=00
+V	+1950 HZ	9037/FF=C3,9038/FF=00
+V	+1960 HZ	9037/FF=C4,9038/FF=00
+V	+1970 HZ	9037/FF=C5,9038/FF=00
+V	+1980 HZ	9037/FF=C6,9038/FF=00
+V	+1990 HZ	9037/FF=C7,9038/FF=00
+V	+2000 HZ	9037/FF=C8,9038/FF=00
+I	LIGHT PWM	-	0
+V	240 HZ	903B/FF=03
+V	580 HZ	903B/FF=04
+V	1 KHZ	903B/FF=00
+V	5 KHZ	903B/FF=01
+V	25 KHZ	903B/FF=02
+I	MODEM GAIN	-	3
+V	OFF	903D/FF=A0
+V	LOW	903D/FF=A1
+V	MID	903D/FF=A2
+V	HIGH	903D/FF=A3
+P	CHANNEL
+I	BANDWIDTH	A	
+V	WIDE (25 KHZ)	8011/40=00
+V	NARROW (12.5 KHZ)	8011/40=40
+I	BANDWIDTH	B	
+V	WIDE (25 KHZ)	8031/40=00
+V	NARROW (12.5 KHZ)	8031/40=40
+I	BANDWIDTH	C	
+V	WIDE (25 KHZ)	D3015/40=00
+V	NARROW (12.5 KHZ)	D3015/40=40
+I	BUSY LOCK	-	1
+V	OFF	900F/FF=00
+V	ON	900F/FF=01
+I	ENCRYPT	A	
+V	OFF	8011/30=00
+V	ENCRY1	8011/30=10
+V	ENCRY2	8011/30=20
+V	ENCRY3	8011/30=30
+I	ENCRYPT	B	
+V	OFF	8031/30=00
+V	ENCRY1	8031/30=10
+V	ENCRY2	8031/30=20
+V	ENCRY3	8031/30=30
+I	ENCRYPT	C	
+V	OFF	D3015/30=00
+V	ENCRY1	D3015/30=10
+V	ENCRY2	D3015/30=20
+V	ENCRY3	D3015/30=30
+I	RX MODULATION	A	
+V	FM	8011/02=00
+V	AM	8011/02=02
+I	RX MODULATION	B	
+V	FM	8031/02=00
+V	AM	8031/02=02
+I	RX MODULATION	C	
+V	FM	D3015/02=00
+V	AM	D3015/02=02
+I	SCRAMBLE	A	8
+V	OFF	8010/F0=00
+V	2700 Hz	8010/F0=30
+V	2800 Hz	8010/F0=40
+V	2900 Hz	8010/F0=20
+V	3000 Hz	8010/F0=50
+V	3100 Hz	8010/F0=60
+V	3200 Hz	8010/F0=70
+V	3300 Hz	8010/F0=80
+V	3400 Hz	8010/F0=10
+I	SCRAMBLE	B	8
+V	OFF	8030/F0=00
+V	2700 Hz	8030/F0=30
+V	2800 Hz	8030/F0=40
+V	2900 Hz	8030/F0=20
+V	3000 Hz	8030/F0=50
+V	3100 Hz	8030/F0=60
+V	3200 Hz	8030/F0=70
+V	3300 Hz	8030/F0=80
+V	3400 Hz	8030/F0=10
+I	SCRAMBLE	C	8
+V	OFF	D3014/F0=00
+V	2700 Hz	D3014/F0=30
+V	2800 Hz	D3014/F0=40
+V	2900 Hz	D3014/F0=20
+V	3000 Hz	D3014/F0=50
+V	3100 Hz	D3014/F0=60
+V	3200 Hz	D3014/F0=70
+V	3300 Hz	D3014/F0=80
+V	3400 Hz	D3014/F0=10
+I	STEP	A	
+V	2.5 K	8013/FF=00
+V	5.0 K	8013/FF=01
+V	6.25K	8013/FF=02
+V	8.33K	8013/FF=08
+V	10.0K	8013/FF=03
+V	12.5K	8013/FF=04
+V	20.0K	8013/FF=05
+V	25.0K	8013/FF=06
+V	50.0K	8013/FF=07
+I	STEP	B	
+V	2.5 K	8033/FF=00
+V	5.0 K	8033/FF=01
+V	6.25K	8033/FF=02
+V	8.33K	8033/FF=08
+V	10.0K	8033/FF=03
+V	12.5K	8033/FF=04
+V	20.0K	8033/FF=05
+V	25.0K	8033/FF=06
+V	50.0K	8033/FF=07
+I	STEP	C	
+V	2.5 K	D3017/FF=00
+V	5.0 K	D3017/FF=01
+V	6.25K	D3017/FF=02
+V	8.33K	D3017/FF=08
+V	10.0K	D3017/FF=03
+V	12.5K	D3017/FF=04
+V	20.0K	D3017/FF=05
+V	25.0K	D3017/FF=06
+V	50.0K	D3017/FF=07
+I	TX POWER	A	
+V	HIGH	8010/03=00
+V	MIDDLE	8010/03=01
+V	LOW	8010/03=02
+I	TX POWER	B	
+V	HIGH	8030/03=00
+V	MIDDLE	8030/03=01
+V	LOW	8030/03=02
+I	TX POWER	C	
+V	HIGH	D3014/03=00
+V	MIDDLE	D3014/03=01
+V	LOW	D3014/03=02
+P	DISPLAY
+I	BACKLIGHT TIME	-	
+V	ON	9003/0F=00
+V	5S	9003/0F=01
+V	10S	9003/0F=02
+V	15S	9003/0F=03
+V	20S	9003/0F=04
+V	30S	9003/0F=05
+V	1 MINUTE	9003/0F=06
+V	2 MINUTES	9003/0F=07
+V	3 MINUTES	9003/0F=08
+I	BRIGHTNESS	-	0
+V	100%	9039/FF=00
+V	60%	9039/FF=01
+V	35%	9039/FF=02
+V	20%	9039/FF=03
+V	10%	9039/FF=04
+I	MENU EXIT TIME	-	
+V	5S	9021/0F=00
+V	10S	9021/0F=01
+V	15S	9021/0F=02
+V	20S	9021/0F=03
+V	25S	9021/0F=04
+V	30S	9021/0F=05
+V	35S	9021/0F=06
+V	40S	9021/0F=07
+V	45S	9021/0F=08
+V	50S	9021/0F=09
+V	60S	9021/0F=0A
+I	POWER-ON MSG	-	
+V	LOGO	901C/01=00
+V	VOLTAGE	901C/01=01
+I	SHOW A	-	
+V	NAME	900D/03=00
+V	FREQUENCY	900D/03=01
+V	CHANNEL	900D/03=02
+I	SHOW B	-	
+V	NAME	900E/03=00
+V	FREQUENCY	900E/03=01
+V	CHANNEL	900E/03=02
+I	SHOW C	-	0
+V	NAME	D2005/FF=00
+V	FREQUENCY	D2005/FF=01
+V	CHANNEL	D2005/FF=02
+P	DTMF
+I	DTMF CODE	-	
+V	OFF	900B/03=00
+V	BOT	900B/03=01
+V	EOT	900B/03=02
+V	BOTH	900B/03=03
+I	DTMF DELAY	-	0
+V	NONE	900C/07=00
+V	100MS	900C/07=01
+V	200MS	900C/07=02
+V	400MS	900C/07=03
+V	600MS	900C/07=04
+V	800MS	900C/07=05
+V	1000MS	900C/07=06
+I	DTMF GROUP	A	
+V	1	800E/0F=00
+V	2	800E/0F=01
+V	3	800E/0F=02
+V	4	800E/0F=03
+V	5	800E/0F=04
+V	6	800E/0F=05
+V	7	800E/0F=06
+V	8	800E/0F=07
+V	9	800E/0F=08
+V	10	800E/0F=09
+V	11	800E/0F=0A
+V	12	800E/0F=0B
+V	13	800E/0F=0C
+V	14	800E/0F=0D
+V	15	800E/0F=0E
+I	DTMF GROUP	B	
+V	1	802E/0F=00
+V	2	802E/0F=01
+V	3	802E/0F=02
+V	4	802E/0F=03
+V	5	802E/0F=04
+V	6	802E/0F=05
+V	7	802E/0F=06
+V	8	802E/0F=07
+V	9	802E/0F=08
+V	10	802E/0F=09
+V	11	802E/0F=0A
+V	12	802E/0F=0B
+V	13	802E/0F=0C
+V	14	802E/0F=0D
+V	15	802E/0F=0E
+I	DTMF GROUP	C	
+V	1	D3012/0F=00
+V	2	D3012/0F=01
+V	3	D3012/0F=02
+V	4	D3012/0F=03
+V	5	D3012/0F=04
+V	6	D3012/0F=05
+V	7	D3012/0F=06
+V	8	D3012/0F=07
+V	9	D3012/0F=08
+V	10	D3012/0F=09
+V	11	D3012/0F=0A
+V	12	D3012/0F=0B
+V	13	D3012/0F=0C
+V	14	D3012/0F=0D
+V	15	D3012/0F=0E
+I	DTMF SIDETONE	-	
+V	OFF	9009/03=00
+V	DT-ST	9009/03=01
+V	ANI-ST	9009/03=02
+V	DT+ANI	9009/03=03
+P	KEYS
+I	AUTOLOCK	-	
+V	OFF	9010/03=00
+V	5S	9010/03=01
+V	10S	9010/03=02
+V	15S	9010/03=03
+I	KEY BEEP	-	
+V	OFF	9006/01=00
+V	ON	9006/01=01
+I	PF2	-	0
+V	RADIO	902B/FF=00
+V	TX POWER	902B/FF=01
+V	SCAN	902B/FF=02
+V	SEARCH	902B/FF=03
+V	NOAA	902B/FF=04
+V	SOS	902B/FF=05
+V	SPECTRUM	902B/FF=06
+V	MONITOR	902B/FF=09
+V	FLASHLIGHT	902B/FF=0A
+V	QUICK ACCESS	902B/FF=08
+I	PF2 LONG	-	0
+V	RADIO	902C/FF=00
+V	TX POWER	902C/FF=01
+V	SCAN	902C/FF=02
+V	SEARCH	902C/FF=03
+V	NOAA	902C/FF=04
+V	SOS	902C/FF=05
+V	SPECTRUM	902C/FF=06
+V	MONITOR	902C/FF=09
+V	FLASHLIGHT	902C/FF=0A
+V	QUICK ACCESS	902C/FF=08
+V	PTTB	902C/FF=0B
+I	PF3	-	0
+V	RADIO	902D/FF=00
+V	TX POWER	902D/FF=01
+V	SCAN	902D/FF=02
+V	SEARCH	902D/FF=03
+V	NOAA	902D/FF=04
+V	SOS	902D/FF=05
+V	SPECTRUM	902D/FF=06
+V	MONITOR	902D/FF=09
+V	FLASHLIGHT	902D/FF=0A
+V	QUICK ACCESS	902D/FF=08
+I	PF3 LONG	-	6
+V	RADIO	902E/FF=09
+V	TX POWER	902E/FF=0A
+V	SCAN	902E/FF=0B
+V	SEARCH	902E/FF=0C
+V	NOAA	902E/FF=0D
+V	SOS	902E/FF=0E
+V	SPECTRUM	902E/FF=0F
+V	MONITOR	902E/FF=00
+V	FLASHLIGHT	902E/FF=08
+V	QUICK ACCESS	902E/FF=01
+V	PTTC	902E/FF=02
+I	QUICK ACCESS 1	-	0
+V	NONE	DC012/FF=00
+V	APRS (SMS)	DC012/FF=01
+V	AUDIO	DC012/FF=02
+V	BANKS	DC012/FF=03
+V	CALIBRATION	DC012/FF=04
+V	CH MEMORY	DC012/FF=05
+V	CHANNEL	DC012/FF=06
+V	DISPLAY	DC012/FF=07
+V	DTMF	DC012/FF=08
+V	KEYS	DC012/FF=09
+V	MIC	DC012/FF=0A
+V	MORSE	DC012/FF=0B
+V	REPEATER	DC012/FF=0C
+V	SCAN	DC012/FF=0D
+V	SQL	DC012/FF=0E
+V	SYSTEM	DC012/FF=0F
+V	TONES	DC012/FF=10
+V	TOOLS	DC012/FF=11
+V	TX	DC012/FF=12
+V	WATCH	DC012/FF=13
+V	FLASHLIGHT	DC012/FF=14
+V	NOAA	DC012/FF=15
+V	RADIO	DC012/FF=16
+V	SIGNAL INFO	DC012/FF=17
+V	SPECTRUM	DC012/FF=18
+V	SSTV	DC012/FF=19
+V	WATERFALL	DC012/FF=1A
+V	STYLE	DC012/FF=1B
+I	QUICK ACCESS 2	-	0
+V	NONE	DC013/FF=00
+V	APRS (SMS)	DC013/FF=01
+V	AUDIO	DC013/FF=02
+V	BANKS	DC013/FF=03
+V	CALIBRATION	DC013/FF=04
+V	CH MEMORY	DC013/FF=05
+V	CHANNEL	DC013/FF=06
+V	DISPLAY	DC013/FF=07
+V	DTMF	DC013/FF=08
+V	KEYS	DC013/FF=09
+V	MIC	DC013/FF=0A
+V	MORSE	DC013/FF=0B
+V	REPEATER	DC013/FF=0C
+V	SCAN	DC013/FF=0D
+V	SQL	DC013/FF=0E
+V	SYSTEM	DC013/FF=0F
+V	TONES	DC013/FF=10
+V	TOOLS	DC013/FF=11
+V	TX	DC013/FF=12
+V	WATCH	DC013/FF=13
+V	FLASHLIGHT	DC013/FF=14
+V	NOAA	DC013/FF=15
+V	RADIO	DC013/FF=16
+V	SIGNAL INFO	DC013/FF=17
+V	SPECTRUM	DC013/FF=18
+V	SSTV	DC013/FF=19
+V	WATERFALL	DC013/FF=1A
+V	STYLE	DC013/FF=1B
+I	QUICK ACCESS 3	-	0
+V	NONE	DC014/FF=00
+V	APRS (SMS)	DC014/FF=01
+V	AUDIO	DC014/FF=02
+V	BANKS	DC014/FF=03
+V	CALIBRATION	DC014/FF=04
+V	CH MEMORY	DC014/FF=05
+V	CHANNEL	DC014/FF=06
+V	DISPLAY	DC014/FF=07
+V	DTMF	DC014/FF=08
+V	KEYS	DC014/FF=09
+V	MIC	DC014/FF=0A
+V	MORSE	DC014/FF=0B
+V	REPEATER	DC014/FF=0C
+V	SCAN	DC014/FF=0D
+V	SQL	DC014/FF=0E
+V	SYSTEM	DC014/FF=0F
+V	TONES	DC014/FF=10
+V	TOOLS	DC014/FF=11
+V	TX	DC014/FF=12
+V	WATCH	DC014/FF=13
+V	FLASHLIGHT	DC014/FF=14
+V	NOAA	DC014/FF=15
+V	RADIO	DC014/FF=16
+V	SIGNAL INFO	DC014/FF=17
+V	SPECTRUM	DC014/FF=18
+V	SSTV	DC014/FF=19
+V	WATERFALL	DC014/FF=1A
+V	STYLE	DC014/FF=1B
+I	QUICK ACCESS 4	-	0
+V	NONE	DC015/FF=00
+V	APRS (SMS)	DC015/FF=01
+V	AUDIO	DC015/FF=02
+V	BANKS	DC015/FF=03
+V	CALIBRATION	DC015/FF=04
+V	CH MEMORY	DC015/FF=05
+V	CHANNEL	DC015/FF=06
+V	DISPLAY	DC015/FF=07
+V	DTMF	DC015/FF=08
+V	KEYS	DC015/FF=09
+V	MIC	DC015/FF=0A
+V	MORSE	DC015/FF=0B
+V	REPEATER	DC015/FF=0C
+V	SCAN	DC015/FF=0D
+V	SQL	DC015/FF=0E
+V	SYSTEM	DC015/FF=0F
+V	TONES	DC015/FF=10
+V	TOOLS	DC015/FF=11
+V	TX	DC015/FF=12
+V	WATCH	DC015/FF=13
+V	FLASHLIGHT	DC015/FF=14
+V	NOAA	DC015/FF=15
+V	RADIO	DC015/FF=16
+V	SIGNAL INFO	DC015/FF=17
+V	SPECTRUM	DC015/FF=18
+V	SSTV	DC015/FF=19
+V	WATERFALL	DC015/FF=1A
+V	STYLE	DC015/FF=1B
+I	QUICK ACCESS 5	-	0
+V	NONE	DC016/FF=00
+V	APRS (SMS)	DC016/FF=01
+V	AUDIO	DC016/FF=02
+V	BANKS	DC016/FF=03
+V	CALIBRATION	DC016/FF=04
+V	CH MEMORY	DC016/FF=05
+V	CHANNEL	DC016/FF=06
+V	DISPLAY	DC016/FF=07
+V	DTMF	DC016/FF=08
+V	KEYS	DC016/FF=09
+V	MIC	DC016/FF=0A
+V	MORSE	DC016/FF=0B
+V	REPEATER	DC016/FF=0C
+V	SCAN	DC016/FF=0D
+V	SQL	DC016/FF=0E
+V	SYSTEM	DC016/FF=0F
+V	TONES	DC016/FF=10
+V	TOOLS	DC016/FF=11
+V	TX	DC016/FF=12
+V	WATCH	DC016/FF=13
+V	FLASHLIGHT	DC016/FF=14
+V	NOAA	DC016/FF=15
+V	RADIO	DC016/FF=16
+V	SIGNAL INFO	DC016/FF=17
+V	SPECTRUM	DC016/FF=18
+V	SSTV	DC016/FF=19
+V	WATERFALL	DC016/FF=1A
+V	STYLE	DC016/FF=1B
+P	MIC
+I	COMPRESSOR	-	0
+V	OFF	9035/FF=00
+V	LOW	9035/FF=01
+V	MID	9035/FF=02
+V	HIGH	9035/FF=03
+I	EQ BASS	-	0
+V	DEFAULT	903C/C7=80
+V	-3 DB	903C/C7=81
+V	-2 DB	903C/C7=82
+V	-1 DB	903C/C7=83
+V	+1 DB	903C/C7=84
+V	+2 DB	903C/C7=85
+V	+3 DB	903C/C7=86
+V	+4 DB	903C/C7=87
+I	EQ TREBLE	-	0
+V	DEFAULT	903C/F8=80
+V	-1 DB	903C/F8=88
+V	0 DB	903C/F8=90
+V	+1 DB	903C/F8=98
+V	+2 DB	903C/F8=A0
+V	+3 DB	903C/F8=A8
+V	+4 DB	903C/F8=B0
+I	MIC AGC	-	0
+V	ON	9036/FF=00
+V	OFF	9036/FF=01
+I	MIC GAIN	-	3
+V	HIGH	9033/FF=00
+V	MID	9033/FF=01
+V	LOW	9033/FF=02
+V	DEFAULT	9033/FF=03
+I	NOISE REDUCTION	-	3
+V	OFF	9032/FF=00
+V	LOW	9032/FF=02
+V	MID	9032/FF=03
+V	DEFAULT	9032/FF=01
+V	HIGH	9032/FF=04
+P	MORSE
+I	SPEED	-	10
+V	5 WPM	D4005/FF=05
+V	6 WPM	D4005/FF=06
+V	7 WPM	D4005/FF=07
+V	8 WPM	D4005/FF=08
+V	9 WPM	D4005/FF=09
+V	10 WPM	D4005/FF=0A
+V	11 WPM	D4005/FF=0B
+V	12 WPM	D4005/FF=0C
+V	13 WPM	D4005/FF=0D
+V	14 WPM	D4005/FF=0E
+V	15 WPM	D4005/FF=0F
+V	16 WPM	D4005/FF=10
+V	17 WPM	D4005/FF=11
+V	18 WPM	D4005/FF=12
+V	19 WPM	D4005/FF=13
+V	20 WPM	D4005/FF=14
+V	21 WPM	D4005/FF=15
+V	22 WPM	D4005/FF=16
+V	23 WPM	D4005/FF=17
+V	24 WPM	D4005/FF=18
+V	25 WPM	D4005/FF=19
+V	26 WPM	D4005/FF=1A
+V	27 WPM	D4005/FF=1B
+V	28 WPM	D4005/FF=1C
+V	29 WPM	D4005/FF=1D
+V	30 WPM	D4005/FF=1E
+V	31 WPM	D4005/FF=1F
+V	32 WPM	D4005/FF=20
+V	33 WPM	D4005/FF=21
+V	34 WPM	D4005/FF=22
+V	35 WPM	D4005/FF=23
+V	36 WPM	D4005/FF=24
+V	37 WPM	D4005/FF=25
+V	38 WPM	D4005/FF=26
+V	39 WPM	D4005/FF=27
+V	40 WPM	D4005/FF=28
+I	TONE	-	6
+V	400 HZ	D4006/FF=28
+V	450 HZ	D4006/FF=2D
+V	500 HZ	D4006/FF=32
+V	550 HZ	D4006/FF=37
+V	600 HZ	D4006/FF=3C
+V	650 HZ	D4006/FF=41
+V	700 HZ	D4006/FF=46
+V	750 HZ	D4006/FF=4B
+V	800 HZ	D4006/FF=50
+V	850 HZ	D4006/FF=55
+V	900 HZ	D4006/FF=5A
+V	950 HZ	D4006/FF=5F
+V	1000 HZ	D4006/FF=64
+V	1050 HZ	D4006/FF=69
+V	1100 HZ	D4006/FF=6E
+V	1150 HZ	D4006/FF=73
+V	1200 HZ	D4006/FF=78
+P	REPEATER
+I	RPT TAIL CUT	-	
+V	OFF	9015/0F=00
+V	100MS	9015/0F=01
+V	200MS	9015/0F=02
+V	300MS	9015/0F=03
+V	400MS	9015/0F=04
+V	500MS	9015/0F=05
+V	600MS	9015/0F=06
+V	700MS	9015/0F=07
+V	800MS	9015/0F=08
+V	900MS	9015/0F=09
+V	1000MS	9015/0F=0A
+I	RPT TAIL DELAY	-	
+V	OFF	9016/0F=00
+V	100MS	9016/0F=01
+V	200MS	9016/0F=02
+V	300MS	9016/0F=03
+V	400MS	9016/0F=04
+V	500MS	9016/0F=05
+V	600MS	9016/0F=06
+V	700MS	9016/0F=07
+V	800MS	9016/0F=08
+V	900MS	9016/0F=09
+V	1000MS	9016/0F=0A
+I	TONE BURST	-	
+V	1000Hz	901E/03=00
+V	1450Hz	901E/03=01
+V	1750Hz	901E/03=02
+V	2100Hz	901E/03=03
+I	TX SHIFT	A	
+V	OFF	800E/30=00
+V	+	800E/30=10
+V	-	800E/30=20
+I	TX SHIFT	B	
+V	OFF	802E/30=00
+V	+	802E/30=10
+V	-	802E/30=20
+I	TX SHIFT	C	
+V	OFF	D3012/30=00
+V	+	D3012/30=10
+V	-	D3012/30=20
+P	SCAN
+I	RESUME TIME	-	3
+V	1 S	DC008/FF=01
+V	2 S	DC008/FF=02
+V	3 S	DC008/FF=03
+V	5 S	DC008/FF=04
+V	8 S	DC008/FF=05
+V	10 S	DC008/FF=06
+V	15 S	DC008/FF=07
+I	SCAN LAMP	-	
+V	OFF	DC009/02=00
+V	ON	DC009/02=02
+I	SCAN RESUME	-	
+V	TIME (TO)	900A/03=00
+V	CARRIER (CO)	900A/03=01
+V	SEARCH (SE)	900A/03=02
+I	STOP BEEP	-	
+V	OFF	DC009/04=00
+V	ON	DC009/04=04
+I	THRESHOLD	-	0
+V	S1	9022/FF=D0
+V	S2	9022/FF=D1
+V	S3	9022/FF=D2
+V	S4	9022/FF=D3
+V	S5	9022/FF=D4
+V	S6	9022/FF=D5
+V	S7	9022/FF=D6
+V	S8	9022/FF=D7
+V	S9	9022/FF=D8
+P	SQL
+I	HANG TIME	-	0
+V	OFF	DC007/FF=00
+V	0.5 S	DC007/FF=01
+V	1 S	DC007/FF=02
+V	2 S	DC007/FF=03
+V	3 S	DC007/FF=04
+I	MODE	-	0
+V	NORMAL	DC004/FF=00
+V	SNR	DC004/FF=01
+V	VOICE	DC004/FF=02
+I	NORMAL LEVEL	-	
+V	0	9000/0F=00
+V	1	9000/0F=01
+V	2	9000/0F=02
+V	3	9000/0F=03
+V	4	9000/0F=04
+V	5	9000/0F=05
+V	6	9000/0F=06
+V	7	9000/0F=07
+V	8	9000/0F=08
+V	9	9000/0F=09
+I	SNR LEVEL	-	4
+V	25%	DC005/FF=01
+V	30%	DC005/FF=02
+V	35%	DC005/FF=03
+V	40%	DC005/FF=04
+V	45%	DC005/FF=05
+V	50%	DC005/FF=06
+V	55%	DC005/FF=07
+V	60%	DC005/FF=08
+V	65%	DC005/FF=09
+V	70%	DC005/FF=0A
+I	TAIL CUT	-	
+V	OFF	9014/01=00
+V	ON	9014/01=01
+I	VOICE LEVEL	-	4
+V	25 DB	DC006/FF=01
+V	30 DB	DC006/FF=02
+V	35 DB	DC006/FF=03
+V	40 DB	DC006/FF=04
+V	45 DB	DC006/FF=05
+V	50 DB	DC006/FF=06
+V	55 DB	DC006/FF=07
+V	60 DB	DC006/FF=08
+V	65 DB	DC006/FF=09
+V	70 DB	DC006/FF=0A
+P	STYLE
+I	FREQ COLOR	-	
+V	WHITE	DC017/18=00
+V	THEME	DC017/18=08
+V	AMBER	DC017/18=10
+V	CYAN	DC017/18=18
+I	S-METER	-	0
+V	CLASSIC	DC017/60=00
+V	THEME	DC017/60=20
+V	SOLID	DC017/60=40
+I	THEME	-	
+V	GREEN	DC017/07=00
+V	BLUE	DC017/07=01
+V	CYAN	DC017/07=02
+V	PURPLE	DC017/07=03
+V	PINK	DC017/07=04
+V	ORANGE	DC017/07=05
+V	GRAY	DC017/07=06
+V	NIGHT	DC017/07=07
+P	SYSTEM
+I	ALARM MODE	-	
+V	ON SITE	9011/03=00
+V	SEND SOUND	9011/03=01
+V	SEND CODE	9011/03=02
+I	BATTERY SAVE	-	
+V	OFF	9001/03=00
+V	NORMAL MODE	9001/03=01
+V	SUPER MODE	9001/03=02
+V	DEEP MODE	9001/03=03
+I	BLUETOOTH	-	1
+V	OFF	901D/FF=00
+V	ON	901D/FF=01
+I	KEYPAD	-	0
+V	BJ-8300	DC018/FF=00
+V	HF123D	DC018/FF=01
+P	TONES
+I	RX CTCSS	A	0
+V	OFF	8008/FF=00,8009/FF=00
+V	67.0	8008/FF=9E,8009/FF=02
+V	69.3	8008/FF=B5,8009/FF=02
+V	71.9	8008/FF=CF,8009/FF=02
+V	74.4	8008/FF=E8,8009/FF=02
+V	77.0	8008/FF=02,8009/FF=03
+V	79.7	8008/FF=1D,8009/FF=03
+V	82.5	8008/FF=39,8009/FF=03
+V	85.4	8008/FF=56,8009/FF=03
+V	88.5	8008/FF=75,8009/FF=03
+V	91.5	8008/FF=93,8009/FF=03
+V	94.8	8008/FF=B4,8009/FF=03
+V	97.4	8008/FF=CE,8009/FF=03
+V	100.0	8008/FF=E8,8009/FF=03
+V	103.5	8008/FF=0B,8009/FF=04
+V	107.2	8008/FF=30,8009/FF=04
+V	110.9	8008/FF=55,8009/FF=04
+V	114.8	8008/FF=7C,8009/FF=04
+V	118.8	8008/FF=A4,8009/FF=04
+V	123.0	8008/FF=CE,8009/FF=04
+V	127.3	8008/FF=F9,8009/FF=04
+V	131.8	8008/FF=26,8009/FF=05
+V	136.5	8008/FF=55,8009/FF=05
+V	141.3	8008/FF=85,8009/FF=05
+V	146.2	8008/FF=B6,8009/FF=05
+V	151.4	8008/FF=EA,8009/FF=05
+V	156.7	8008/FF=1F,8009/FF=06
+V	159.8	8008/FF=3E,8009/FF=06
+V	162.2	8008/FF=56,8009/FF=06
+V	165.5	8008/FF=77,8009/FF=06
+V	167.9	8008/FF=8F,8009/FF=06
+V	171.3	8008/FF=B1,8009/FF=06
+V	173.8	8008/FF=CA,8009/FF=06
+V	177.3	8008/FF=ED,8009/FF=06
+V	179.9	8008/FF=07,8009/FF=07
+V	183.5	8008/FF=2B,8009/FF=07
+V	186.2	8008/FF=46,8009/FF=07
+V	189.9	8008/FF=6B,8009/FF=07
+V	192.8	8008/FF=88,8009/FF=07
+V	196.6	8008/FF=AE,8009/FF=07
+V	199.5	8008/FF=CB,8009/FF=07
+V	203.5	8008/FF=F3,8009/FF=07
+V	206.5	8008/FF=11,8009/FF=08
+V	210.7	8008/FF=3B,8009/FF=08
+V	218.1	8008/FF=85,8009/FF=08
+V	225.7	8008/FF=D1,8009/FF=08
+V	229.1	8008/FF=F3,8009/FF=08
+V	233.6	8008/FF=20,8009/FF=09
+V	241.8	8008/FF=72,8009/FF=09
+V	250.3	8008/FF=C7,8009/FF=09
+V	254.1	8008/FF=ED,8009/FF=09
+I	RX CTCSS	B	0
+V	OFF	8028/FF=00,8029/FF=00
+V	67.0	8028/FF=9E,8029/FF=02
+V	69.3	8028/FF=B5,8029/FF=02
+V	71.9	8028/FF=CF,8029/FF=02
+V	74.4	8028/FF=E8,8029/FF=02
+V	77.0	8028/FF=02,8029/FF=03
+V	79.7	8028/FF=1D,8029/FF=03
+V	82.5	8028/FF=39,8029/FF=03
+V	85.4	8028/FF=56,8029/FF=03
+V	88.5	8028/FF=75,8029/FF=03
+V	91.5	8028/FF=93,8029/FF=03
+V	94.8	8028/FF=B4,8029/FF=03
+V	97.4	8028/FF=CE,8029/FF=03
+V	100.0	8028/FF=E8,8029/FF=03
+V	103.5	8028/FF=0B,8029/FF=04
+V	107.2	8028/FF=30,8029/FF=04
+V	110.9	8028/FF=55,8029/FF=04
+V	114.8	8028/FF=7C,8029/FF=04
+V	118.8	8028/FF=A4,8029/FF=04
+V	123.0	8028/FF=CE,8029/FF=04
+V	127.3	8028/FF=F9,8029/FF=04
+V	131.8	8028/FF=26,8029/FF=05
+V	136.5	8028/FF=55,8029/FF=05
+V	141.3	8028/FF=85,8029/FF=05
+V	146.2	8028/FF=B6,8029/FF=05
+V	151.4	8028/FF=EA,8029/FF=05
+V	156.7	8028/FF=1F,8029/FF=06
+V	159.8	8028/FF=3E,8029/FF=06
+V	162.2	8028/FF=56,8029/FF=06
+V	165.5	8028/FF=77,8029/FF=06
+V	167.9	8028/FF=8F,8029/FF=06
+V	171.3	8028/FF=B1,8029/FF=06
+V	173.8	8028/FF=CA,8029/FF=06
+V	177.3	8028/FF=ED,8029/FF=06
+V	179.9	8028/FF=07,8029/FF=07
+V	183.5	8028/FF=2B,8029/FF=07
+V	186.2	8028/FF=46,8029/FF=07
+V	189.9	8028/FF=6B,8029/FF=07
+V	192.8	8028/FF=88,8029/FF=07
+V	196.6	8028/FF=AE,8029/FF=07
+V	199.5	8028/FF=CB,8029/FF=07
+V	203.5	8028/FF=F3,8029/FF=07
+V	206.5	8028/FF=11,8029/FF=08
+V	210.7	8028/FF=3B,8029/FF=08
+V	218.1	8028/FF=85,8029/FF=08
+V	225.7	8028/FF=D1,8029/FF=08
+V	229.1	8028/FF=F3,8029/FF=08
+V	233.6	8028/FF=20,8029/FF=09
+V	241.8	8028/FF=72,8029/FF=09
+V	250.3	8028/FF=C7,8029/FF=09
+V	254.1	8028/FF=ED,8029/FF=09
+I	RX CTCSS	C	0
+V	OFF	D300C/FF=00,D300D/FF=00
+V	67.0	D300C/FF=9E,D300D/FF=02
+V	69.3	D300C/FF=B5,D300D/FF=02
+V	71.9	D300C/FF=CF,D300D/FF=02
+V	74.4	D300C/FF=E8,D300D/FF=02
+V	77.0	D300C/FF=02,D300D/FF=03
+V	79.7	D300C/FF=1D,D300D/FF=03
+V	82.5	D300C/FF=39,D300D/FF=03
+V	85.4	D300C/FF=56,D300D/FF=03
+V	88.5	D300C/FF=75,D300D/FF=03
+V	91.5	D300C/FF=93,D300D/FF=03
+V	94.8	D300C/FF=B4,D300D/FF=03
+V	97.4	D300C/FF=CE,D300D/FF=03
+V	100.0	D300C/FF=E8,D300D/FF=03
+V	103.5	D300C/FF=0B,D300D/FF=04
+V	107.2	D300C/FF=30,D300D/FF=04
+V	110.9	D300C/FF=55,D300D/FF=04
+V	114.8	D300C/FF=7C,D300D/FF=04
+V	118.8	D300C/FF=A4,D300D/FF=04
+V	123.0	D300C/FF=CE,D300D/FF=04
+V	127.3	D300C/FF=F9,D300D/FF=04
+V	131.8	D300C/FF=26,D300D/FF=05
+V	136.5	D300C/FF=55,D300D/FF=05
+V	141.3	D300C/FF=85,D300D/FF=05
+V	146.2	D300C/FF=B6,D300D/FF=05
+V	151.4	D300C/FF=EA,D300D/FF=05
+V	156.7	D300C/FF=1F,D300D/FF=06
+V	159.8	D300C/FF=3E,D300D/FF=06
+V	162.2	D300C/FF=56,D300D/FF=06
+V	165.5	D300C/FF=77,D300D/FF=06
+V	167.9	D300C/FF=8F,D300D/FF=06
+V	171.3	D300C/FF=B1,D300D/FF=06
+V	173.8	D300C/FF=CA,D300D/FF=06
+V	177.3	D300C/FF=ED,D300D/FF=06
+V	179.9	D300C/FF=07,D300D/FF=07
+V	183.5	D300C/FF=2B,D300D/FF=07
+V	186.2	D300C/FF=46,D300D/FF=07
+V	189.9	D300C/FF=6B,D300D/FF=07
+V	192.8	D300C/FF=88,D300D/FF=07
+V	196.6	D300C/FF=AE,D300D/FF=07
+V	199.5	D300C/FF=CB,D300D/FF=07
+V	203.5	D300C/FF=F3,D300D/FF=07
+V	206.5	D300C/FF=11,D300D/FF=08
+V	210.7	D300C/FF=3B,D300D/FF=08
+V	218.1	D300C/FF=85,D300D/FF=08
+V	225.7	D300C/FF=D1,D300D/FF=08
+V	229.1	D300C/FF=F3,D300D/FF=08
+V	233.6	D300C/FF=20,D300D/FF=09
+V	241.8	D300C/FF=72,D300D/FF=09
+V	250.3	D300C/FF=C7,D300D/FF=09
+V	254.1	D300C/FF=ED,D300D/FF=09
+I	RX DCS	A	
+V	OFF	8008/FF=00
+V	D023N	8008/FF=01
+V	D025N	8008/FF=02
+V	D026N	8008/FF=03
+V	D031N	8008/FF=04
+V	D032N	8008/FF=05
+V	D036N	8008/FF=06
+V	D043N	8008/FF=07
+V	D047N	8008/FF=08
+V	D051N	8008/FF=09
+V	D053N	8008/FF=0A
+V	D054N	8008/FF=0B
+V	D065N	8008/FF=0C
+V	D071N	8008/FF=0D
+V	D072N	8008/FF=0E
+V	D073N	8008/FF=0F
+V	D074N	8008/FF=10
+V	D114N	8008/FF=11
+V	D115N	8008/FF=12
+V	D116N	8008/FF=13
+V	D122N	8008/FF=14
+V	D125N	8008/FF=15
+V	D131N	8008/FF=16
+V	D132N	8008/FF=17
+V	D134N	8008/FF=18
+V	D143N	8008/FF=19
+V	D145N	8008/FF=1A
+V	D152N	8008/FF=1B
+V	D155N	8008/FF=1C
+V	D156N	8008/FF=1D
+V	D162N	8008/FF=1E
+V	D165N	8008/FF=1F
+V	D172N	8008/FF=20
+V	D174N	8008/FF=21
+V	D205N	8008/FF=22
+V	D212N	8008/FF=23
+V	D223N	8008/FF=24
+V	D225N	8008/FF=25
+V	D226N	8008/FF=26
+V	D243N	8008/FF=27
+V	D244N	8008/FF=28
+V	D245N	8008/FF=29
+V	D246N	8008/FF=2A
+V	D251N	8008/FF=2B
+V	D252N	8008/FF=2C
+V	D255N	8008/FF=2D
+V	D261N	8008/FF=2E
+V	D263N	8008/FF=2F
+V	D265N	8008/FF=30
+V	D266N	8008/FF=31
+V	D271N	8008/FF=32
+V	D274N	8008/FF=33
+V	D306N	8008/FF=34
+V	D311N	8008/FF=35
+V	D315N	8008/FF=36
+V	D325N	8008/FF=37
+V	D331N	8008/FF=38
+V	D332N	8008/FF=39
+V	D343N	8008/FF=3A
+V	D346N	8008/FF=3B
+V	D351N	8008/FF=3C
+V	D356N	8008/FF=3D
+V	D364N	8008/FF=3E
+V	D365N	8008/FF=3F
+V	D371N	8008/FF=40
+V	D411N	8008/FF=41
+V	D412N	8008/FF=42
+V	D413N	8008/FF=43
+V	D423N	8008/FF=44
+V	D431N	8008/FF=45
+V	D432N	8008/FF=46
+V	D445N	8008/FF=47
+V	D446N	8008/FF=48
+V	D452N	8008/FF=49
+V	D454N	8008/FF=4A
+V	D455N	8008/FF=4B
+V	D462N	8008/FF=4C
+V	D464N	8008/FF=4D
+V	D465N	8008/FF=4E
+V	D466N	8008/FF=4F
+V	D503N	8008/FF=50
+V	D506N	8008/FF=51
+V	D516N	8008/FF=52
+V	D523N	8008/FF=53
+V	D526N	8008/FF=54
+V	D532N	8008/FF=55
+V	D546N	8008/FF=56
+V	D565N	8008/FF=57
+V	D606N	8008/FF=58
+V	D612N	8008/FF=59
+V	D624N	8008/FF=5A
+V	D627N	8008/FF=5B
+V	D631N	8008/FF=5C
+V	D632N	8008/FF=5D
+V	D645N	8008/FF=5E
+V	D654N	8008/FF=5F
+V	D662N	8008/FF=60
+V	D664N	8008/FF=61
+V	D703N	8008/FF=62
+V	D712N	8008/FF=63
+V	D723N	8008/FF=64
+V	D731N	8008/FF=65
+V	D732N	8008/FF=66
+V	D734N	8008/FF=67
+V	D743N	8008/FF=68
+V	D754N	8008/FF=69
+V	D023I	8008/FF=6A
+V	D025I	8008/FF=6B
+V	D026I	8008/FF=6C
+V	D031I	8008/FF=6D
+V	D032I	8008/FF=6E
+V	D036I	8008/FF=6F
+V	D043I	8008/FF=70
+V	D047I	8008/FF=71
+V	D051I	8008/FF=72
+V	D053I	8008/FF=73
+V	D054I	8008/FF=74
+V	D065I	8008/FF=75
+V	D071I	8008/FF=76
+V	D072I	8008/FF=77
+V	D073I	8008/FF=78
+V	D074I	8008/FF=79
+V	D114I	8008/FF=7A
+V	D115I	8008/FF=7B
+V	D116I	8008/FF=7C
+V	D122I	8008/FF=7D
+V	D125I	8008/FF=7E
+V	D131I	8008/FF=7F
+V	D132I	8008/FF=80
+V	D134I	8008/FF=81
+V	D143I	8008/FF=82
+V	D145I	8008/FF=83
+V	D152I	8008/FF=84
+V	D155I	8008/FF=85
+V	D156I	8008/FF=86
+V	D162I	8008/FF=87
+V	D165I	8008/FF=88
+V	D172I	8008/FF=89
+V	D174I	8008/FF=8A
+V	D205I	8008/FF=8B
+V	D212I	8008/FF=8C
+V	D223I	8008/FF=8D
+V	D225I	8008/FF=8E
+V	D226I	8008/FF=8F
+V	D243I	8008/FF=90
+V	D244I	8008/FF=91
+V	D245I	8008/FF=92
+V	D246I	8008/FF=93
+V	D251I	8008/FF=94
+V	D252I	8008/FF=95
+V	D255I	8008/FF=96
+V	D261I	8008/FF=97
+V	D263I	8008/FF=98
+V	D265I	8008/FF=99
+V	D266I	8008/FF=9A
+V	D271I	8008/FF=9B
+V	D274I	8008/FF=9C
+V	D306I	8008/FF=9D
+V	D311I	8008/FF=9E
+V	D315I	8008/FF=9F
+V	D325I	8008/FF=A0
+V	D331I	8008/FF=A1
+V	D332I	8008/FF=A2
+V	D343I	8008/FF=A3
+V	D346I	8008/FF=A4
+V	D351I	8008/FF=A5
+V	D356I	8008/FF=A6
+V	D364I	8008/FF=A7
+V	D365I	8008/FF=A8
+V	D371I	8008/FF=A9
+V	D411I	8008/FF=AA
+V	D412I	8008/FF=AB
+V	D413I	8008/FF=AC
+V	D423I	8008/FF=AD
+V	D431I	8008/FF=AE
+V	D432I	8008/FF=AF
+V	D445I	8008/FF=B0
+V	D446I	8008/FF=B1
+V	D452I	8008/FF=B2
+V	D454I	8008/FF=B3
+V	D455I	8008/FF=B4
+V	D462I	8008/FF=B5
+V	D464I	8008/FF=B6
+V	D465I	8008/FF=B7
+V	D466I	8008/FF=B8
+V	D503I	8008/FF=B9
+V	D506I	8008/FF=BA
+V	D516I	8008/FF=BB
+V	D523I	8008/FF=BC
+V	D526I	8008/FF=BD
+V	D532I	8008/FF=BE
+V	D546I	8008/FF=BF
+V	D565I	8008/FF=C0
+V	D606I	8008/FF=C1
+V	D612I	8008/FF=C2
+V	D624I	8008/FF=C3
+V	D627I	8008/FF=C4
+V	D631I	8008/FF=C5
+V	D632I	8008/FF=C6
+V	D645I	8008/FF=C7
+V	D654I	8008/FF=C8
+V	D662I	8008/FF=C9
+V	D664I	8008/FF=CA
+V	D703I	8008/FF=CB
+V	D712I	8008/FF=CC
+V	D723I	8008/FF=CD
+V	D731I	8008/FF=CE
+V	D732I	8008/FF=CF
+V	D734I	8008/FF=D0
+V	D743I	8008/FF=D1
+V	D754I	8008/FF=D2
+I	RX DCS	B	
+V	OFF	8028/FF=00
+V	D023N	8028/FF=01
+V	D025N	8028/FF=02
+V	D026N	8028/FF=03
+V	D031N	8028/FF=04
+V	D032N	8028/FF=05
+V	D036N	8028/FF=06
+V	D043N	8028/FF=07
+V	D047N	8028/FF=08
+V	D051N	8028/FF=09
+V	D053N	8028/FF=0A
+V	D054N	8028/FF=0B
+V	D065N	8028/FF=0C
+V	D071N	8028/FF=0D
+V	D072N	8028/FF=0E
+V	D073N	8028/FF=0F
+V	D074N	8028/FF=10
+V	D114N	8028/FF=11
+V	D115N	8028/FF=12
+V	D116N	8028/FF=13
+V	D122N	8028/FF=14
+V	D125N	8028/FF=15
+V	D131N	8028/FF=16
+V	D132N	8028/FF=17
+V	D134N	8028/FF=18
+V	D143N	8028/FF=19
+V	D145N	8028/FF=1A
+V	D152N	8028/FF=1B
+V	D155N	8028/FF=1C
+V	D156N	8028/FF=1D
+V	D162N	8028/FF=1E
+V	D165N	8028/FF=1F
+V	D172N	8028/FF=20
+V	D174N	8028/FF=21
+V	D205N	8028/FF=22
+V	D212N	8028/FF=23
+V	D223N	8028/FF=24
+V	D225N	8028/FF=25
+V	D226N	8028/FF=26
+V	D243N	8028/FF=27
+V	D244N	8028/FF=28
+V	D245N	8028/FF=29
+V	D246N	8028/FF=2A
+V	D251N	8028/FF=2B
+V	D252N	8028/FF=2C
+V	D255N	8028/FF=2D
+V	D261N	8028/FF=2E
+V	D263N	8028/FF=2F
+V	D265N	8028/FF=30
+V	D266N	8028/FF=31
+V	D271N	8028/FF=32
+V	D274N	8028/FF=33
+V	D306N	8028/FF=34
+V	D311N	8028/FF=35
+V	D315N	8028/FF=36
+V	D325N	8028/FF=37
+V	D331N	8028/FF=38
+V	D332N	8028/FF=39
+V	D343N	8028/FF=3A
+V	D346N	8028/FF=3B
+V	D351N	8028/FF=3C
+V	D356N	8028/FF=3D
+V	D364N	8028/FF=3E
+V	D365N	8028/FF=3F
+V	D371N	8028/FF=40
+V	D411N	8028/FF=41
+V	D412N	8028/FF=42
+V	D413N	8028/FF=43
+V	D423N	8028/FF=44
+V	D431N	8028/FF=45
+V	D432N	8028/FF=46
+V	D445N	8028/FF=47
+V	D446N	8028/FF=48
+V	D452N	8028/FF=49
+V	D454N	8028/FF=4A
+V	D455N	8028/FF=4B
+V	D462N	8028/FF=4C
+V	D464N	8028/FF=4D
+V	D465N	8028/FF=4E
+V	D466N	8028/FF=4F
+V	D503N	8028/FF=50
+V	D506N	8028/FF=51
+V	D516N	8028/FF=52
+V	D523N	8028/FF=53
+V	D526N	8028/FF=54
+V	D532N	8028/FF=55
+V	D546N	8028/FF=56
+V	D565N	8028/FF=57
+V	D606N	8028/FF=58
+V	D612N	8028/FF=59
+V	D624N	8028/FF=5A
+V	D627N	8028/FF=5B
+V	D631N	8028/FF=5C
+V	D632N	8028/FF=5D
+V	D645N	8028/FF=5E
+V	D654N	8028/FF=5F
+V	D662N	8028/FF=60
+V	D664N	8028/FF=61
+V	D703N	8028/FF=62
+V	D712N	8028/FF=63
+V	D723N	8028/FF=64
+V	D731N	8028/FF=65
+V	D732N	8028/FF=66
+V	D734N	8028/FF=67
+V	D743N	8028/FF=68
+V	D754N	8028/FF=69
+V	D023I	8028/FF=6A
+V	D025I	8028/FF=6B
+V	D026I	8028/FF=6C
+V	D031I	8028/FF=6D
+V	D032I	8028/FF=6E
+V	D036I	8028/FF=6F
+V	D043I	8028/FF=70
+V	D047I	8028/FF=71
+V	D051I	8028/FF=72
+V	D053I	8028/FF=73
+V	D054I	8028/FF=74
+V	D065I	8028/FF=75
+V	D071I	8028/FF=76
+V	D072I	8028/FF=77
+V	D073I	8028/FF=78
+V	D074I	8028/FF=79
+V	D114I	8028/FF=7A
+V	D115I	8028/FF=7B
+V	D116I	8028/FF=7C
+V	D122I	8028/FF=7D
+V	D125I	8028/FF=7E
+V	D131I	8028/FF=7F
+V	D132I	8028/FF=80
+V	D134I	8028/FF=81
+V	D143I	8028/FF=82
+V	D145I	8028/FF=83
+V	D152I	8028/FF=84
+V	D155I	8028/FF=85
+V	D156I	8028/FF=86
+V	D162I	8028/FF=87
+V	D165I	8028/FF=88
+V	D172I	8028/FF=89
+V	D174I	8028/FF=8A
+V	D205I	8028/FF=8B
+V	D212I	8028/FF=8C
+V	D223I	8028/FF=8D
+V	D225I	8028/FF=8E
+V	D226I	8028/FF=8F
+V	D243I	8028/FF=90
+V	D244I	8028/FF=91
+V	D245I	8028/FF=92
+V	D246I	8028/FF=93
+V	D251I	8028/FF=94
+V	D252I	8028/FF=95
+V	D255I	8028/FF=96
+V	D261I	8028/FF=97
+V	D263I	8028/FF=98
+V	D265I	8028/FF=99
+V	D266I	8028/FF=9A
+V	D271I	8028/FF=9B
+V	D274I	8028/FF=9C
+V	D306I	8028/FF=9D
+V	D311I	8028/FF=9E
+V	D315I	8028/FF=9F
+V	D325I	8028/FF=A0
+V	D331I	8028/FF=A1
+V	D332I	8028/FF=A2
+V	D343I	8028/FF=A3
+V	D346I	8028/FF=A4
+V	D351I	8028/FF=A5
+V	D356I	8028/FF=A6
+V	D364I	8028/FF=A7
+V	D365I	8028/FF=A8
+V	D371I	8028/FF=A9
+V	D411I	8028/FF=AA
+V	D412I	8028/FF=AB
+V	D413I	8028/FF=AC
+V	D423I	8028/FF=AD
+V	D431I	8028/FF=AE
+V	D432I	8028/FF=AF
+V	D445I	8028/FF=B0
+V	D446I	8028/FF=B1
+V	D452I	8028/FF=B2
+V	D454I	8028/FF=B3
+V	D455I	8028/FF=B4
+V	D462I	8028/FF=B5
+V	D464I	8028/FF=B6
+V	D465I	8028/FF=B7
+V	D466I	8028/FF=B8
+V	D503I	8028/FF=B9
+V	D506I	8028/FF=BA
+V	D516I	8028/FF=BB
+V	D523I	8028/FF=BC
+V	D526I	8028/FF=BD
+V	D532I	8028/FF=BE
+V	D546I	8028/FF=BF
+V	D565I	8028/FF=C0
+V	D606I	8028/FF=C1
+V	D612I	8028/FF=C2
+V	D624I	8028/FF=C3
+V	D627I	8028/FF=C4
+V	D631I	8028/FF=C5
+V	D632I	8028/FF=C6
+V	D645I	8028/FF=C7
+V	D654I	8028/FF=C8
+V	D662I	8028/FF=C9
+V	D664I	8028/FF=CA
+V	D703I	8028/FF=CB
+V	D712I	8028/FF=CC
+V	D723I	8028/FF=CD
+V	D731I	8028/FF=CE
+V	D732I	8028/FF=CF
+V	D734I	8028/FF=D0
+V	D743I	8028/FF=D1
+V	D754I	8028/FF=D2
+I	RX DCS	C	
+V	OFF	D300C/FF=00
+V	D023N	D300C/FF=01
+V	D025N	D300C/FF=02
+V	D026N	D300C/FF=03
+V	D031N	D300C/FF=04
+V	D032N	D300C/FF=05
+V	D036N	D300C/FF=06
+V	D043N	D300C/FF=07
+V	D047N	D300C/FF=08
+V	D051N	D300C/FF=09
+V	D053N	D300C/FF=0A
+V	D054N	D300C/FF=0B
+V	D065N	D300C/FF=0C
+V	D071N	D300C/FF=0D
+V	D072N	D300C/FF=0E
+V	D073N	D300C/FF=0F
+V	D074N	D300C/FF=10
+V	D114N	D300C/FF=11
+V	D115N	D300C/FF=12
+V	D116N	D300C/FF=13
+V	D122N	D300C/FF=14
+V	D125N	D300C/FF=15
+V	D131N	D300C/FF=16
+V	D132N	D300C/FF=17
+V	D134N	D300C/FF=18
+V	D143N	D300C/FF=19
+V	D145N	D300C/FF=1A
+V	D152N	D300C/FF=1B
+V	D155N	D300C/FF=1C
+V	D156N	D300C/FF=1D
+V	D162N	D300C/FF=1E
+V	D165N	D300C/FF=1F
+V	D172N	D300C/FF=20
+V	D174N	D300C/FF=21
+V	D205N	D300C/FF=22
+V	D212N	D300C/FF=23
+V	D223N	D300C/FF=24
+V	D225N	D300C/FF=25
+V	D226N	D300C/FF=26
+V	D243N	D300C/FF=27
+V	D244N	D300C/FF=28
+V	D245N	D300C/FF=29
+V	D246N	D300C/FF=2A
+V	D251N	D300C/FF=2B
+V	D252N	D300C/FF=2C
+V	D255N	D300C/FF=2D
+V	D261N	D300C/FF=2E
+V	D263N	D300C/FF=2F
+V	D265N	D300C/FF=30
+V	D266N	D300C/FF=31
+V	D271N	D300C/FF=32
+V	D274N	D300C/FF=33
+V	D306N	D300C/FF=34
+V	D311N	D300C/FF=35
+V	D315N	D300C/FF=36
+V	D325N	D300C/FF=37
+V	D331N	D300C/FF=38
+V	D332N	D300C/FF=39
+V	D343N	D300C/FF=3A
+V	D346N	D300C/FF=3B
+V	D351N	D300C/FF=3C
+V	D356N	D300C/FF=3D
+V	D364N	D300C/FF=3E
+V	D365N	D300C/FF=3F
+V	D371N	D300C/FF=40
+V	D411N	D300C/FF=41
+V	D412N	D300C/FF=42
+V	D413N	D300C/FF=43
+V	D423N	D300C/FF=44
+V	D431N	D300C/FF=45
+V	D432N	D300C/FF=46
+V	D445N	D300C/FF=47
+V	D446N	D300C/FF=48
+V	D452N	D300C/FF=49
+V	D454N	D300C/FF=4A
+V	D455N	D300C/FF=4B
+V	D462N	D300C/FF=4C
+V	D464N	D300C/FF=4D
+V	D465N	D300C/FF=4E
+V	D466N	D300C/FF=4F
+V	D503N	D300C/FF=50
+V	D506N	D300C/FF=51
+V	D516N	D300C/FF=52
+V	D523N	D300C/FF=53
+V	D526N	D300C/FF=54
+V	D532N	D300C/FF=55
+V	D546N	D300C/FF=56
+V	D565N	D300C/FF=57
+V	D606N	D300C/FF=58
+V	D612N	D300C/FF=59
+V	D624N	D300C/FF=5A
+V	D627N	D300C/FF=5B
+V	D631N	D300C/FF=5C
+V	D632N	D300C/FF=5D
+V	D645N	D300C/FF=5E
+V	D654N	D300C/FF=5F
+V	D662N	D300C/FF=60
+V	D664N	D300C/FF=61
+V	D703N	D300C/FF=62
+V	D712N	D300C/FF=63
+V	D723N	D300C/FF=64
+V	D731N	D300C/FF=65
+V	D732N	D300C/FF=66
+V	D734N	D300C/FF=67
+V	D743N	D300C/FF=68
+V	D754N	D300C/FF=69
+V	D023I	D300C/FF=6A
+V	D025I	D300C/FF=6B
+V	D026I	D300C/FF=6C
+V	D031I	D300C/FF=6D
+V	D032I	D300C/FF=6E
+V	D036I	D300C/FF=6F
+V	D043I	D300C/FF=70
+V	D047I	D300C/FF=71
+V	D051I	D300C/FF=72
+V	D053I	D300C/FF=73
+V	D054I	D300C/FF=74
+V	D065I	D300C/FF=75
+V	D071I	D300C/FF=76
+V	D072I	D300C/FF=77
+V	D073I	D300C/FF=78
+V	D074I	D300C/FF=79
+V	D114I	D300C/FF=7A
+V	D115I	D300C/FF=7B
+V	D116I	D300C/FF=7C
+V	D122I	D300C/FF=7D
+V	D125I	D300C/FF=7E
+V	D131I	D300C/FF=7F
+V	D132I	D300C/FF=80
+V	D134I	D300C/FF=81
+V	D143I	D300C/FF=82
+V	D145I	D300C/FF=83
+V	D152I	D300C/FF=84
+V	D155I	D300C/FF=85
+V	D156I	D300C/FF=86
+V	D162I	D300C/FF=87
+V	D165I	D300C/FF=88
+V	D172I	D300C/FF=89
+V	D174I	D300C/FF=8A
+V	D205I	D300C/FF=8B
+V	D212I	D300C/FF=8C
+V	D223I	D300C/FF=8D
+V	D225I	D300C/FF=8E
+V	D226I	D300C/FF=8F
+V	D243I	D300C/FF=90
+V	D244I	D300C/FF=91
+V	D245I	D300C/FF=92
+V	D246I	D300C/FF=93
+V	D251I	D300C/FF=94
+V	D252I	D300C/FF=95
+V	D255I	D300C/FF=96
+V	D261I	D300C/FF=97
+V	D263I	D300C/FF=98
+V	D265I	D300C/FF=99
+V	D266I	D300C/FF=9A
+V	D271I	D300C/FF=9B
+V	D274I	D300C/FF=9C
+V	D306I	D300C/FF=9D
+V	D311I	D300C/FF=9E
+V	D315I	D300C/FF=9F
+V	D325I	D300C/FF=A0
+V	D331I	D300C/FF=A1
+V	D332I	D300C/FF=A2
+V	D343I	D300C/FF=A3
+V	D346I	D300C/FF=A4
+V	D351I	D300C/FF=A5
+V	D356I	D300C/FF=A6
+V	D364I	D300C/FF=A7
+V	D365I	D300C/FF=A8
+V	D371I	D300C/FF=A9
+V	D411I	D300C/FF=AA
+V	D412I	D300C/FF=AB
+V	D413I	D300C/FF=AC
+V	D423I	D300C/FF=AD
+V	D431I	D300C/FF=AE
+V	D432I	D300C/FF=AF
+V	D445I	D300C/FF=B0
+V	D446I	D300C/FF=B1
+V	D452I	D300C/FF=B2
+V	D454I	D300C/FF=B3
+V	D455I	D300C/FF=B4
+V	D462I	D300C/FF=B5
+V	D464I	D300C/FF=B6
+V	D465I	D300C/FF=B7
+V	D466I	D300C/FF=B8
+V	D503I	D300C/FF=B9
+V	D506I	D300C/FF=BA
+V	D516I	D300C/FF=BB
+V	D523I	D300C/FF=BC
+V	D526I	D300C/FF=BD
+V	D532I	D300C/FF=BE
+V	D546I	D300C/FF=BF
+V	D565I	D300C/FF=C0
+V	D606I	D300C/FF=C1
+V	D612I	D300C/FF=C2
+V	D624I	D300C/FF=C3
+V	D627I	D300C/FF=C4
+V	D631I	D300C/FF=C5
+V	D632I	D300C/FF=C6
+V	D645I	D300C/FF=C7
+V	D654I	D300C/FF=C8
+V	D662I	D300C/FF=C9
+V	D664I	D300C/FF=CA
+V	D703I	D300C/FF=CB
+V	D712I	D300C/FF=CC
+V	D723I	D300C/FF=CD
+V	D731I	D300C/FF=CE
+V	D732I	D300C/FF=CF
+V	D734I	D300C/FF=D0
+V	D743I	D300C/FF=D1
+V	D754I	D300C/FF=D2
+I	TX CTCSS	A	0
+V	OFF	800A/FF=00,800B/FF=00
+V	67.0	800A/FF=9E,800B/FF=02
+V	69.3	800A/FF=B5,800B/FF=02
+V	71.9	800A/FF=CF,800B/FF=02
+V	74.4	800A/FF=E8,800B/FF=02
+V	77.0	800A/FF=02,800B/FF=03
+V	79.7	800A/FF=1D,800B/FF=03
+V	82.5	800A/FF=39,800B/FF=03
+V	85.4	800A/FF=56,800B/FF=03
+V	88.5	800A/FF=75,800B/FF=03
+V	91.5	800A/FF=93,800B/FF=03
+V	94.8	800A/FF=B4,800B/FF=03
+V	97.4	800A/FF=CE,800B/FF=03
+V	100.0	800A/FF=E8,800B/FF=03
+V	103.5	800A/FF=0B,800B/FF=04
+V	107.2	800A/FF=30,800B/FF=04
+V	110.9	800A/FF=55,800B/FF=04
+V	114.8	800A/FF=7C,800B/FF=04
+V	118.8	800A/FF=A4,800B/FF=04
+V	123.0	800A/FF=CE,800B/FF=04
+V	127.3	800A/FF=F9,800B/FF=04
+V	131.8	800A/FF=26,800B/FF=05
+V	136.5	800A/FF=55,800B/FF=05
+V	141.3	800A/FF=85,800B/FF=05
+V	146.2	800A/FF=B6,800B/FF=05
+V	151.4	800A/FF=EA,800B/FF=05
+V	156.7	800A/FF=1F,800B/FF=06
+V	159.8	800A/FF=3E,800B/FF=06
+V	162.2	800A/FF=56,800B/FF=06
+V	165.5	800A/FF=77,800B/FF=06
+V	167.9	800A/FF=8F,800B/FF=06
+V	171.3	800A/FF=B1,800B/FF=06
+V	173.8	800A/FF=CA,800B/FF=06
+V	177.3	800A/FF=ED,800B/FF=06
+V	179.9	800A/FF=07,800B/FF=07
+V	183.5	800A/FF=2B,800B/FF=07
+V	186.2	800A/FF=46,800B/FF=07
+V	189.9	800A/FF=6B,800B/FF=07
+V	192.8	800A/FF=88,800B/FF=07
+V	196.6	800A/FF=AE,800B/FF=07
+V	199.5	800A/FF=CB,800B/FF=07
+V	203.5	800A/FF=F3,800B/FF=07
+V	206.5	800A/FF=11,800B/FF=08
+V	210.7	800A/FF=3B,800B/FF=08
+V	218.1	800A/FF=85,800B/FF=08
+V	225.7	800A/FF=D1,800B/FF=08
+V	229.1	800A/FF=F3,800B/FF=08
+V	233.6	800A/FF=20,800B/FF=09
+V	241.8	800A/FF=72,800B/FF=09
+V	250.3	800A/FF=C7,800B/FF=09
+V	254.1	800A/FF=ED,800B/FF=09
+I	TX CTCSS	B	0
+V	OFF	802A/FF=00,802B/FF=00
+V	67.0	802A/FF=9E,802B/FF=02
+V	69.3	802A/FF=B5,802B/FF=02
+V	71.9	802A/FF=CF,802B/FF=02
+V	74.4	802A/FF=E8,802B/FF=02
+V	77.0	802A/FF=02,802B/FF=03
+V	79.7	802A/FF=1D,802B/FF=03
+V	82.5	802A/FF=39,802B/FF=03
+V	85.4	802A/FF=56,802B/FF=03
+V	88.5	802A/FF=75,802B/FF=03
+V	91.5	802A/FF=93,802B/FF=03
+V	94.8	802A/FF=B4,802B/FF=03
+V	97.4	802A/FF=CE,802B/FF=03
+V	100.0	802A/FF=E8,802B/FF=03
+V	103.5	802A/FF=0B,802B/FF=04
+V	107.2	802A/FF=30,802B/FF=04
+V	110.9	802A/FF=55,802B/FF=04
+V	114.8	802A/FF=7C,802B/FF=04
+V	118.8	802A/FF=A4,802B/FF=04
+V	123.0	802A/FF=CE,802B/FF=04
+V	127.3	802A/FF=F9,802B/FF=04
+V	131.8	802A/FF=26,802B/FF=05
+V	136.5	802A/FF=55,802B/FF=05
+V	141.3	802A/FF=85,802B/FF=05
+V	146.2	802A/FF=B6,802B/FF=05
+V	151.4	802A/FF=EA,802B/FF=05
+V	156.7	802A/FF=1F,802B/FF=06
+V	159.8	802A/FF=3E,802B/FF=06
+V	162.2	802A/FF=56,802B/FF=06
+V	165.5	802A/FF=77,802B/FF=06
+V	167.9	802A/FF=8F,802B/FF=06
+V	171.3	802A/FF=B1,802B/FF=06
+V	173.8	802A/FF=CA,802B/FF=06
+V	177.3	802A/FF=ED,802B/FF=06
+V	179.9	802A/FF=07,802B/FF=07
+V	183.5	802A/FF=2B,802B/FF=07
+V	186.2	802A/FF=46,802B/FF=07
+V	189.9	802A/FF=6B,802B/FF=07
+V	192.8	802A/FF=88,802B/FF=07
+V	196.6	802A/FF=AE,802B/FF=07
+V	199.5	802A/FF=CB,802B/FF=07
+V	203.5	802A/FF=F3,802B/FF=07
+V	206.5	802A/FF=11,802B/FF=08
+V	210.7	802A/FF=3B,802B/FF=08
+V	218.1	802A/FF=85,802B/FF=08
+V	225.7	802A/FF=D1,802B/FF=08
+V	229.1	802A/FF=F3,802B/FF=08
+V	233.6	802A/FF=20,802B/FF=09
+V	241.8	802A/FF=72,802B/FF=09
+V	250.3	802A/FF=C7,802B/FF=09
+V	254.1	802A/FF=ED,802B/FF=09
+I	TX CTCSS	C	0
+V	OFF	D300E/FF=00,D300F/FF=00
+V	67.0	D300E/FF=9E,D300F/FF=02
+V	69.3	D300E/FF=B5,D300F/FF=02
+V	71.9	D300E/FF=CF,D300F/FF=02
+V	74.4	D300E/FF=E8,D300F/FF=02
+V	77.0	D300E/FF=02,D300F/FF=03
+V	79.7	D300E/FF=1D,D300F/FF=03
+V	82.5	D300E/FF=39,D300F/FF=03
+V	85.4	D300E/FF=56,D300F/FF=03
+V	88.5	D300E/FF=75,D300F/FF=03
+V	91.5	D300E/FF=93,D300F/FF=03
+V	94.8	D300E/FF=B4,D300F/FF=03
+V	97.4	D300E/FF=CE,D300F/FF=03
+V	100.0	D300E/FF=E8,D300F/FF=03
+V	103.5	D300E/FF=0B,D300F/FF=04
+V	107.2	D300E/FF=30,D300F/FF=04
+V	110.9	D300E/FF=55,D300F/FF=04
+V	114.8	D300E/FF=7C,D300F/FF=04
+V	118.8	D300E/FF=A4,D300F/FF=04
+V	123.0	D300E/FF=CE,D300F/FF=04
+V	127.3	D300E/FF=F9,D300F/FF=04
+V	131.8	D300E/FF=26,D300F/FF=05
+V	136.5	D300E/FF=55,D300F/FF=05
+V	141.3	D300E/FF=85,D300F/FF=05
+V	146.2	D300E/FF=B6,D300F/FF=05
+V	151.4	D300E/FF=EA,D300F/FF=05
+V	156.7	D300E/FF=1F,D300F/FF=06
+V	159.8	D300E/FF=3E,D300F/FF=06
+V	162.2	D300E/FF=56,D300F/FF=06
+V	165.5	D300E/FF=77,D300F/FF=06
+V	167.9	D300E/FF=8F,D300F/FF=06
+V	171.3	D300E/FF=B1,D300F/FF=06
+V	173.8	D300E/FF=CA,D300F/FF=06
+V	177.3	D300E/FF=ED,D300F/FF=06
+V	179.9	D300E/FF=07,D300F/FF=07
+V	183.5	D300E/FF=2B,D300F/FF=07
+V	186.2	D300E/FF=46,D300F/FF=07
+V	189.9	D300E/FF=6B,D300F/FF=07
+V	192.8	D300E/FF=88,D300F/FF=07
+V	196.6	D300E/FF=AE,D300F/FF=07
+V	199.5	D300E/FF=CB,D300F/FF=07
+V	203.5	D300E/FF=F3,D300F/FF=07
+V	206.5	D300E/FF=11,D300F/FF=08
+V	210.7	D300E/FF=3B,D300F/FF=08
+V	218.1	D300E/FF=85,D300F/FF=08
+V	225.7	D300E/FF=D1,D300F/FF=08
+V	229.1	D300E/FF=F3,D300F/FF=08
+V	233.6	D300E/FF=20,D300F/FF=09
+V	241.8	D300E/FF=72,D300F/FF=09
+V	250.3	D300E/FF=C7,D300F/FF=09
+V	254.1	D300E/FF=ED,D300F/FF=09
+I	TX DCS	A	
+V	OFF	800A/FF=00
+V	D023N	800A/FF=01
+V	D025N	800A/FF=02
+V	D026N	800A/FF=03
+V	D031N	800A/FF=04
+V	D032N	800A/FF=05
+V	D036N	800A/FF=06
+V	D043N	800A/FF=07
+V	D047N	800A/FF=08
+V	D051N	800A/FF=09
+V	D053N	800A/FF=0A
+V	D054N	800A/FF=0B
+V	D065N	800A/FF=0C
+V	D071N	800A/FF=0D
+V	D072N	800A/FF=0E
+V	D073N	800A/FF=0F
+V	D074N	800A/FF=10
+V	D114N	800A/FF=11
+V	D115N	800A/FF=12
+V	D116N	800A/FF=13
+V	D122N	800A/FF=14
+V	D125N	800A/FF=15
+V	D131N	800A/FF=16
+V	D132N	800A/FF=17
+V	D134N	800A/FF=18
+V	D143N	800A/FF=19
+V	D145N	800A/FF=1A
+V	D152N	800A/FF=1B
+V	D155N	800A/FF=1C
+V	D156N	800A/FF=1D
+V	D162N	800A/FF=1E
+V	D165N	800A/FF=1F
+V	D172N	800A/FF=20
+V	D174N	800A/FF=21
+V	D205N	800A/FF=22
+V	D212N	800A/FF=23
+V	D223N	800A/FF=24
+V	D225N	800A/FF=25
+V	D226N	800A/FF=26
+V	D243N	800A/FF=27
+V	D244N	800A/FF=28
+V	D245N	800A/FF=29
+V	D246N	800A/FF=2A
+V	D251N	800A/FF=2B
+V	D252N	800A/FF=2C
+V	D255N	800A/FF=2D
+V	D261N	800A/FF=2E
+V	D263N	800A/FF=2F
+V	D265N	800A/FF=30
+V	D266N	800A/FF=31
+V	D271N	800A/FF=32
+V	D274N	800A/FF=33
+V	D306N	800A/FF=34
+V	D311N	800A/FF=35
+V	D315N	800A/FF=36
+V	D325N	800A/FF=37
+V	D331N	800A/FF=38
+V	D332N	800A/FF=39
+V	D343N	800A/FF=3A
+V	D346N	800A/FF=3B
+V	D351N	800A/FF=3C
+V	D356N	800A/FF=3D
+V	D364N	800A/FF=3E
+V	D365N	800A/FF=3F
+V	D371N	800A/FF=40
+V	D411N	800A/FF=41
+V	D412N	800A/FF=42
+V	D413N	800A/FF=43
+V	D423N	800A/FF=44
+V	D431N	800A/FF=45
+V	D432N	800A/FF=46
+V	D445N	800A/FF=47
+V	D446N	800A/FF=48
+V	D452N	800A/FF=49
+V	D454N	800A/FF=4A
+V	D455N	800A/FF=4B
+V	D462N	800A/FF=4C
+V	D464N	800A/FF=4D
+V	D465N	800A/FF=4E
+V	D466N	800A/FF=4F
+V	D503N	800A/FF=50
+V	D506N	800A/FF=51
+V	D516N	800A/FF=52
+V	D523N	800A/FF=53
+V	D526N	800A/FF=54
+V	D532N	800A/FF=55
+V	D546N	800A/FF=56
+V	D565N	800A/FF=57
+V	D606N	800A/FF=58
+V	D612N	800A/FF=59
+V	D624N	800A/FF=5A
+V	D627N	800A/FF=5B
+V	D631N	800A/FF=5C
+V	D632N	800A/FF=5D
+V	D645N	800A/FF=5E
+V	D654N	800A/FF=5F
+V	D662N	800A/FF=60
+V	D664N	800A/FF=61
+V	D703N	800A/FF=62
+V	D712N	800A/FF=63
+V	D723N	800A/FF=64
+V	D731N	800A/FF=65
+V	D732N	800A/FF=66
+V	D734N	800A/FF=67
+V	D743N	800A/FF=68
+V	D754N	800A/FF=69
+V	D023I	800A/FF=6A
+V	D025I	800A/FF=6B
+V	D026I	800A/FF=6C
+V	D031I	800A/FF=6D
+V	D032I	800A/FF=6E
+V	D036I	800A/FF=6F
+V	D043I	800A/FF=70
+V	D047I	800A/FF=71
+V	D051I	800A/FF=72
+V	D053I	800A/FF=73
+V	D054I	800A/FF=74
+V	D065I	800A/FF=75
+V	D071I	800A/FF=76
+V	D072I	800A/FF=77
+V	D073I	800A/FF=78
+V	D074I	800A/FF=79
+V	D114I	800A/FF=7A
+V	D115I	800A/FF=7B
+V	D116I	800A/FF=7C
+V	D122I	800A/FF=7D
+V	D125I	800A/FF=7E
+V	D131I	800A/FF=7F
+V	D132I	800A/FF=80
+V	D134I	800A/FF=81
+V	D143I	800A/FF=82
+V	D145I	800A/FF=83
+V	D152I	800A/FF=84
+V	D155I	800A/FF=85
+V	D156I	800A/FF=86
+V	D162I	800A/FF=87
+V	D165I	800A/FF=88
+V	D172I	800A/FF=89
+V	D174I	800A/FF=8A
+V	D205I	800A/FF=8B
+V	D212I	800A/FF=8C
+V	D223I	800A/FF=8D
+V	D225I	800A/FF=8E
+V	D226I	800A/FF=8F
+V	D243I	800A/FF=90
+V	D244I	800A/FF=91
+V	D245I	800A/FF=92
+V	D246I	800A/FF=93
+V	D251I	800A/FF=94
+V	D252I	800A/FF=95
+V	D255I	800A/FF=96
+V	D261I	800A/FF=97
+V	D263I	800A/FF=98
+V	D265I	800A/FF=99
+V	D266I	800A/FF=9A
+V	D271I	800A/FF=9B
+V	D274I	800A/FF=9C
+V	D306I	800A/FF=9D
+V	D311I	800A/FF=9E
+V	D315I	800A/FF=9F
+V	D325I	800A/FF=A0
+V	D331I	800A/FF=A1
+V	D332I	800A/FF=A2
+V	D343I	800A/FF=A3
+V	D346I	800A/FF=A4
+V	D351I	800A/FF=A5
+V	D356I	800A/FF=A6
+V	D364I	800A/FF=A7
+V	D365I	800A/FF=A8
+V	D371I	800A/FF=A9
+V	D411I	800A/FF=AA
+V	D412I	800A/FF=AB
+V	D413I	800A/FF=AC
+V	D423I	800A/FF=AD
+V	D431I	800A/FF=AE
+V	D432I	800A/FF=AF
+V	D445I	800A/FF=B0
+V	D446I	800A/FF=B1
+V	D452I	800A/FF=B2
+V	D454I	800A/FF=B3
+V	D455I	800A/FF=B4
+V	D462I	800A/FF=B5
+V	D464I	800A/FF=B6
+V	D465I	800A/FF=B7
+V	D466I	800A/FF=B8
+V	D503I	800A/FF=B9
+V	D506I	800A/FF=BA
+V	D516I	800A/FF=BB
+V	D523I	800A/FF=BC
+V	D526I	800A/FF=BD
+V	D532I	800A/FF=BE
+V	D546I	800A/FF=BF
+V	D565I	800A/FF=C0
+V	D606I	800A/FF=C1
+V	D612I	800A/FF=C2
+V	D624I	800A/FF=C3
+V	D627I	800A/FF=C4
+V	D631I	800A/FF=C5
+V	D632I	800A/FF=C6
+V	D645I	800A/FF=C7
+V	D654I	800A/FF=C8
+V	D662I	800A/FF=C9
+V	D664I	800A/FF=CA
+V	D703I	800A/FF=CB
+V	D712I	800A/FF=CC
+V	D723I	800A/FF=CD
+V	D731I	800A/FF=CE
+V	D732I	800A/FF=CF
+V	D734I	800A/FF=D0
+V	D743I	800A/FF=D1
+V	D754I	800A/FF=D2
+I	TX DCS	B	
+V	OFF	802A/FF=00
+V	D023N	802A/FF=01
+V	D025N	802A/FF=02
+V	D026N	802A/FF=03
+V	D031N	802A/FF=04
+V	D032N	802A/FF=05
+V	D036N	802A/FF=06
+V	D043N	802A/FF=07
+V	D047N	802A/FF=08
+V	D051N	802A/FF=09
+V	D053N	802A/FF=0A
+V	D054N	802A/FF=0B
+V	D065N	802A/FF=0C
+V	D071N	802A/FF=0D
+V	D072N	802A/FF=0E
+V	D073N	802A/FF=0F
+V	D074N	802A/FF=10
+V	D114N	802A/FF=11
+V	D115N	802A/FF=12
+V	D116N	802A/FF=13
+V	D122N	802A/FF=14
+V	D125N	802A/FF=15
+V	D131N	802A/FF=16
+V	D132N	802A/FF=17
+V	D134N	802A/FF=18
+V	D143N	802A/FF=19
+V	D145N	802A/FF=1A
+V	D152N	802A/FF=1B
+V	D155N	802A/FF=1C
+V	D156N	802A/FF=1D
+V	D162N	802A/FF=1E
+V	D165N	802A/FF=1F
+V	D172N	802A/FF=20
+V	D174N	802A/FF=21
+V	D205N	802A/FF=22
+V	D212N	802A/FF=23
+V	D223N	802A/FF=24
+V	D225N	802A/FF=25
+V	D226N	802A/FF=26
+V	D243N	802A/FF=27
+V	D244N	802A/FF=28
+V	D245N	802A/FF=29
+V	D246N	802A/FF=2A
+V	D251N	802A/FF=2B
+V	D252N	802A/FF=2C
+V	D255N	802A/FF=2D
+V	D261N	802A/FF=2E
+V	D263N	802A/FF=2F
+V	D265N	802A/FF=30
+V	D266N	802A/FF=31
+V	D271N	802A/FF=32
+V	D274N	802A/FF=33
+V	D306N	802A/FF=34
+V	D311N	802A/FF=35
+V	D315N	802A/FF=36
+V	D325N	802A/FF=37
+V	D331N	802A/FF=38
+V	D332N	802A/FF=39
+V	D343N	802A/FF=3A
+V	D346N	802A/FF=3B
+V	D351N	802A/FF=3C
+V	D356N	802A/FF=3D
+V	D364N	802A/FF=3E
+V	D365N	802A/FF=3F
+V	D371N	802A/FF=40
+V	D411N	802A/FF=41
+V	D412N	802A/FF=42
+V	D413N	802A/FF=43
+V	D423N	802A/FF=44
+V	D431N	802A/FF=45
+V	D432N	802A/FF=46
+V	D445N	802A/FF=47
+V	D446N	802A/FF=48
+V	D452N	802A/FF=49
+V	D454N	802A/FF=4A
+V	D455N	802A/FF=4B
+V	D462N	802A/FF=4C
+V	D464N	802A/FF=4D
+V	D465N	802A/FF=4E
+V	D466N	802A/FF=4F
+V	D503N	802A/FF=50
+V	D506N	802A/FF=51
+V	D516N	802A/FF=52
+V	D523N	802A/FF=53
+V	D526N	802A/FF=54
+V	D532N	802A/FF=55
+V	D546N	802A/FF=56
+V	D565N	802A/FF=57
+V	D606N	802A/FF=58
+V	D612N	802A/FF=59
+V	D624N	802A/FF=5A
+V	D627N	802A/FF=5B
+V	D631N	802A/FF=5C
+V	D632N	802A/FF=5D
+V	D645N	802A/FF=5E
+V	D654N	802A/FF=5F
+V	D662N	802A/FF=60
+V	D664N	802A/FF=61
+V	D703N	802A/FF=62
+V	D712N	802A/FF=63
+V	D723N	802A/FF=64
+V	D731N	802A/FF=65
+V	D732N	802A/FF=66
+V	D734N	802A/FF=67
+V	D743N	802A/FF=68
+V	D754N	802A/FF=69
+V	D023I	802A/FF=6A
+V	D025I	802A/FF=6B
+V	D026I	802A/FF=6C
+V	D031I	802A/FF=6D
+V	D032I	802A/FF=6E
+V	D036I	802A/FF=6F
+V	D043I	802A/FF=70
+V	D047I	802A/FF=71
+V	D051I	802A/FF=72
+V	D053I	802A/FF=73
+V	D054I	802A/FF=74
+V	D065I	802A/FF=75
+V	D071I	802A/FF=76
+V	D072I	802A/FF=77
+V	D073I	802A/FF=78
+V	D074I	802A/FF=79
+V	D114I	802A/FF=7A
+V	D115I	802A/FF=7B
+V	D116I	802A/FF=7C
+V	D122I	802A/FF=7D
+V	D125I	802A/FF=7E
+V	D131I	802A/FF=7F
+V	D132I	802A/FF=80
+V	D134I	802A/FF=81
+V	D143I	802A/FF=82
+V	D145I	802A/FF=83
+V	D152I	802A/FF=84
+V	D155I	802A/FF=85
+V	D156I	802A/FF=86
+V	D162I	802A/FF=87
+V	D165I	802A/FF=88
+V	D172I	802A/FF=89
+V	D174I	802A/FF=8A
+V	D205I	802A/FF=8B
+V	D212I	802A/FF=8C
+V	D223I	802A/FF=8D
+V	D225I	802A/FF=8E
+V	D226I	802A/FF=8F
+V	D243I	802A/FF=90
+V	D244I	802A/FF=91
+V	D245I	802A/FF=92
+V	D246I	802A/FF=93
+V	D251I	802A/FF=94
+V	D252I	802A/FF=95
+V	D255I	802A/FF=96
+V	D261I	802A/FF=97
+V	D263I	802A/FF=98
+V	D265I	802A/FF=99
+V	D266I	802A/FF=9A
+V	D271I	802A/FF=9B
+V	D274I	802A/FF=9C
+V	D306I	802A/FF=9D
+V	D311I	802A/FF=9E
+V	D315I	802A/FF=9F
+V	D325I	802A/FF=A0
+V	D331I	802A/FF=A1
+V	D332I	802A/FF=A2
+V	D343I	802A/FF=A3
+V	D346I	802A/FF=A4
+V	D351I	802A/FF=A5
+V	D356I	802A/FF=A6
+V	D364I	802A/FF=A7
+V	D365I	802A/FF=A8
+V	D371I	802A/FF=A9
+V	D411I	802A/FF=AA
+V	D412I	802A/FF=AB
+V	D413I	802A/FF=AC
+V	D423I	802A/FF=AD
+V	D431I	802A/FF=AE
+V	D432I	802A/FF=AF
+V	D445I	802A/FF=B0
+V	D446I	802A/FF=B1
+V	D452I	802A/FF=B2
+V	D454I	802A/FF=B3
+V	D455I	802A/FF=B4
+V	D462I	802A/FF=B5
+V	D464I	802A/FF=B6
+V	D465I	802A/FF=B7
+V	D466I	802A/FF=B8
+V	D503I	802A/FF=B9
+V	D506I	802A/FF=BA
+V	D516I	802A/FF=BB
+V	D523I	802A/FF=BC
+V	D526I	802A/FF=BD
+V	D532I	802A/FF=BE
+V	D546I	802A/FF=BF
+V	D565I	802A/FF=C0
+V	D606I	802A/FF=C1
+V	D612I	802A/FF=C2
+V	D624I	802A/FF=C3
+V	D627I	802A/FF=C4
+V	D631I	802A/FF=C5
+V	D632I	802A/FF=C6
+V	D645I	802A/FF=C7
+V	D654I	802A/FF=C8
+V	D662I	802A/FF=C9
+V	D664I	802A/FF=CA
+V	D703I	802A/FF=CB
+V	D712I	802A/FF=CC
+V	D723I	802A/FF=CD
+V	D731I	802A/FF=CE
+V	D732I	802A/FF=CF
+V	D734I	802A/FF=D0
+V	D743I	802A/FF=D1
+V	D754I	802A/FF=D2
+I	TX DCS	C	
+V	OFF	D300E/FF=00
+V	D023N	D300E/FF=01
+V	D025N	D300E/FF=02
+V	D026N	D300E/FF=03
+V	D031N	D300E/FF=04
+V	D032N	D300E/FF=05
+V	D036N	D300E/FF=06
+V	D043N	D300E/FF=07
+V	D047N	D300E/FF=08
+V	D051N	D300E/FF=09
+V	D053N	D300E/FF=0A
+V	D054N	D300E/FF=0B
+V	D065N	D300E/FF=0C
+V	D071N	D300E/FF=0D
+V	D072N	D300E/FF=0E
+V	D073N	D300E/FF=0F
+V	D074N	D300E/FF=10
+V	D114N	D300E/FF=11
+V	D115N	D300E/FF=12
+V	D116N	D300E/FF=13
+V	D122N	D300E/FF=14
+V	D125N	D300E/FF=15
+V	D131N	D300E/FF=16
+V	D132N	D300E/FF=17
+V	D134N	D300E/FF=18
+V	D143N	D300E/FF=19
+V	D145N	D300E/FF=1A
+V	D152N	D300E/FF=1B
+V	D155N	D300E/FF=1C
+V	D156N	D300E/FF=1D
+V	D162N	D300E/FF=1E
+V	D165N	D300E/FF=1F
+V	D172N	D300E/FF=20
+V	D174N	D300E/FF=21
+V	D205N	D300E/FF=22
+V	D212N	D300E/FF=23
+V	D223N	D300E/FF=24
+V	D225N	D300E/FF=25
+V	D226N	D300E/FF=26
+V	D243N	D300E/FF=27
+V	D244N	D300E/FF=28
+V	D245N	D300E/FF=29
+V	D246N	D300E/FF=2A
+V	D251N	D300E/FF=2B
+V	D252N	D300E/FF=2C
+V	D255N	D300E/FF=2D
+V	D261N	D300E/FF=2E
+V	D263N	D300E/FF=2F
+V	D265N	D300E/FF=30
+V	D266N	D300E/FF=31
+V	D271N	D300E/FF=32
+V	D274N	D300E/FF=33
+V	D306N	D300E/FF=34
+V	D311N	D300E/FF=35
+V	D315N	D300E/FF=36
+V	D325N	D300E/FF=37
+V	D331N	D300E/FF=38
+V	D332N	D300E/FF=39
+V	D343N	D300E/FF=3A
+V	D346N	D300E/FF=3B
+V	D351N	D300E/FF=3C
+V	D356N	D300E/FF=3D
+V	D364N	D300E/FF=3E
+V	D365N	D300E/FF=3F
+V	D371N	D300E/FF=40
+V	D411N	D300E/FF=41
+V	D412N	D300E/FF=42
+V	D413N	D300E/FF=43
+V	D423N	D300E/FF=44
+V	D431N	D300E/FF=45
+V	D432N	D300E/FF=46
+V	D445N	D300E/FF=47
+V	D446N	D300E/FF=48
+V	D452N	D300E/FF=49
+V	D454N	D300E/FF=4A
+V	D455N	D300E/FF=4B
+V	D462N	D300E/FF=4C
+V	D464N	D300E/FF=4D
+V	D465N	D300E/FF=4E
+V	D466N	D300E/FF=4F
+V	D503N	D300E/FF=50
+V	D506N	D300E/FF=51
+V	D516N	D300E/FF=52
+V	D523N	D300E/FF=53
+V	D526N	D300E/FF=54
+V	D532N	D300E/FF=55
+V	D546N	D300E/FF=56
+V	D565N	D300E/FF=57
+V	D606N	D300E/FF=58
+V	D612N	D300E/FF=59
+V	D624N	D300E/FF=5A
+V	D627N	D300E/FF=5B
+V	D631N	D300E/FF=5C
+V	D632N	D300E/FF=5D
+V	D645N	D300E/FF=5E
+V	D654N	D300E/FF=5F
+V	D662N	D300E/FF=60
+V	D664N	D300E/FF=61
+V	D703N	D300E/FF=62
+V	D712N	D300E/FF=63
+V	D723N	D300E/FF=64
+V	D731N	D300E/FF=65
+V	D732N	D300E/FF=66
+V	D734N	D300E/FF=67
+V	D743N	D300E/FF=68
+V	D754N	D300E/FF=69
+V	D023I	D300E/FF=6A
+V	D025I	D300E/FF=6B
+V	D026I	D300E/FF=6C
+V	D031I	D300E/FF=6D
+V	D032I	D300E/FF=6E
+V	D036I	D300E/FF=6F
+V	D043I	D300E/FF=70
+V	D047I	D300E/FF=71
+V	D051I	D300E/FF=72
+V	D053I	D300E/FF=73
+V	D054I	D300E/FF=74
+V	D065I	D300E/FF=75
+V	D071I	D300E/FF=76
+V	D072I	D300E/FF=77
+V	D073I	D300E/FF=78
+V	D074I	D300E/FF=79
+V	D114I	D300E/FF=7A
+V	D115I	D300E/FF=7B
+V	D116I	D300E/FF=7C
+V	D122I	D300E/FF=7D
+V	D125I	D300E/FF=7E
+V	D131I	D300E/FF=7F
+V	D132I	D300E/FF=80
+V	D134I	D300E/FF=81
+V	D143I	D300E/FF=82
+V	D145I	D300E/FF=83
+V	D152I	D300E/FF=84
+V	D155I	D300E/FF=85
+V	D156I	D300E/FF=86
+V	D162I	D300E/FF=87
+V	D165I	D300E/FF=88
+V	D172I	D300E/FF=89
+V	D174I	D300E/FF=8A
+V	D205I	D300E/FF=8B
+V	D212I	D300E/FF=8C
+V	D223I	D300E/FF=8D
+V	D225I	D300E/FF=8E
+V	D226I	D300E/FF=8F
+V	D243I	D300E/FF=90
+V	D244I	D300E/FF=91
+V	D245I	D300E/FF=92
+V	D246I	D300E/FF=93
+V	D251I	D300E/FF=94
+V	D252I	D300E/FF=95
+V	D255I	D300E/FF=96
+V	D261I	D300E/FF=97
+V	D263I	D300E/FF=98
+V	D265I	D300E/FF=99
+V	D266I	D300E/FF=9A
+V	D271I	D300E/FF=9B
+V	D274I	D300E/FF=9C
+V	D306I	D300E/FF=9D
+V	D311I	D300E/FF=9E
+V	D315I	D300E/FF=9F
+V	D325I	D300E/FF=A0
+V	D331I	D300E/FF=A1
+V	D332I	D300E/FF=A2
+V	D343I	D300E/FF=A3
+V	D346I	D300E/FF=A4
+V	D351I	D300E/FF=A5
+V	D356I	D300E/FF=A6
+V	D364I	D300E/FF=A7
+V	D365I	D300E/FF=A8
+V	D371I	D300E/FF=A9
+V	D411I	D300E/FF=AA
+V	D412I	D300E/FF=AB
+V	D413I	D300E/FF=AC
+V	D423I	D300E/FF=AD
+V	D431I	D300E/FF=AE
+V	D432I	D300E/FF=AF
+V	D445I	D300E/FF=B0
+V	D446I	D300E/FF=B1
+V	D452I	D300E/FF=B2
+V	D454I	D300E/FF=B3
+V	D455I	D300E/FF=B4
+V	D462I	D300E/FF=B5
+V	D464I	D300E/FF=B6
+V	D465I	D300E/FF=B7
+V	D466I	D300E/FF=B8
+V	D503I	D300E/FF=B9
+V	D506I	D300E/FF=BA
+V	D516I	D300E/FF=BB
+V	D523I	D300E/FF=BC
+V	D526I	D300E/FF=BD
+V	D532I	D300E/FF=BE
+V	D546I	D300E/FF=BF
+V	D565I	D300E/FF=C0
+V	D606I	D300E/FF=C1
+V	D612I	D300E/FF=C2
+V	D624I	D300E/FF=C3
+V	D627I	D300E/FF=C4
+V	D631I	D300E/FF=C5
+V	D632I	D300E/FF=C6
+V	D645I	D300E/FF=C7
+V	D654I	D300E/FF=C8
+V	D662I	D300E/FF=C9
+V	D664I	D300E/FF=CA
+V	D703I	D300E/FF=CB
+V	D712I	D300E/FF=CC
+V	D723I	D300E/FF=CD
+V	D731I	D300E/FF=CE
+V	D732I	D300E/FF=CF
+V	D734I	D300E/FF=D0
+V	D743I	D300E/FF=D1
+V	D754I	D300E/FF=D2
+P	TX
+I	ROGER	-	0
+V	OFF	9017/0F=00
+V	BEEP 1	9017/0F=01
+V	BEEP 2	9017/0F=03
+V	COIN	9017/0F=04
+V	TONE1200	9017/0F=02
+V	CUSTOM 1	9017/0F=05
+V	CUSTOM 2	9017/0F=06
+V	CUSTOM 3	9017/0F=07
+V	SOUND 1	9017/0F=08
+V	SOUND 2	9017/0F=09
+V	SOUND 3	9017/0F=0A
+I	TX TIMEOUT	-	
+V	OFF	9005/07=00
+V	15S	9005/07=01
+V	30S	9005/07=02
+V	45S	9005/07=03
+V	60S	9005/07=04
+V	75S	9005/07=05
+I	VOX	-	
+V	OFF	9002/0F=00
+V	1	9002/0F=01
+V	2	9002/0F=02
+V	3	9002/0F=03
+V	4	9002/0F=04
+V	5	9002/0F=05
+V	6	9002/0F=06
+V	7	9002/0F=07
+V	8	9002/0F=08
+V	9	9002/0F=09
+I	VOX DELAY	-	
+V	0.5S	9020/0F=00
+V	0.6S	9020/0F=01
+V	0.7S	9020/0F=02
+V	0.8S	9020/0F=03
+V	0.9S	9020/0F=04
+V	1.0S	9020/0F=05
+V	1.1S	9020/0F=06
+V	1.2S	9020/0F=07
+V	1.3S	9020/0F=08
+V	1.4S	9020/0F=09
+V	1.5S	9020/0F=0A
+V	1.6S	9020/0F=0B
+V	1.7S	9020/0F=0C
+V	1.8S	9020/0F=0D
+V	1.9S	9020/0F=0E
+V	2.0S	9020/0F=0F
+P	WATCH
+I	MULTI WATCH	-	
+V	OFF	9004/01=00
+V	ON	9004/01=01
+I	RX WAKE	-	
+V	OFF	DC009/08=08
+V	ON	DC009/08=00
+I	TX SIDE	-	
+V	OFF	9013/03=00
+V	A	9013/03=01
+V	B	9013/03=02
+V	C	9013/03=03
+I	WATCH	-	1
+V	SINGLE	D2004/FF=01
+V	DUAL	D2004/FF=00
+V	TRIPLE	D2004/FF=02
+`;
+
+return {
+  crc16, crc32, kdh, ancSizeValid, checkAnc, flashPacket, FlashPacketParser, Flasher,
+  cipher, isExtended, cablePacket, compareVersions, Cable, CABLE_BAUDS, BLOCK,
+  parseMenu, menuItemValue, MENU_TEXT, toneText, toneFromText, freqText, freqInRange,
+  validName, textToFreq, AREAS, CHANNELS, BANKS, RadioMemory, recordSum,
+  channelsToCsv, csvToChannels, CSV_HEADER,
+  LOGO_ADDRESS, LOGO_W, LOGO_H, LOGO_SIZE, logoFromRgba, logoToRgba, readLogo, writeLogo,
+  notesError, notesRecord, notesFromRecord, midiToNotes, ROGER_RECORD,
+};
+})();
+if (typeof module !== 'undefined' && module.exports) module.exports = M8200;
+
+</script>
+<script>
+'use strict';
+(function () {
+const $ = (id) => document.getElementById(id);
+const menu = M8200.parseMenu(M8200.MENU_TEXT);
+let mem = null;              // RadioMemory once read/opened
+let port = null;             // chosen WebSerial port
+let reader = null, writer = null, openBaud = 0, signalsHigh = false;
+let rxBuf = [];
+let busy = false;
+let lastSessionEnd = 0;
+let fwChecked = null, fwName = '';
+let logoData = null, logoPending = false;
+let selectedChannel = 0;
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+function log(text) {
+  const el = $('log');
+  const time = new Date().toLocaleTimeString('en-GB');
+  el.textContent += `[${time}] ${text}\n`;
+  el.scrollTop = el.scrollHeight;
+}
+function showMsg(id, text, bad) {
+  const el = $(id);
+  el.textContent = text || '';
+  el.className = 'msg' + (text ? ' show' : '') + (bad ? ' bad' : '');
+}
+function setStatus(text, ready) {
+  $('statusText').textContent = text;
+  $('status').className = ready ? 'ready' : '';
+}
+function setProgress(done, total, label) {
+  const wrap = $('barWrap');
+  if (!total) { wrap.style.display = 'none'; return; }
+  wrap.style.display = 'block';
+  const pct = Math.max(0, Math.min(100, Math.round(done / total * 100)));
+  $('bar').style.width = pct + '%';
+  $('barLabel').textContent = label ? `${label} — ${pct}%` : pct + '%';
+}
+function refreshButtons() {
+  $('readBtn').disabled = busy || !port;
+  $('writeBtn').disabled = busy || !port || !mem || !mem.changed;
+  $('chooseBtn').disabled = busy;
+  $('flashBtn').disabled = busy || !fwChecked;
+  $('checkCableBtn').disabled = busy;
+  $('backupSaveBtn').disabled = busy || !mem;
+  $('logoWriteBtn').disabled = busy || !logoPending;
+  $('logoReadBtn').disabled = busy || !port;
+  $('writeBtn').textContent = mem && mem.changed ? '3. Write to radio (changes waiting)' : '3. Write to radio';
+}
+function setBusy(on) {
+  busy = on;
+  if (!on) setProgress(0, 0);
+  refreshButtons();
+}
+window.addEventListener('beforeunload', (e) => {
+  if (busy) { e.preventDefault(); e.returnValue = 'Work is still running on the radio. Leaving now could interrupt it.'; }
+});
+
+// ---------- WebSerial transport ----------
+async function openPort(baud, high) {
+  await port.open({ baudRate: baud, dataBits: 8, stopBits: 1, parity: 'none', flowControl: 'none' });
+  openBaud = baud; signalsHigh = high;
+  try { await port.setSignals({ dataTerminalReady: high, requestToSend: high }); } catch (e) { /* some drivers refuse; carry on */ }
+  writer = port.writable.getWriter();
+  rxBuf = [];
+  reader = port.readable.getReader();
+  (async () => {
+    try {
+      for (;;) {
+        const { value, done } = await reader.read();
+        if (done) break;
+        if (value) for (const b of value) rxBuf.push(b);
+      }
+    } catch (e) { /* port closed or unplugged */ }
+  })();
+}
+async function closePort() {
+  try { if (reader) await reader.cancel(); } catch (e) {}
+  try { if (reader) reader.releaseLock(); } catch (e) {}
+  try { if (writer) writer.releaseLock(); } catch (e) {}
+  reader = null; writer = null;
+  try { if (port && openBaud) await port.close(); } catch (e) {}
+  openBaud = 0;
+}
+async function changeBaud(baud, high) {
+  if (openBaud === baud && signalsHigh === high) return;
+  if (openBaud) {
+    await sleep(40); // let the last bytes leave; WebSerial has no flush call
+    await closePort();
+  }
+  await openPort(baud, high);
+}
+async function writeBytes(bytes) { await writer.write(bytes); }
+async function readUpTo(n, timeoutMs) {
+  const deadline = Date.now() + timeoutMs;
+  while (rxBuf.length < n && Date.now() < deadline) await sleep(8);
+  return Uint8Array.from(rxBuf.splice(0, n));
+}
+async function chooseCable(allPorts) {
+  if (!('serial' in navigator)) {
+    showMsg('topMsg', 'This browser cannot open the cable. Use Chrome or Edge on a computer — a phone browser cannot do it.', true);
+    return false;
+  }
+  try {
+    port = await navigator.serial.requestPort(allPorts ? {} : { filters: [{ usbVendorId: 0x1a86 }] });
+  } catch (e) {
+    if (!allPorts) {
+      showMsg('topMsg', 'No cable was picked. If your cable was not in the list, press “Choose cable” again and look for a CH340 / USB-Serial device — or use the “show every port” link in the log below.', true);
+      log('Cable not picked. If it was missing from the list, click here to show every port:');
+      const a = document.createElement('a');
+      a.href = '#'; a.textContent = 'show every port';
+      a.onclick = (ev) => { ev.preventDefault(); chooseCable(true); };
+      $('log').appendChild(a);
+      $('log').appendChild(document.createTextNode('\n'));
+    }
+    return false;
+  }
+  setStatus('Cable chosen', true);
+  showMsg('topMsg', '');
+  log('Cable chosen. Radio on normally for reading/writing; UPDATE mode only for flashing.');
+  refreshButtons();
+  return true;
+}
+
+// Cable programming session with the page transport plugged in.
+const cable = new M8200.Cable({
+  log,
+  progress: (done, total) => setProgress(done, total, 'Talking to the radio'),
+  setBaud: (baud) => changeBaud(baud, false),
+  getBaud: () => openBaud,
+  flushInput: () => { rxBuf = []; },
+  read: (n, timeoutMs) => readUpTo(n, timeoutMs || 900),
+  write: writeBytes,
+});
+async function runProgramming(what, fn) {
+  if (!port && !(await chooseCable(false))) return;
+  setBusy(true);
+  try {
+    const quiet = 1600 - (Date.now() - lastSessionEnd);
+    if (quiet > 0) await sleep(quiet); // radio needs a quiet gap between sessions
+    await changeBaud(460800, false); // fastest first; the session falls back if needed
+    const result = await cable.session(fn);
+    lastSessionEnd = Date.now();
+    if (cable.version)
+      $('radioInfo').textContent = `Radio firmware ${cable.version}` + (mem ? ` · ${mem.savedChannels()} channels loaded` : '');
+    return result;
+  } catch (e) {
+    lastSessionEnd = Date.now();
+    log(`${what} failed: ${e.message}`);
+    showMsg('topMsg', `${what} failed: ${e.message}`, true);
+    return undefined;
+  } finally {
+    await closePort();
+    setBusy(false);
+  }
+}
+
+// ---------- read / write ----------
+async function readRadio() {
+  if (mem && mem.changed && !confirm('You have changes on this page that have not been written. Reading from the radio will throw them away. Carry on?')) return;
+  showMsg('topMsg', '');
+  const fresh = new M8200.RadioMemory(menu);
+  const ok = await runProgramming('Reading', async (c) => {
+    c.total = M8200.RadioMemory.readBlocks();
+    await fresh.readFromRadio(c);
+    return true;
+  });
+  if (!ok) return;
+  mem = fresh;
+  log(`Read finished: ${mem.savedChannels()} channels, firmware ${mem.version}.`);
+  showMsg('topMsg', `Read from the radio: ${mem.savedChannels()} channels. Edit anything, then press “Write to radio”. Save a backup first if you have not got one.`);
+  refreshAll();
+}
+async function writeRadio() {
+  if (!mem) return;
+  const changes = mem.changes();
+  if (!changes.length) { showMsg('topMsg', 'Nothing has changed, so there is nothing to write.'); return; }
+  if (!confirm(`Write these changes to the radio?\n\n• ${changes.join('\n• ')}`)) return;
+  showMsg('topMsg', '');
+  mem.prepareWrite();
+  let ok = await runProgramming('Writing', async (c) => { await mem.writeToRadio(c); return true; });
+  if (!ok && mem.conflicts.length) {
+    const list = mem.conflicts.slice(0, 12).join('\n• ');
+    if (confirm(`The radio has been changed since it was read, in:\n\n• ${list}\n\nWrite over those changes anyway?`)) {
+      mem.forceWrite = true;
+      ok = await runProgramming('Writing', async (c) => { await mem.writeToRadio(c); return true; });
+      mem.forceWrite = false;
+    }
+  }
+  if (!ok) return;
+  mem.wrote();
+  log('Write finished and checked.');
+  showMsg('topMsg', 'Written to the radio and checked. Switch the radio off and back on to see everything take effect.');
+  refreshAll();
+}
+
+// ---------- firmware ----------
+async function checkCable() {
+  if (!port && !(await chooseCable(false))) return;
+  setBusy(true);
+  try {
+    await changeBaud(10000, true);
+    await sleep(150);
+    log('Cable opens at 10000 baud in this browser. Nothing was sent to the radio.');
+    showMsg('fwInfo', 'Cable check passed: this browser can open your cable at 10000 baud, the slow speed flashing starts at. Nothing was sent to the radio.');
+  } catch (e) {
+    log(`Cable check failed: ${e.message}`);
+    showMsg('fwInfo', `Cable check failed: ${e.message}. Try another USB socket, and make sure no other program has the cable open.`, true);
+  } finally {
+    await closePort();
+    setBusy(false);
+  }
+}
+async function flashFirmware() {
+  if (!fwChecked) return;
+  if (!port && !(await chooseCable(false))) return;
+  if (!confirm(`Flash ${fwName} (firmware ${fwChecked.version})?\n\nRadio in UPDATE mode: off, hold both side PTT keys, switch on holding them.\nBattery charged, cable in, and do not close this tab or unplug until it says finished.`)) return;
+  showMsg('fwInfo', '');
+  setBusy(true);
+  const parser = new M8200.FlashPacketParser();
+  const payloads = [];
+  let stage = 'Waiting for the radio';
+  const flasher = new M8200.Flasher(fwChecked.clear, {
+    log,
+    now: () => Date.now(),
+    progress: (percent, stageName) => {
+      setProgress(percent, 100, stageName || stage);
+      $('cancelFlashBtn').disabled = flasher.answered;
+    },
+    changeBaud: async (baud, waitBefore, waitAfter) => {
+      if (waitBefore) await sleep(waitBefore);
+      await changeBaud(baud, true);
+      if (waitAfter) await sleep(waitAfter);
+    },
+    send: writeBytes,
+    nextPayload: async (timeoutMs) => {
+      const deadline = Date.now() + (timeoutMs || 2000);
+      while (Date.now() < deadline) {
+        if (rxBuf.length) {
+          const chunk = Uint8Array.from(rxBuf); rxBuf = [];
+          for (const p of parser.feed(chunk)) payloads.push(p);
+        }
+        if (payloads.length) return payloads.shift();
+        await sleep(10);
+      }
+      return null;
+    },
+  });
+  $('cancelFlashBtn').disabled = false;
+  $('cancelFlashBtn').onclick = () => { flasher.cancel(); log('Cancelling — the radio had not answered yet, so nothing was changed.'); };
+  try {
+    await changeBaud(9600, true);
+    await sleep(100);
+    log(`Flashing ${fwName} (firmware ${fwChecked.version}). Do not close this tab or unplug the cable.`);
+    await flasher.run();
+    setProgress(1, 1, 'Finished');
+    log('Flashing finished. Switch the radio off and back on normally.');
+    showMsg('fwInfo', 'Finished. Switch the radio off and back on normally. Your channels and settings were not touched.');
+    mem = null; // firmware changed; read again before programming
+    logoPending = false;
+    $('radioInfo').textContent = '';
+    refreshAll();
+  } catch (e) {
+    log(`Flashing stopped: ${e.message}`);
+    showMsg('fwInfo', `Flashing stopped: ${e.message}\n\nIf the radio will not start normally, put it back in UPDATE mode (off, hold both side PTT keys, switch on) and flash again — the part that accepts firmware is never overwritten.`, true);
+  } finally {
+    $('cancelFlashBtn').disabled = true;
+    await closePort();
+    setBusy(false);
+  }
+}
+
+// ---------- channels ----------
+function toneOptions(select) {
+  select.innerHTML = '';
+  const add = (value, text) => {
+    const o = document.createElement('option');
+    o.value = value; o.textContent = text; select.appendChild(o);
+  };
+  add(0, 'Off');
+  for (let t = 600; t < 3967; t += 1) {
+    const text = M8200.toneText(t);
+    if (M8200.toneFromText(text) === t) add(t, text + ' Hz');
+  }
+  for (let t = 1; t <= 208; t++) add(t, M8200.toneText(t));
+}
+function banksText(mask) {
+  const out = [];
+  for (let b = 0; b < 16; b++) if (mask & (1 << b)) out.push(b + 1);
+  return out.join(' ');
+}
+function renderChannels() {
+  const body = $('chBody');
+  body.innerHTML = '';
+  if (!mem) {
+    body.innerHTML = '<tr><td colspan="8">Read from the radio first (button at the top), or open a backup.</td></tr>';
+    $('chCount').textContent = '';
+    return;
+  }
+  const query = $('chSearch').value.trim().toLowerCase();
+  const savedOnly = $('chSavedOnly').checked;
+  const frag = document.createDocumentFragment();
+  let shown = 0;
+  for (let n = 1; n <= M8200.CHANNELS; n++) {
+    const c = mem.channel(n);
+    if (savedOnly && !c.exists) continue;
+    if (query) {
+      const hay = `${n} ${c.name} ${M8200.freqText(c.rx)}`.toLowerCase();
+      if (!hay.includes(query)) continue;
+    }
+    shown++;
+    const tr = document.createElement('tr');
+    if (c.exists) tr.className = 'saved';
+    if (n === selectedChannel) tr.classList.add('selected');
+    const tones = [c.toneTx ? 'TX ' + M8200.toneText(c.toneTx) : '', c.toneRx ? 'RX ' + M8200.toneText(c.toneRx) : '']
+      .filter(Boolean).join(' · ') || '—';
+    const cells = [n, c.exists ? c.name : '(empty)', c.exists ? M8200.freqText(c.rx) : '',
+      c.exists ? (c.tx ? M8200.freqText(c.tx) : 'no TX') : '', c.exists ? tones : '',
+      c.exists ? c.power : '', c.exists ? (c.am ? (c.narrow ? 'NAM' : 'AM') : (c.narrow ? 'NFM' : 'FM')) : '',
+      c.exists ? banksText(c.banks) : ''];
+    for (const text of cells) {
+      const td = document.createElement('td');
+      td.textContent = text;
+      tr.appendChild(td);
+    }
+    tr.onclick = () => selectChannel(n);
+    frag.appendChild(tr);
+  }
+  body.appendChild(frag);
+  $('chCount').textContent = `${mem.savedChannels()} saved channels · showing ${shown}`;
+}
+function selectChannel(n) {
+  selectedChannel = n;
+  renderChannels();
+  if (!mem) return;
+  const c = mem.channel(n);
+  $('edTitle').textContent = c.exists ? `Channel ${n} — ${c.name}` : `Channel ${n} — empty`;
+  $('edName').value = c.exists ? c.name : '';
+  $('edRx').value = c.exists ? M8200.freqText(c.rx) : '';
+  $('edTxMode').value = !c.exists || c.tx === c.rx ? 'same' : c.tx ? 'diff' : 'off';
+  $('edTx').value = c.exists && c.tx ? M8200.freqText(c.tx) : '';
+  $('edMode').value = c.am ? (c.narrow ? 'NAM' : 'AM') : (c.narrow ? 'NFM' : 'FM');
+  $('edToneTx').value = c.toneTx || 0;
+  $('edToneRx').value = c.toneRx || 0;
+  $('edPower').value = c.power || 'High';
+  $('edScramble').value = c.scramble || 0;
+  $('edEncrypt').value = c.encrypt || 0;
+  $('edDtmf').value = (c.scode || 0) + 1;
+  $('edPtt').value = c.pttId || 0;
+  $('edScan').checked = c.exists ? c.scan : true;
+  $('edBcl').checked = !!c.bcl;
+  document.querySelectorAll('#edBanks input').forEach((box, b) => { box.checked = !!(c.banks & (1 << b)); });
+  txModeChanged();
+  showMsg('edMsg', '');
+}
+function txModeChanged() {
+  $('edTxWrap').style.display = $('edTxMode').value === 'diff' ? '' : 'none';
+}
+function saveChannel() {
+  if (!mem || !selectedChannel) { showMsg('edMsg', 'Read from the radio and pick a channel first.', true); return; }
+  const rx = M8200.textToFreq($('edRx').value);
+  if (!rx || !M8200.freqInRange(rx)) { showMsg('edMsg', 'Receive frequency does not fit this radio. Type it in MHz, like 446.00625.', true); return; }
+  let tx = rx;
+  if ($('edTxMode').value === 'off') tx = 0;
+  if ($('edTxMode').value === 'diff') {
+    tx = M8200.textToFreq($('edTx').value);
+    if (!tx || !M8200.freqInRange(tx)) { showMsg('edMsg', 'Transmit frequency does not fit this radio.', true); return; }
+  }
+  let banks = 0;
+  document.querySelectorAll('#edBanks input').forEach((box, b) => { if (box.checked) banks |= (1 << b); });
+  const mode = $('edMode').value;
+  mem.setChannel({
+    number: selectedChannel, exists: true,
+    name: M8200.validName($('edName').value), rx, tx,
+    toneTx: Number($('edToneTx').value), toneRx: Number($('edToneRx').value),
+    power: $('edPower').value, narrow: mode === 'NFM' || mode === 'NAM',
+    am: mode === 'AM' || mode === 'NAM',
+    scan: $('edScan').checked, bcl: $('edBcl').checked,
+    scramble: Number($('edScramble').value), encrypt: Number($('edEncrypt').value),
+    scode: Number($('edDtmf').value) - 1, pttId: Number($('edPtt').value), banks,
+  });
+  log(`Channel ${selectedChannel} saved on this page.`);
+  showMsg('edMsg', `Channel ${selectedChannel} saved on this page. Press “Write to radio” at the top to put it on the radio.`);
+  refreshAll();
+  selectChannel(selectedChannel);
+}
+function download(name, data, type) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([data], { type: type || 'application/octet-stream' }));
+  a.download = name;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+}
+async function importCsv(file) {
+  if (!mem) { showMsg('chMsg', 'Read from the radio first, then import. That way anything the file does not mention stays as it is on your radio.', true); return; }
+  const text = await file.text();
+  const { channels, errors } = M8200.csvToChannels(text, (n) => mem.channel(n));
+  if (!channels.length) {
+    showMsg('chMsg', `Nothing imported.\n${errors.slice(0, 8).join('\n')}`, true);
+    return;
+  }
+  if (!confirm(`Import ${channels.length} channels from ${file.name}? Channels with the same numbers will be replaced on this page. Nothing reaches the radio until you press “Write to radio”.`)) return;
+  for (const c of channels) mem.setChannel(c);
+  log(`Imported ${channels.length} channels from ${file.name}.`);
+  showMsg('chMsg', `Imported ${channels.length} channels.` +
+    (errors.length ? `\n${errors.length} lines were skipped:\n${errors.slice(0, 8).join('\n')}` : '') +
+    '\nPress “Write to radio” at the top when you are ready.', errors.length > 0);
+  refreshAll();
+}
+
+// ---------- banks ----------
+function renderBanks() {
+  const wrap = $('bankRows');
+  wrap.innerHTML = '';
+  const sel = $('selBank');
+  sel.innerHTML = '';
+  for (let b = 0; b < M8200.BANKS; b++) {
+    const o = document.createElement('option');
+    o.value = b;
+    o.textContent = `Bank ${b + 1}` + (mem && mem.bankName(b) ? ` — ${mem.bankName(b)}` : '');
+    sel.appendChild(o);
+  }
+  if (mem) sel.value = mem.selectedBank();
+  sel.disabled = !mem;
+  if (!mem) { wrap.innerHTML = '<p class="note">Read from the radio first.</p>'; return; }
+  for (let b = 0; b < M8200.BANKS; b++) {
+    const row = document.createElement('div');
+    row.className = 'bankrow';
+    const num = document.createElement('span');
+    num.className = 'num'; num.textContent = b + 1;
+    const name = document.createElement('input');
+    name.type = 'text'; name.maxLength = 12; name.value = mem.bankName(b);
+    name.placeholder = `Bank ${b + 1} name`;
+    name.onchange = () => { mem.setBankName(b, name.value); log(`Bank ${b + 1} renamed.`); refreshAll(); };
+    const count = document.createElement('span');
+    count.className = 'count';
+    count.textContent = `${mem.channelsInBank(b)} channels`;
+    row.append(num, name, count);
+    for (let w = 0; w < 3; w++) {
+      const label = document.createElement('label');
+      label.style.display = 'flex'; label.style.gap = '6px'; label.style.alignItems = 'center';
+      const box = document.createElement('input');
+      box.type = 'checkbox'; box.checked = mem.bankActive(b, w);
+      box.onchange = () => { mem.setBankActive(b, box.checked, w); refreshButtons(); };
+      label.append(box, document.createTextNode('Watch ' + 'ABC'[w]));
+      row.appendChild(label);
+    }
+    wrap.appendChild(row);
+  }
+}
+
+// ---------- settings ----------
+function renderSettings() {
+  const wrap = $('settingsWrap');
+  wrap.innerHTML = '';
+  if (!mem) { wrap.innerHTML = '<p class="note">Read from the radio first.</p>'; return; }
+  // VFO frequencies
+  const vfo = document.createElement('details');
+  vfo.className = 'folder'; vfo.open = true;
+  vfo.innerHTML = '<summary>VFO FREQUENCIES</summary>';
+  const vgrid = document.createElement('div');
+  vgrid.className = 'setgrid';
+  for (const watch of ['A', 'B', 'C']) {
+    for (const [kind, label, get, set] of [
+      ['freq', `Watch ${watch} frequency (MHz)`, () => M8200.freqText(mem.vfoFreq(watch)), (v) => mem.setVfoFreq(watch, v)],
+      ['offset', `Watch ${watch} offset (MHz)`, () => M8200.freqText(mem.vfoOffset(watch)), (v) => mem.setVfoOffset(watch, v)],
+    ]) {
+      const cell = document.createElement('div');
+      const lab = document.createElement('label');
+      lab.textContent = label;
+      const input = document.createElement('input');
+      input.type = 'text'; input.inputMode = 'decimal'; input.value = get();
+      input.onchange = () => {
+        const f = M8200.textToFreq(input.value);
+        if (f === null || (kind === 'freq' && !M8200.freqInRange(f))) {
+          showMsg('topMsg', `${label} does not fit this radio.`, true);
+          input.value = get();
+          return;
+        }
+        set(f); refreshButtons();
+      };
+      cell.append(lab, input);
+      vgrid.appendChild(cell);
+    }
+  }
+  vfo.appendChild(vgrid);
+  wrap.appendChild(vfo);
+  // DTMF groups
+  const dtmf = document.createElement('details');
+  dtmf.className = 'folder';
+  dtmf.innerHTML = '<summary>DTMF GROUPS</summary>';
+  const dgrid = document.createElement('div');
+  dgrid.className = 'setgrid';
+  for (let g = 0; g < 15; g++) {
+    const cell = document.createElement('div');
+    const lab = document.createElement('label');
+    lab.textContent = `Group ${g + 1} (digits, * # A B C D)`;
+    const input = document.createElement('input');
+    input.type = 'text'; input.maxLength = 16; input.value = mem.dtmfGroup(g);
+    input.onchange = () => {
+      if (!/^[0-9*#ABCDabcd]*$/.test(input.value)) {
+        showMsg('topMsg', 'DTMF groups take digits, *, # and A B C D only.', true);
+        input.value = mem.dtmfGroup(g);
+        return;
+      }
+      mem.setDtmfGroup(g, input.value.toUpperCase());
+      refreshButtons();
+    };
+    cell.append(lab, input);
+    dgrid.appendChild(cell);
+  }
+  dtmf.appendChild(dgrid);
+  wrap.appendChild(dtmf);
+  // menu folders
+  for (const folder of menu.folders) {
+    const details = document.createElement('details');
+    details.className = 'folder';
+    const summary = document.createElement('summary');
+    summary.textContent = folder.name;
+    details.appendChild(summary);
+    const grid = document.createElement('div');
+    grid.className = 'setgrid';
+    for (const item of folder.items) {
+      const cell = document.createElement('div');
+      const lab = document.createElement('label');
+      lab.textContent = item.name;
+      const select = document.createElement('select');
+      item.values.forEach((v, idx) => {
+        const o = document.createElement('option');
+        o.value = idx; o.textContent = v.text;
+        select.appendChild(o);
+      });
+      const current = mem.settingValue(item);
+      if (current >= 0) select.value = current;
+      else {
+        const o = document.createElement('option');
+        o.value = -1; o.textContent = '(as on radio)';
+        select.insertBefore(o, select.firstChild);
+        select.value = -1;
+      }
+      select.onchange = () => {
+        if (Number(select.value) >= 0) { mem.setSetting(item, Number(select.value)); refreshButtons(); }
+      };
+      cell.append(lab, select);
+      grid.appendChild(cell);
+    }
+    for (const text of menu.texts.filter((t) => t.folder === folder.name)) {
+      const cell = document.createElement('div');
+      const lab = document.createElement('label');
+      lab.textContent = text.label;
+      const input = document.createElement('input');
+      input.type = 'text'; input.maxLength = text.size;
+      input.value = mem.textValue(text);
+      input.onchange = () => { mem.setText(text, input.value); refreshButtons(); };
+      cell.append(lab, input);
+      grid.appendChild(cell);
+    }
+    details.appendChild(grid);
+    wrap.appendChild(details);
+  }
+}
+
+// ---------- boot logo ----------
+function drawLogo(data) {
+  const canvas = $('logoCanvas');
+  const ctx = canvas.getContext('2d');
+  const img = new ImageData(M8200.logoToRgba(data), M8200.LOGO_W, M8200.LOGO_H);
+  ctx.putImageData(img, 0, 0);
+}
+async function pickLogo(file) {
+  try {
+    const bitmap = await createImageBitmap(file);
+    const scale = Math.min(1, 1600 / Math.max(bitmap.width, bitmap.height));
+    const w = Math.max(1, Math.round(bitmap.width * scale));
+    const h = Math.max(1, Math.round(bitmap.height * scale));
+    const canvas = document.createElement('canvas');
+    canvas.width = w; canvas.height = h;
+    const ctx = canvas.getContext('2d', { willReadFrequently: true });
+    ctx.fillStyle = '#000'; ctx.fillRect(0, 0, w, h);
+    ctx.drawImage(bitmap, 0, 0, w, h);
+    const rgba = ctx.getImageData(0, 0, w, h).data;
+    const whole = document.querySelector('input[name="logoFit"]:checked').value === 'whole';
+    logoData = M8200.logoFromRgba(w, h, rgba, whole);
+    logoPending = true;
+    drawLogo(logoData);
+    showMsg('logoMsg', 'Picture ready at 160 × 138, exactly as the radio will show it. Press “Write logo to radio”.');
+    log(`Boot logo picture loaded (${bitmap.width} × ${bitmap.height}) and sized to 160 × 138.`);
+  } catch (e) {
+    showMsg('logoMsg', `That picture could not be read: ${e.message}`, true);
+  }
+  refreshButtons();
+}
+async function readLogo() {
+  showMsg('logoMsg', '');
+  const data = await runProgramming('Reading the logo', (c) => M8200.readLogo(c));
+  if (!data) return;
+  logoData = data; logoPending = false;
+  drawLogo(data);
+  showMsg('logoMsg', 'That is the logo on the radio now.');
+  refreshButtons();
+}
+async function writeLogo() {
+  if (!logoData || !logoPending) return;
+  if (!confirm('Write this picture to the radio as its boot logo?')) return;
+  showMsg('logoMsg', '');
+  const ok = await runProgramming('Writing the logo', async (c) => { await M8200.writeLogo(c, logoData); return true; });
+  if (!ok) return;
+  logoPending = false;
+  log('Boot logo written and read back — the radio kept it.');
+  showMsg('logoMsg', 'Logo written and checked. On the radio set DISPLAY → POWER-ON MSG → LOGO, then switch it off and on to see it.');
+  refreshButtons();
+}
+
+// ---------- roger beeps ----------
+function notesToText(notes) {
+  return notes ? notes.map((n) => `${n.hz}/${n.ms}`).join(', ') : '';
+}
+function textToNotes(text) {
+  const notes = [];
+  for (const part of text.split(/[,\n]+/)) {
+    const s = part.trim();
+    if (!s) continue;
+    const m = s.match(/^(\d+)\s*\/\s*(\d+)$/);
+    if (!m) throw new Error(`“${s}” is not Hz/ms. Write notes like 1175/120, 1568/180.`);
+    notes.push({ hz: Number(m[1]), ms: Number(m[2]) });
+  }
+  return notes;
+}
+let audioCtx = null;
+function playNotes(notes) {
+  if (!notes.length) return;
+  audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+  let at = audioCtx.currentTime + 0.05;
+  for (const n of notes) {
+    if (n.hz > 0) {
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'sine'; osc.frequency.value = n.hz;
+      gain.gain.setValueAtTime(0.0001, at);
+      gain.gain.exponentialRampToValueAtTime(0.18, at + 0.01);
+      gain.gain.setValueAtTime(0.18, at + n.ms / 1000 - 0.01);
+      gain.gain.exponentialRampToValueAtTime(0.0001, at + n.ms / 1000);
+      osc.connect(gain).connect(audioCtx.destination);
+      osc.start(at); osc.stop(at + n.ms / 1000 + 0.02);
+    }
+    at += n.ms / 1000;
+  }
+}
+function renderRoger() {
+  const wrap = $('rogerWrap');
+  wrap.innerHTML = '';
+  for (let slot = 0; slot < 3; slot++) {
+    const box = document.createElement('div');
+    box.className = 'roger';
+    const title = document.createElement('h3');
+    title.textContent = `CUSTOM ${slot + 1}`;
+    const area = document.createElement('textarea');
+    area.id = `rogerText${slot}`;
+    area.placeholder = '1175/120, 1568/180';
+    area.value = mem ? notesToText(mem.notes(slot)) : '';
+    area.disabled = !mem;
+    const msg = document.createElement('div');
+    msg.className = 'msg'; msg.id = `rogerMsg${slot}`;
+    const bar = document.createElement('div');
+    bar.className = 'toolbar';
+    const play = document.createElement('button');
+    play.textContent = 'Play';
+    play.onclick = () => {
+      try { playNotes(textToNotes(area.value)); }
+      catch (e) { msg.textContent = e.message; msg.className = 'msg show bad'; }
+    };
+    const save = document.createElement('button');
+    save.className = 'primary'; save.textContent = 'Save beep';
+    save.disabled = !mem;
+    save.onclick = () => {
+      try {
+        const notes = textToNotes(area.value);
+        const err = M8200.notesError(notes);
+        if (err) throw new Error(err);
+        mem.setNotes(notes, slot);
+        msg.textContent = `CUSTOM ${slot + 1} saved on this page. Press “Write to radio” at the top.`;
+        msg.className = 'msg show';
+        log(`CUSTOM ${slot + 1} roger beep saved on this page (${notes.length} notes).`);
+        refreshButtons();
+      } catch (e) { msg.textContent = e.message; msg.className = 'msg show bad'; }
+    };
+    const clear = document.createElement('button');
+    clear.textContent = 'Clear slot';
+    clear.disabled = !mem;
+    clear.onclick = () => {
+      mem.clearNotes(slot);
+      area.value = '';
+      msg.textContent = `CUSTOM ${slot + 1} will be cleared when you write to the radio.`;
+      msg.className = 'msg show';
+      refreshButtons();
+    };
+    const midiLabel = document.createElement('label');
+    midiLabel.className = 'filepick';
+    const midi = document.createElement('input');
+    midi.type = 'file'; midi.accept = '.mid,.midi,audio/midi';
+    midi.onchange = async () => {
+      if (!midi.files[0]) return;
+      try {
+        const notes = M8200.midiToNotes(new Uint8Array(await midi.files[0].arrayBuffer()));
+        area.value = notesToText(notes);
+        msg.textContent = `MIDI turned into ${notes.length} notes. Press Play to hear it, then Save beep.`;
+        msg.className = 'msg show';
+      } catch (e) { msg.textContent = e.message; msg.className = 'msg show bad'; }
+      midi.value = '';
+    };
+    const midiSpan = document.createElement('span');
+    midiSpan.textContent = 'Load MIDI file';
+    midiLabel.append(midi, midiSpan);
+    bar.append(play, save, clear, midiLabel);
+    box.append(title, area, bar, msg);
+    if (!mem) {
+      const note = document.createElement('p');
+      note.className = 'note';
+      note.textContent = 'Read from the radio first.';
+      box.appendChild(note);
+    }
+    wrap.appendChild(box);
+  }
+}
+
+// ---------- backup ----------
+function saveBackup() {
+  if (!mem) return;
+  const stamp = new Date().toISOString().slice(0, 16).replace(/[-:T]/g, (c) => (c === 'T' ? '-' : ''));
+  download(`meshtura-bt8200-backup-${stamp}.meshtura-backup`, mem.backupBytes());
+  log('Backup saved.');
+  showMsg('backupMsg', 'Backup saved to your downloads. Keep it somewhere safe — it holds every channel, bank, setting and roger beep as read.');
+}
+async function openBackup(file) {
+  if (mem && mem.changed && !confirm('You have changes on this page that have not been written. Opening a backup will throw them away. Carry on?')) return;
+  try {
+    const fresh = new M8200.RadioMemory(menu);
+    fresh.loadBackup(new Uint8Array(await file.arrayBuffer()));
+    mem = fresh;
+    log(`Backup opened: ${mem.savedChannels()} channels (firmware ${mem.version || 'unknown'}).`);
+    showMsg('backupMsg', `Backup open: ${mem.savedChannels()} channels. Look through the tabs, change anything, then press “Write to radio” to put it on the radio.`);
+    refreshAll();
+  } catch (e) {
+    showMsg('backupMsg', `That backup could not be opened: ${e.message}`, true);
+  }
+}
+
+// ---------- wiring ----------
+function refreshAll() {
+  renderChannels();
+  renderBanks();
+  renderSettings();
+  renderRoger();
+  refreshButtons();
+  if (mem) $('radioInfo').textContent = `Firmware ${mem.version || 'unknown'} · ${mem.savedChannels()} channels loaded` +
+    (mem.changed ? ' · changes waiting to write' : '');
+}
+document.querySelectorAll('#tabs button').forEach((btn) => {
+  btn.onclick = () => {
+    document.querySelectorAll('#tabs button').forEach((b) => b.classList.toggle('active', b === btn));
+    document.querySelectorAll('section.tab').forEach((s) => s.classList.toggle('active', s.id === 'tab-' + btn.dataset.tab));
+  };
+});
+$('chooseBtn').onclick = () => chooseCable(false);
+$('readBtn').onclick = readRadio;
+$('writeBtn').onclick = writeRadio;
+$('checkCableBtn').onclick = checkCable;
+$('flashBtn').onclick = flashFirmware;
+$('fwFile').onchange = async () => {
+  const file = $('fwFile').files[0];
+  fwChecked = null; fwName = '';
+  if (!file) { refreshButtons(); return; }
+  const result = M8200.checkAnc(new Uint8Array(await file.arrayBuffer()));
+  if (!result.ok) {
+    showMsg('fwInfo', `Refused: ${result.error} Nothing has been sent to the radio.`, true);
+    log(`Firmware file ${file.name} refused: ${result.error}`);
+  } else {
+    fwChecked = result; fwName = file.name;
+    showMsg('fwInfo', `File checked and good: ${file.name}\nFirmware ${result.version} for the ${result.radio}` +
+      (result.factory ? ' — this is the factory firmware (the way back to stock).' : ' — the BT8200 PRN 555 build line.') +
+      '\nPut the radio in UPDATE mode, then press Flash firmware.');
+    log(`Firmware file checked: ${file.name}, version ${result.version}.`);
+  }
+  refreshButtons();
+};
+$('chSearch').oninput = renderChannels;
+$('chSavedOnly').onchange = renderChannels;
+$('csvFile').onchange = () => { if ($('csvFile').files[0]) importCsv($('csvFile').files[0]); $('csvFile').value = ''; };
+$('csvExportBtn').onclick = () => {
+  if (!mem) { showMsg('chMsg', 'Read from the radio first.', true); return; }
+  download('meshtura-channels.csv', M8200.channelsToCsv(mem), 'text/csv');
+  log(`Exported ${mem.savedChannels()} channels to CSV.`);
+};
+$('edTxMode').onchange = txModeChanged;
+$('edSave').onclick = saveChannel;
+$('edDelete').onclick = () => {
+  if (!mem || !selectedChannel) return;
+  if (!confirm(`Delete channel ${selectedChannel} on this page? It comes off the radio when you write.`)) return;
+  mem.deleteChannel(selectedChannel);
+  refreshAll();
+  selectChannel(selectedChannel);
+};
+$('selBank').onchange = () => { if (mem) { mem.setSelectedBank(Number($('selBank').value)); refreshButtons(); } };
+$('logoFile').onchange = () => { if ($('logoFile').files[0]) pickLogo($('logoFile').files[0]); };
+document.querySelectorAll('input[name="logoFit"]').forEach((r) => {
+  r.onchange = () => { if ($('logoFile').files[0]) pickLogo($('logoFile').files[0]); };
+});
+$('logoReadBtn').onclick = readLogo;
+$('logoWriteBtn').onclick = writeLogo;
+$('backupSaveBtn').onclick = saveBackup;
+$('backupFile').onchange = () => { if ($('backupFile').files[0]) openBackup($('backupFile').files[0]); $('backupFile').value = ''; };
+
+// editor option lists
+toneOptions($('edToneTx'));
+toneOptions($('edToneRx'));
+{
+  const scrambles = [[0, 'OFF'], [3, '2700 Hz'], [4, '2800 Hz'], [2, '2900 Hz'], [5, '3000 Hz'],
+    [6, '3100 Hz'], [7, '3200 Hz'], [8, '3300 Hz'], [1, '3400 Hz']];
+  for (const [v, t] of scrambles) {
+    const o = document.createElement('option'); o.value = v; o.textContent = t;
+    $('edScramble').appendChild(o);
+  }
+  for (let v = 0; v <= 3; v++) {
+    const o = document.createElement('option'); o.value = v; o.textContent = v ? 'ENCRY' + v : 'OFF';
+    $('edEncrypt').appendChild(o);
+  }
+  for (let v = 1; v <= 15; v++) {
+    const o = document.createElement('option'); o.value = v; o.textContent = 'Group ' + v;
+    $('edDtmf').appendChild(o);
+  }
+  const banks = $('edBanks');
+  for (let b = 0; b < 16; b++) {
+    const label = document.createElement('label');
+    const box = document.createElement('input');
+    box.type = 'checkbox';
+    label.append(box, document.createTextNode(String(b + 1)));
+    banks.appendChild(label);
+  }
+}
+if (!('serial' in navigator)) {
+  setStatus('This browser cannot open the cable — use Chrome or Edge on a computer', false);
+  showMsg('topMsg', 'This browser cannot open the programming cable. Open this page in Chrome or Edge on a computer.', true);
+} else {
+  log('Page ready. Step 1: choose the cable. Radio on normally for channels/settings; UPDATE mode only for flashing.');
+}
+refreshAll();
+})();
+
+</script>
+</body>
+</html>
