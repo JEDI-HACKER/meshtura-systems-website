@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Meshtura BT8200 / BJ-8300 — Programmer and Firmware Flasher</title>
-<meta name="description" content="Meshtura programmer and firmware flasher for the BinTolk BT8200 and Bajeton BJ-8300, including the BT8200 PRN 555 build. Channels, banks, settings, boot logo and roger beeps over the programming cable.">
+<title>Meshtura BT8200 — Programmer and Firmware Flasher</title>
+<meta name="description" content="Meshtura programmer and firmware flasher for the BinTolk BT8200, including the BT8200 PRN 555 build. Channels, banks, settings, boot logo and roger beeps over the programming cable.">
 <style>
   :root{
     --bg:#000000; --panel:#141414; --panel2:#1f1f1f; --panel3:#2a2a2a;
@@ -120,8 +120,8 @@
 <body>
 <header>
   <div class="wordmark">MESHTURA</div>
-  <div class="subtitle">BT8200 / BJ-8300 programmer and firmware flasher</div>
-  <div class="buildname">For the BinTolk BT8200 and Bajeton BJ-8300, including the BT8200 PRN 555 build. Works over the programming cable, straight from this page — nothing to install.</div>
+  <div class="subtitle">BT8200 programmer and firmware flasher</div>
+  <div class="buildname">For the BinTolk BT8200, including the BT8200 PRN 555 build. Works over the programming cable, straight from this page — nothing to install.</div>
 </header>
 <main>
   <div id="connbar">
@@ -697,7 +697,7 @@ class Cable {
     this.identification = Array.from(r, (b) => hex(b, 2)).join('');
     io.log('Identification: ' + this.identification);
     if (r.length !== 16 || r[0] !== 1 || r[8] !== 2)
-      throw new Error('The radio did not identify as a BJ-8300 / BT8200.');
+      throw new Error('The radio did not identify as a BT8200.');
     const sendCmd = new Uint8Array(24); sendCmd.set(bytesOf('SEND ')); sendCmd[5] = 1; sendCmd[6] = 1;
     await io.write(sendCmd);
     r = await this.receive(1);
